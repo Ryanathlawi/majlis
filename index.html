@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مجلس ريان</title>
+<title>إيوان</title>
 <meta name="description" content="واجهة كونسول كاملة في المتصفح، فيها ألعاب ومشاريع ريان الأثلاوي">
-<meta property="og:title" content="مجلس ريان">
+<meta property="og:title" content="إيوان">
 <meta property="og:description" content="واجهة كونسول كاملة في المتصفح، فيها ألعاب بقصة وسباق وألغاز وكؤوس">
 <meta property="og:image" content="https://ryanathlawi.github.io/majlis/assets/shots/home.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a3fa8'/%3E%3Cpath d='M9 13v6M6 16h6' stroke='%23fff' stroke-width='2.500' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='14' r='1.800' fill='%23fff'/%3E%3Ccircle cx='25' cy='18' r='1.800' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0f1c1b">
+<link rel="icon" type="image/webp" href="assets/c/logo.webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="blue">
@@ -41,12 +41,13 @@
 
 <main id="play" hidden>
   <canvas id="stage"></canvas>
-  <iframe id="frame" title="game" allow="autoplay *;fullscreen *;gamepad *" hidden></iframe>
   <div id="card"><h2></h2><p></p><div id="picks"></div></div>
   <div id="bar"><button id="back"></button><button id="menu" class="round"></button><output id="score"></output><span id="best"></span></div>
 </main>
 
+<section id="draw" hidden></section>
 <section id="cc" hidden></section>
+<section id="hold" hidden></section>
 <section id="pop" hidden></section>
 <section id="users" hidden></section>
 <button id="boot"><span id="pad"></span><span id="press"></span></button>
@@ -59,7 +60,29 @@
 <script src="levels.js"></script>
 <script src="party.js"></script>
 <script src="quest.js"></script>
+<script src="story.js"></script>
+<script src="lamp.story.js"></script>
+<script src="train.js"></script>
+<script src="kitchen.js"></script>
+<script src="dana.js"></script>
+<script src="carrom.js"></script>
+<script src="case.js"></script>
+<script src="word.js"></script>
+<script src="pages.js"></script>
+<script src="pixels.js"></script>
 <script src="ui.js"></script>
+<script src="voice.js"></script>
+<script src="dread.js"></script>
+<script src="flesh.js"></script>
+<script src="walk.js"></script>
+<script src="shift.js"></script>
+<script src="shift.story.js"></script>
+<script src="station.js"></script>
+<script src="tape.js"></script>
+<script src="tape.story.js"></script>
+<script src="mars.js"></script>
+<script src="studio.js"></script>
+<script src="calm.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

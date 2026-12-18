@@ -1,6 +1,5 @@
 const layers = $$(".art"), fx = $("#fx"), stage = $("#stage"), home = $("#home"), page = $("#page"), keys = {}, held = {}, sel = [0, 0]
-const USERS = [{ar: "اللاعب 1", en: "Player 1", c: ["#5b6cff", "#8b5cff"]}, {ar: "اللاعب 2", en: "Player 2", c: ["#ff7a4d", "#d8318f"]}]
-const GROUPS = [["", "الكل", "All"], ["mine", "ألعاب ريان", "Made by Ryan"], ["open", "مفتوحة المصدر", "Open source"]]
+const GROUPS = [["", "الكل", "All"], ["horror", "رعب", "Horror"], ["story", "قصص", "Stories"], ["party", "مع الربع", "With friends"], ["mind", "ألغاز ورواقة", "Puzzles and calm"]]
 const ALL = ITEMS.flat()
 let tab = 0, layer = 0, user = 0, game = null, fit, phase, lock = 0, drag, last = 0, shown = 0, began = 0, timer, swiped = false, section = 0, armed = false, at = [], chosen
 const raw = {}, fingers = new Map
@@ -11,33 +10,39 @@ const mine = k => `u${user}:${k}`
 const best = it => store.get(mine("best:" + it.key), 0)
 const acts = () => store.get(mine("acts"), {})
 const cups = () => store.get(mine("cups"), {})
-const avatar = (u = user) => h("span", {className: "av", style: `--c1:${USERS[u].c[0]};--c2:${USERS[u].c[1]}`}, String(u + 1))
+const cupWord = n => L(["بدون كؤوس", "كأس واحد", "كأسين"][n] || `${n} ${n < 11 ? "كؤوس" : "كأس"}`, `${n} ${n === 1 ? "trophy" : "trophies"}`)
+const me = () => store.get("me", {})
+const myName = () => me().name || L("بدون اسم", "No name")
+const avatar = () => h("span", {className: "av"}, me().pic ? h("img", {src: me().pic, alt: "", draggable: false}) : svg("user"))
 const time = ms => ms < 6e4 ? L("أقل من دقيقة", "Under a minute") : ms < 36e5 ? L(`${Math.round(ms / 6e4)} دقيقة`, `${Math.round(ms / 6e4)} min`) : L(`${(ms / 36e5).toFixed(1)} ساعة`, `${(ms / 36e5).toFixed(1)} h`)
 const ago = at => !at ? "—" : new Date(at).toDateString() === new Date().toDateString() ? L("اليوم", "Today") : new Date(at).toLocaleDateString(L("ar-SA-u-nu-latn-ca-gregory", "en-GB"), {day: "numeric", month: "short"})
 
 for (const it of ALL) {
-  if (it.icon) (it.img = new Image).src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="12 12 56 56" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg>`)
-  if (it.shot) (it.shotImg = new Image).src = it.shot
+  if (it.icon) Object.assign(it.img = new Image, {onload: () => wake()}).src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="12 12 56 56" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg>`)
+  if (it.group === "mine") it.art = `assets/c/${it.key}-s.webp`
 }
+const wide = it => it.coverImg ||= Object.assign(new Image, {onload: () => {
+  behind.sign = ""
+  wake()
+}, src: `assets/c/${it.key}.webp`})
 function paint(it, c, w, h, t) {
-  if (it.id) ART[it.id](c, w, h, t)
-  else if (it.shotImg) shotArt(it, c, w, h, t)
-  else projectArt(it, c, w, h, t)
+  if (it.group === "project") return projectArt(it, c, w, h, t)
+  c.fillStyle = it.c[0]
+  c.fillRect(0, 0, w, h)
+  cover(wide(it), c, w, h, t)
 }
 function picture(it) {
   if (it.art) return h("img", {src: it.art, alt: "", className: "pic", draggable: false})
   const c = h("canvas", {width: 312, height: 312, className: "pic"}), x = c.getContext("2d")
-  if (it.id) paint(it, x, 312, 312, .3)
-  else {
-    const logo = () => x.drawImage(it.img, 26, 26, 260, 260)
-    x.fillStyle = it.c[0]
-    x.fillRect(0, 0, 312, 312)
-    it.img.complete ? logo() : it.img.addEventListener("load", logo)
-  }
+  const logo = () => x.drawImage(it.img, 26, 26, 260, 260)
+  x.fillStyle = it.c[0]
+  x.fillRect(0, 0, 312, 312)
+  it.img.complete ? logo() : it.img.addEventListener("load", logo)
   return c
 }
-function size(c) {
-  const r = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(innerWidth * r), hh = Math.round(innerHeight * r)
+const behind = document.createElement("canvas")
+function size(c, most = 6e6) {
+  const r = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(most / innerWidth / innerHeight)), w = Math.round(innerWidth * r), hh = Math.round(innerHeight * r)
   if (c.width !== w || c.height !== hh) {
     c.width = w
     c.height = hh
@@ -54,7 +59,7 @@ function build() {
     return b
   }))
   const tool = (k, label, fn) => h("button", {className: "round", "aria-label": label, html: icon(k), onclick: e => { sfx.ok(); fn(e.currentTarget) }})
-  $("#tools").replaceChildren(tool("search", L("بحث", "Search"), searchPage), tool("gear", L("الإعدادات", "Settings"), () => settings()), h("button", {className: "round", "aria-label": L("الملف الشخصي", "Profile"), onclick: e => { sfx.ok(); userMenu(e.currentTarget) }}, avatar()), h("time", {id: "clock"}))
+  $("#tools").replaceChildren(tool("search", L("بحث", "Search"), searchPage), tool("gear", L("الإعدادات", "Settings"), () => settings()), h("button", {className: "round", "aria-label": L("الملف الشخصي", "Profile"), onclick: e => { sfx.ok(); userMenu(e.currentTarget) }}, avatar(), h("i")), h("time", {id: "clock"}))
   const tiles = ITEMS[tab].map((it, i) => h("button", {className: "tile", "aria-label": name(it), onclick: () => tap(i), onfocus: () => choose(i)}, picture(it)))
   if (!tab) tiles.push(h("button", {className: "tile", "aria-label": L("مكتبة الألعاب", "Game Library"), onclick: () => tap(tiles.length - 1), onfocus: () => choose(tiles.length - 1)}, h("span", {html: icon("grid")})))
   $("#track").replaceChildren(...tiles)
@@ -107,6 +112,7 @@ function show() {
     layer ^= 1
     layers.forEach((l, i) => l.classList.toggle("on", i === layer))
     layers[layer].item = it
+    wake()
   }, 140)
 }
 function hubCards(it) {
@@ -121,7 +127,7 @@ function hubCards(it) {
       return `<span>${cup(k, !n)}${n}</span>`
     }).join("")})),
     box("info", L("نبذة", "About"), () => launch(), h("div", null, pick(it.lead)), it.how && h("small", {style: "margin-top:auto;font-size:1rem"}, L("التحكم ", "Controls "), pick(it.how))),
-    box("link", L("التفاصيل", "Details"), () => it.page ? window.open(it.page, "_blank", "noopener") : profile(), h("div", null, L("من صنع ", "Made by "), h("bdi", null, it.by === "Ryan" ? L("ريان الأثلاوي", "Ryan Alathlawi") : it.by)), (it.license || it.tech) && h("div", null, it.license ? L("الترخيص ", "License ") : L("اللغة ", "Language "), h("bdi", null, it.license || it.tech)), it.page && h("small", {style: "margin-top:auto;font-size:1rem"}, L("افتح الصفحة الرسمية", "Open the official page")))
+    box("link", L("التفاصيل", "Details"), profile, h("div", null, L("من صنع ", "Made by "), h("bdi", null, it.by === "Ryan" ? L("ريان الأثلاوي", "Ryan Alathlawi") : it.by)), (it.license || it.tech) && h("div", null, it.license ? L("الترخيص ", "License ") : L("اللغة ", "Language "), h("bdi", null, it.license || it.tech)))
   ].filter(Boolean))
 }
 function setTab(i) {
@@ -133,7 +139,7 @@ function setTab(i) {
 }
 
 function userMenu(anchor) {
-  menu(anchor, [["user", L("الملف الشخصي", "View Profile"), profile], ["cup", L("الكؤوس", "Trophies"), trophies], ["loop", L("تبديل المستخدم", "Switch User"), users], ["power", L("الطاقة", "Power"), () => powerMenu(anchor)]])
+  menu(anchor, [["user", L("الملف الشخصي", "View Profile"), profile], ["cup", L("الكؤوس", "Trophies"), trophies], ["loop", L("غيّر اسمك وصورتك", "Change name and picture"), users], ["power", L("الطاقة", "Power"), () => powerMenu(anchor)]])
 }
 function powerMenu(anchor) {
   menu(anchor, [["moon", L("وضع الراحة", "Enter Rest Mode"), () => rest(false)], ["power", L("إيقاف التشغيل", "Turn Off"), () => rest(true)], ["loop", L("إعادة التشغيل", "Restart"), restart]])
@@ -164,13 +170,14 @@ function restart() {
 }
 function boot() {
   const b = $("#boot")
-  $("#pad").innerHTML = icon("pad")
+  $("#pad").innerHTML = `<img src="assets/c/logo.webp" alt="">${L("إيوان", "Iwan")}`
   $("#press").textContent = L("اضغط أي زر للبدء", "Press any button to start")
   push(b, b)
   b.onclick = () => {
     if (b.classList.contains("go")) return
     b.classList.add("go")
     sfx.boot()
+    tune("home")
     setTimeout(() => {
       stack.length = 0
       b.hidden = true
@@ -183,9 +190,8 @@ function users() {
   const el = $("#users")
   while (stack.length) pop(true)
   home.hidden = true
-  el.replaceChildren(h("h2", null, L("مين يستخدم يد التحكم هذي؟", "Who's using this controller?")), h("div", null, USERS.map((u, i) => h("button", {onclick: () => {
-    user = i
-    store.set("user", i)
+  const hour = new Date().getHours(), enter = () => {
+    store.set("me", {...me(), name: name.value.trim()})
     sfx.ok()
     pop(true)
     tab = 0
@@ -193,9 +199,32 @@ function users() {
     push(home)
     build()
     $(".tile").focus()
-    if (!store.get(mine("acts"))) toast(icon("pad"), L("حيّاك في مجلس ريان", "Welcome to Ryan's Majlis"), matchMedia("(hover:none)").matches ? L("الخط اللي تحت يفتح مركز التحكم", "Tap the bar below for the Control Center") : L("اضغط P لمركز التحكم", "Press P for the Control Center"))
-  }}, avatar(i), u[conf.lang]))))
-  push(el, $$("button", el)[user])
+    if (!store.get(mine("acts"))) toast(icon("pad"), L("حيّاك في إيوان", "Welcome to Iwan"), matchMedia("(hover:none)").matches ? L("الخط اللي تحت يفتح مركز التحكم", "Tap the bar below for the Control Center") : L("اضغط P لمركز التحكم", "Press P for the Control Center"))
+  }
+  const name = h("input", {id: "name", type: "text", maxLength: 18, autocomplete: "off", value: me().name || "", placeholder: L("اكتب اسمك", "Type your name"), "aria-label": L("اسمك", "Your name"), onkeydown: e => {
+    if (e.key !== "Enter" || e.isComposing) return
+    e.preventDefault()
+    e.stopPropagation()
+    enter()
+  }})
+  const file = h("input", {type: "file", accept: "image/*", hidden: true, onchange: async () => {
+    try {
+      const m = await createImageBitmap(file.files[0]), c = h("canvas", {width: 256, height: 256}), k = Math.min(m.width, m.height)
+      c.getContext("2d").drawImage(m, (m.width - k) / 2, (m.height - k) / 2, k, k, 0, 0, 256, 256)
+      face(c.toDataURL("image/jpeg", .86))
+    } catch { toast(icon("info"), L("ما قدرنا نفتح الصورة", "That picture did not open"), L("جرّب صورة JPG أو PNG", "Try a JPG or PNG")) }
+    file.value = ""
+  }})
+  const photo = h("button", {className: "photo", onclick: () => file.click()}), drop = h("button", {className: "drop", onclick: () => { sfx.back(); face(); photo.focus() }}, L("شيل الصورة", "Remove picture"))
+  const face = pic => {
+    if (pic !== null) store.set("me", {...me(), pic})
+    photo.replaceChildren(avatar(), h("span", {className: "edit"}, me().pic ? L("غيّر الصورة", "Change picture") : L("حط صورة", "Add a picture")))
+    drop.hidden = !me().pic
+  }
+  face(null)
+  const go = h("button", {className: "enter", onclick: enter}, L("ادخل", "Enter"))
+  el.replaceChildren(h("p", null, hour < 12 && hour > 3 ? L("صباح الخير", "Good morning") : L("مساء الخير", "Good evening")), photo, drop, file, h("div", {className: "ring"}, name), go, h("small", null, L("اسمك وصورتك يبقون في جهازك بس", "Your name and picture stay on this device")))
+  push(el, me().name || matchMedia("(hover:none)").matches ? go : name)
 }
 
 function openPage(title, body, focus) {
@@ -211,12 +240,12 @@ function cell(it) {
     while (stack.length > 1) pop(true)
     build()
     $("#go").focus()
-  }}, picture(it), name(it), h("small", null, pick(GROUPS.find(g => g[0] === it.group)?.slice(1) || ["مشروع", "Project"])))
+  }}, picture(it), name(it), h("small", null, pick(GROUPS.find(g => g[0] === it.kind)?.slice(1) || ["مشروع", "Project"])))
 }
 function library() {
   let f = ""
   const grid = h("div", {className: "grid"}), bar = h("div", {className: "filters"}), draw = () => {
-    grid.replaceChildren(...ITEMS[0].filter(x => !f || x.group === f).map(cell))
+    grid.replaceChildren(...ITEMS[0].filter(x => !f || x.kind === f).map(cell))
     $$("button", bar).forEach((b, i) => b.setAttribute("aria-pressed", GROUPS[i][0] === f))
   }
   bar.append(...GROUPS.map(([k, a, e]) => h("button", {onclick: () => { f = k; sfx.ok(); draw() }}, L(a, e))))
@@ -241,57 +270,64 @@ function trophies() {
   const all = cupRows(), got = all.filter(x => x.at).length, plat = cups().plat
   const line = (k, at, title, sub) => h("button", {className: "line"}, h("span", {style: "flex:none", html: cup(k, !at)}), h("span", null, title, h("small", null, sub)), h("em", null, at ? ago(at) : L("مقفل", "Locked")))
   openPage(L("الكؤوس", "Trophies"), [h("div", {className: "me"}, avatar(), h("div", null, h("h3", null, `${Math.round(got / all.length * 100)}%`), L(`${got} من ${all.length} كأس`, `${got} of ${all.length} trophies`))),
-    h("div", {className: "list"}, line(3, plat, L("سيد المجلس", "Master of the Majlis"), L("اجمع كل الكؤوس", "Earn every other trophy")), all.map(x => line(x.k, x.at, x.title, `${name(x.it)}${L("، ", ", ")}${x.text}`)))], ".line")
+    h("div", {className: "list"}, line(3, plat, L("سيد الإيوان", "Lord of the Iwan"), L("اجمع كل الكؤوس", "Earn every other trophy")), all.map(x => line(x.k, x.at, x.title, `${name(x.it)}${L("، ", ", ")}${x.text}`)))], ".line")
 }
 function profile() {
   const a = acts(), list = ALL.filter(x => a[x.key]).sort((x, y) => a[y.key].at - a[x.key].at), total = Object.values(a).reduce((n, x) => n + x.ms, 0), got = cupRows().filter(x => x.at).length
-  openPage(L("الملف الشخصي", "Profile"), [h("div", {className: "me"}, avatar(), h("div", null, h("h3", null, USERS[user][conf.lang]), L(`${got} كؤوس، ووقت اللعب ${total ? time(total) : "صفر"}`, `${got} trophies, ${total ? time(total) : "no"} play time`))),
+  openPage(L("الملف الشخصي", "Profile"), [h("div", {className: "me"}, avatar(), h("div", null, h("h3", null, myName()), cupWord(got) + L(`، ووقت اللعب ${total ? time(total) : "صفر"}`, `, ${total ? time(total) : "no"} play time`))),
     list.length ? h("div", {className: "list"}, list.map(it => {
       const pic = picture(it)
       pic.style.cssText = "width:3.6rem;height:3.6rem;border-radius:.6rem"
       return h("button", {className: "line", onclick: () => cell(it).onclick()}, pic, h("span", null, name(it), h("small", null, ago(a[it.key].at))), h("em", null, time(a[it.key].ms)))
     })) : h("div", {className: "note"}, L("ما لعبت شي للحين، ارجع واختر لك لعبة", "Nothing played yet, go back and pick a game"))], list.length ? ".line" : ".back")
 }
+const save_ = () => {
+  store.set("conf", conf)
+  apply()
+}
+function slider(k, t, sub, names) {
+  const word = () => names ? pick(names[conf[k]]) : conf[k], out = h("em", null, word())
+  return h("label", {className: "line slide"}, h("span", null, t, sub && h("small", null, sub)), h("input", {type: "range", min: 0, max: names ? names.length - 1 : 10, value: conf[k], oninput: e => {
+    conf[k] = +e.target.value
+    out.textContent = word()
+    save_()
+    sfx.move()
+  }}), out)
+}
+function flip(k, t, sub) {
+  const b = h("button", {className: "line", role: "switch", "aria-checked": conf[k], onclick: () => {
+    conf[k] = !conf[k]
+    b.setAttribute("aria-checked", conf[k])
+    save_()
+    sfx.ok()
+  }}, h("span", null, t, sub && h("small", null, sub)), h("i", {className: "sw"}))
+  return b
+}
 function settings(at = section, focus) {
   section = at
-  const save = () => {
-    store.set("conf", conf)
-    apply()
-  }
-  const flip = (k, t, sub) => {
-    const b = h("button", {className: "line", role: "switch", "aria-checked": conf[k], onclick: () => {
-      conf[k] = !conf[k]
-      b.setAttribute("aria-checked", conf[k])
-      save()
-      sfx.ok()
-    }}, h("span", null, t, sub && h("small", null, sub)), h("i", {className: "sw"}))
-    return b
-  }
   const act = (t, value, fn) => h("button", {className: "line", onclick: e => { fn(e.currentTarget); sfx.ok() }}, h("span", null, t), h("em", null, value))
   const text = html => h("div", {className: "note", html})
-  const volume = d => e => {
-    conf.vol = Math.max(0, Math.min(10, conf.vol + d))
-    save()
-    $$(".vol").forEach(x => x.textContent = conf.vol)
-  }
   const pads = [...navigator.getGamepads?.() || []].filter(Boolean)
   const S = [
-    ["sound", L("الصوت", "Sound"), () => [flip("sfx", L("أصوات التنقل", "Navigation sounds")), flip("music", L("موسيقى الرئيسية", "Home screen music")), act(L("ارفع الصوت", "Volume up"), h("b", {className: "vol"}, conf.vol), volume(1)), act(L("وطّي الصوت", "Volume down"), h("b", {className: "vol"}, conf.vol), volume(-1))]],
-    ["screen", L("الشاشة", "Screen"), () => [act(L("ملء الشاشة", "Full screen"), "", () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.()), flip("dust", L("الجزيئات المتحركة", "Floating particles")), flip("still", L("تقليل الحركة", "Reduce motion"))]],
+    ["sound", L("الصوت", "Sound"), () => [flip("sfx", L("أصوات التنقل", "Navigation sounds")), flip("music", L("الموسيقى", "Music")), slider("vol", L("الصوت كامل", "Master volume")), slider("mus", L("صوت الموسيقى", "Music volume")), slider("fx", L("صوت المؤثرات", "Effects volume")), slider("voice", L("صوت الكلام", "Voice volume"))]],
+    ["screen", L("الشاشة", "Screen"), () => [act(L("ملء الشاشة", "Full screen"), "", () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.()), flip("live", L("خلفية متحركة", "Moving background"), L("شكلها أحلى بس تثقّل الجهاز", "Prettier, but heavier on your device")), flip("still", L("تقليل الحركة", "Reduce motion"))]],
     ["globe", L("اللغة", "Language"), () => [["ar", "العربية"], ["en", "English"]].map(([k, t]) => act(t, conf.lang === k ? L("مختارة", "Selected") : "", () => {
       conf.lang = k
-      save()
+      save_()
       build()
       settings(2, k === "ar" ? 0 : 1)
     }))],
-    ["user", L("المستخدمون", "Users"), () => [act(L("تبديل المستخدم", "Switch user"), USERS[user][conf.lang], users), act(L("الملف الشخصي", "Profile"), "", profile)]],
+    ["user", L("ملفك", "You"), () => [act(L("اسمك وصورتك", "Name and picture"), myName(), users), act(L("الملف الشخصي", "Profile"), "", profile)]],
     ["pad", L("الملحقات", "Accessories"), () => [act(L("يد التحكم", "Controller"), pads.length ? L("متصلة", "Connected") : L("اضغط أي زر فيها", "Press any button on it"), () => settings(4, 0)), text(`<kbd>→</kbd><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd> ${L("تنقّل", "Navigate")}`), text(`<kbd>Enter</kbd> ${L("اختيار", "Select")}`), text(`<kbd>Esc</kbd> ${L("رجوع", "Back")}`), text(`<kbd>P</kbd> ${L("مركز التحكم", "Control Center")}`), text(L("اللاعب الأول بالأسهم وEnter، والثاني بـ WASD وSpace، والثالث والرابع بيد تحكم", "Player one uses the arrows and Enter, player two WASD and Space, players three and four use controllers"))]],
-    ["disk", L("التخزين", "Storage"), () => [act(L("حجم حفظك", "Your saved data"), (store.size(`u${user}:`) / 1024).toFixed(1) + " KB", () => {}), act(armed ? L("متأكد؟ اضغط مرة ثانية", "Sure? Press again") : L("امسح حفظ هذا المستخدم", "Delete this user's saves"), "", () => {
-      if (armed) store.drop(`u${user}:`)
+    ["disk", L("التخزين", "Storage"), () => [act(L("حجم حفظك", "Your saved data"), (store.size(`u${user}:`) / 1024).toFixed(1) + " KB", () => {}), act(armed ? L("متأكد؟ اضغط مرة ثانية", "Sure? Press again") : L("امسح كل تقدمك", "Delete all progress"), "", () => {
+      if (armed) {
+        store.drop(`u${user}:`)
+        myArt().then(all => shelf(s => all.forEach(a => s.delete(a.id)))).catch(() => {})
+      }
       armed = !armed
       settings(5, 1)
     })]],
-    ["info", L("حول", "About"), () => [text(L("مجلس ريان، من تصميم وبرمجة ريان الأثلاوي", "Ryan's Majlis, designed and built by Ryan Alathlawi")), text(L("واجهة استعراضية غير تجارية مستوحاة من PS5، وما لها علاقة بشركة Sony", "A non-commercial showcase inspired by the PS5 interface, not affiliated with Sony")), text(L("كل لعبة مفتوحة المصدر تفتح من موقع صاحبها، واسمه وترخيصه في صفحتها", "Each open source game loads from its author's site, with credit and license on its page")), act(L("حساب ريان في GitHub", "Ryan on GitHub"), "", () => window.open("https://github.com/Ryanathlawi", "_blank", "noopener"))]]
+    ["info", L("حول", "About"), () => [text(L("إيوان، من تصميم وبرمجة ريان الأثلاوي", "Iwan, designed and built by Ryan Alathlawi")), text(L("واجهة استعراضية غير تجارية مستوحاة من PS5، وما لها علاقة بشركة Sony", "A non-commercial showcase inspired by the PS5 interface, not affiliated with Sony")), text(L("كل الألعاب هنا من صنعنا، وتشتغل بدون تحميل", "Every game here is our own and plays without installing anything")), text(L("موسيقى الألعاب من OpenGameArt برخصة CC0، من Emma_MA وCleytonKauffman وRandomMind وAdiutorium وcynicmusic وTsorthan Grove وSubspaceAudio وyd", "Game music from OpenGameArt under CC0, by Emma_MA, CleytonKauffman, RandomMind, Adiutorium, cynicmusic, Tsorthan Grove, SubspaceAudio and yd")), text(L("الأجسام من MakeHuman برخصة CC0، والأصوات العربية من Habibi-TTS برخصة CC BY-NC-SA 4.0، والإنقليزية من Kokoro برخصة Apache 2.0", "Bodies from MakeHuman under CC0, Arabic voices from Habibi-TTS under CC BY-NC-SA 4.0, English voices from Kokoro under Apache 2.0")), act(L("حساب ريان في GitHub", "Ryan on GitHub"), "", () => window.open("https://github.com/Ryanathlawi", "_blank", "noopener"))]]
   ]
   if (at !== 5) armed = false
   const left = h("div", {className: "list"}, S.map(([ic, t], i) => {
@@ -307,7 +343,8 @@ function settings(at = section, focus) {
 
 function control() {
   if (top_()?.el.id === "cc") return pop()
-  if (["boot", "users", "rest", "pop"].includes(top_()?.el.id)) return
+  if (["boot", "users", "rest", "pop", "hold"].includes(top_()?.el.id)) return
+  document.exitPointerLock?.()
   const a = acts(), recent = ITEMS[0].filter(x => a[x.key]).sort((x, y) => a[y.key].at - a[x.key].at).slice(0, 3), got = cupRows()
   const jump = fn => () => {
     if (game) leave()
@@ -322,6 +359,7 @@ function control() {
   const toggle = (k, on, off, a1, a2) => dock(conf[k] ? on : off, conf[k] ? a1 : a2, () => {
     conf[k] = !conf[k]
     store.set("conf", conf)
+    tune()
     pop(true)
     control()
     $(`#cc [data-k=${k}]`).focus()
@@ -341,19 +379,55 @@ function control() {
       tag(toggle("music", "music", "mute", L("الموسيقى شغالة", "Music on"), L("الموسيقى مقفلة", "Music off")), "music"),
       dock("pad", L("الملحقات", "Accessories"), jump(() => settings(4, 0))),
       dock("gear", L("الإعدادات", "Settings"), jump(() => settings(0))),
-      dock("", USERS[user][conf.lang], b => userMenu(b), avatar()),
+      dock("", myName(), b => userMenu(b), avatar()),
       dock("power", L("الطاقة", "Power"), powerMenu)))
   $("#cc").onclick = e => e.target === $("#cc") && pop()
   push($("#cc"), ".dock button")
 }
 
-function track() {
-  const it = game.item, a = acts(), x = a[it.key] || {n: 0, ms: 0}
+function track(it = game.item) {
+  const a = acts(), x = a[it.key] || {n: 0, ms: 0}
   x.ms += Date.now() - began
   x.at = Date.now()
   x.n++
   a[it.key] = x
   store.set(mine("acts"), a)
+}
+const HEAVY = it => it.kind === "horror"
+function hardware() {
+  const gl = h("canvas").getContext("webgl2", {failIfMajorPerformanceCaveat: true})
+  if (!gl) return false
+  const d = gl.getExtension("WEBGL_debug_renderer_info"), n = gl.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : gl.RENDERER)
+  gl.getExtension("WEBGL_lose_context")?.loseContext()
+  return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)
+}
+function needGpu() {
+  const a = navigator.userAgent, kind = /Mobi|Android|iPhone|iPad/.test(a) ? "phone" : /Firefox/.test(a) ? "firefox" : /Edg\//.test(a) ? "edge" : /OPR\//.test(a) ? "opera" : /Chrome/.test(a) ? "chrome" : "other", link = kind + "://settings/system"
+  const steps = {
+    phone: [[L("حدّث المتصفح وقفّل التطبيقات المفتوحة، وإذا ما اشتغلت افتحها من الكمبيوتر", "Update the browser and close other apps, and if it still fails open the game on a computer")]],
+    firefox: [[L("افتح إعدادات Firefox، وانزل لقسم Performance في صفحة General", "Open Firefox settings and scroll to Performance on the General page")], [L("شيل الصح من Use recommended performance settings", "Untick Use recommended performance settings")], [L("حط صح على Use hardware acceleration when available", "Tick Use hardware acceleration when available")]],
+    other: [[L("افتح إعدادات المتصفح ودوّر على Hardware acceleration وشغّله", "Open the browser settings, look for Hardware acceleration and turn it on")]]
+  }[kind] || [[L("انسخ الرابط هذا وافتحه في تبويب جديد", "Copy this address and open it in a new tab"), link], [L("شغّل خيار Use graphics acceleration when available", "Turn on Use graphics acceleration when available")]]
+  if (kind !== "phone") steps.push([L("قفّل المتصفح وافتحه من جديد، وارجع للعبة", "Close the browser, open it again and come back to the game")])
+  openPage(L("تسريع كرت الشاشة مقفل", "Hardware acceleration is off"), [h("div", {className: "note"}, L("اللعبة هذي ثقيلة وتحتاج كرت الشاشة، والمتصفح الحين ما يستخدمه. شغّله بهالخطوات", "This game is heavy and needs your graphics card, and the browser is not using it right now. Turn it on like this")),
+    h("div", {className: "list"}, steps.map(([t, url], i) => h("button", {className: "line", onclick: () => url && navigator.clipboard?.writeText(url).then(() => toast(icon("link"), L("انتسخ الرابط", "Address copied"), url)).catch(() => {})}, h("b", null, i + 1), h("span", null, t, url && h("small", {dir: "ltr", style: "user-select:text"}, url)), url && h("em", null, L("انسخ", "Copy")))), h("button", {className: "line", onclick: () => { pop(true); launch() }}, svg("loop"), h("span", null, L("جرّب مرة ثانية", "Try again"))))], ".line")
+}
+function pause() {
+  if (!playing()) return
+  const heavy = HEAVY(game.item)
+  game.hush?.(.15)
+  voice.hold(1)
+  $("#hold").replaceChildren(h("div", null, h("h2", null, L("وقفة", "Paused")), h("div", {className: "list"},
+    h("button", {className: "line", onclick: () => pop()}, svg("pad"), h("span", null, L("كمّل اللعب", "Resume"))),
+    slider("vol", L("الصوت كامل", "Master volume")), slider("mus", L("الموسيقى", "Music")), slider("fx", L("المؤثرات", "Effects")), slider("voice", L("الكلام", "Voices")),
+    heavy && [slider("light", L("الإضاءة", "Brightness"), L("زيدها إذا ما تشوف شي", "Raise it if you cannot see")), slider("sens", L("سرعة الماوس", "Look speed")), flip("invert", L("اعكس فوق وتحت", "Invert up and down")), slider("gfx", L("الجرافيكس", "Graphics"), L("وطّيها إذا اللعبة تقطّع", "Lower it if the game stutters"), [["تلقائي", "Auto"], ["خفيف", "Low"], ["متوسط", "Medium"], ["عالي", "High"]]), slider("text", L("حجم الترجمة", "Subtitle size"))],
+    h("button", {className: "line", onclick: () => { const b = fit.big; pop(true); b ? menuCard(at) : leave() }}, svg("back"), h("span", null, fit.big ? L("اطلع للقائمة", "Back to the menu") : L("اطلع من اللعبة", "Leave the game"))))))
+  push($("#hold"), ".line", () => {
+    voice.hold(0)
+    wake()
+    if (phase === "run" && game?.look && !matchMedia("(hover:none)").matches) stage.requestPointerLock?.()?.catch?.(() => {})
+  })
+  document.exitPointerLock?.()
 }
 function launch() {
   const it = item()
@@ -362,10 +436,13 @@ function launch() {
     return library()
   }
   sfx.ok()
-  if (it.embed) return external(it.embed)
+  if (it.key === "paint") return gallery()
   if (!it.id) return window.open(it.url, "_blank", "noopener")
+  if (HEAVY(it) && !hardware()) return needGpu()
   began = Date.now()
+  voice.load(it.id)
   push($("#play"))
+  tune(it.id)
   if (MENU[it.id]) return menuCard()
   reset()
   card(name(it), pick(it.lead), [[L("ابدأ", "Start"), begin]])
@@ -377,8 +454,11 @@ function menuCard(path = []) {
   const it = item(), m = MENU[it.id](path, {load, pads: pads().length})
   at = path
   phase = "menu"
+  game?.close?.()
+  document.exitPointerLock?.()
   game = {item: it, score: ""}
   fit = {W: 960, H: 600}
+  wake()
   $("#score").textContent = $("#best").textContent = ""
   card(name(it), pick(m.text), m.picks.map(p => [pick(p.label), () => {
     sfx.ok()
@@ -389,11 +469,14 @@ function menuCard(path = []) {
   }, p.sub && pick(p.sub) || "", p]), m)
 }
 function reset() {
+  game?.close?.()
+  voice.hush()
   const it = item(), [W, H] = innerHeight > innerWidth ? [600, 840] : [960, 600], big = !!MENU[it.id]
   fit = {W, H, big}
   if (big) frameFit()
-  game = GAMES[it.id]({W, H, beep, keys, view: fit, ctl, award, opt: chosen, load, save, L, chime: sfx.cup})
+  game = GAMES[it.id]({W, H, beep, keys, view: fit, ctl, award, opt: chosen, load, save, L, chime: sfx.cup, raw})
   game.item = it
+  voice.load(it.id)
   phase = "wait"
   hud()
 }
@@ -431,26 +514,12 @@ function ctl(i, n) {
   o.y = clamp(o.y, -1, 1)
   return o
 }
-function external(src) {
-  const f = $("#frame"), it = item()
-  began = Date.now()
-  push($("#play"))
-  game = {ext: true, item: it}
-  phase = "ext"
-  $("#card").hidden = stage.hidden = true
-  f.hidden = false
-  f.removeAttribute("sandbox")
-  f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-forms")
-  f.onload = () => f.focus()
-  f.src = src
-  $("#score").textContent = ""
-  $("#best").textContent = name(it)
-}
 function card(title, text, picks, {grid, now} = {}) {
   $("#card").hidden = false
+  $("#card").classList.toggle("side", phase === "menu")
   $("#card h2").textContent = title
   $("#card p").textContent = text
-  $("#picks").className = grid ? "lv" : ""
+  $("#picks").className = grid ? grid > 1 ? "lv big" : "lv" : ""
   $("#picks").replaceChildren(...picks.map(([label, fn, sub, p]) => h("button", {onclick: fn, disabled: !!p?.off}, label, sub && h("small", null, sub), p?.note && !p.off && h("small", null, p.note), p?.stars >= 0 && h("span", {className: "stars", html: [1, 2, 3].map(i => `<i class="${i <= p.stars ? "on" : ""}"></i>`).join("")}))))
   ;($("#picks").children[now || 0] || $("#picks button")).focus({preventScroll: true})
 }
@@ -462,14 +531,17 @@ function begin() {
   phase = "run"
   $("#card").hidden = true
   document.activeElement.blur()
+  wake()
   beep(640, .1)
 }
 function finish() {
+  document.exitPointerLock?.()
   const r = game.result
   if (r) {
     phase = "over"
     lock = performance.now() + 450
     if (!r.win) beep(180, .3)
+    wake()
     return card(r.title, r.text, [r.next && [L("التالي", "Next"), () => {
       if (performance.now() < lock) return
       chosen = r.next
@@ -491,8 +563,8 @@ function hud() {
   $("#best").textContent = L("أفضل نتيجة ", "Best ") + best(it)
   it.cups.forEach((n, i) => game.score >= n && award(i))
 }
-function award(i) {
-  const it = game.item, won = cups(), x = it.cups[i], k = tier(x, i)
+function award(i, it = game.item) {
+  const won = cups(), x = it.cups[i], k = tier(x, i)
   if (won[it.key + i]) return
   won[it.key + i] = Date.now()
   store.set(mine("cups"), won)
@@ -501,16 +573,14 @@ function award(i) {
   if (won.plat || !cupRows().every(x => x.at)) return
   won.plat = Date.now()
   store.set(mine("cups"), won)
-  toast(cup(3), L("كأس بلاتينية", "Platinum trophy"), L("سيد المجلس", "Master of the Majlis"))
+  toast(cup(3), L("كأس بلاتينية", "Platinum trophy"), L("سيد الإيوان", "Lord of the Iwan"))
 }
 function leave() {
   track()
-  if (game.ext) {
-    $("#frame").onload = null
-    $("#frame").src = "about:blank"
-    $("#frame").hidden = true
-    stage.hidden = false
-  }
+  tune("home")
+  voice.hush()
+  game.close?.()
+  document.exitPointerLock?.()
   game = null
   while (stack.some(l => l.el.id === "play")) pop(true)
   show()
@@ -521,7 +591,11 @@ function steer(x, y) {
   if (t?.id === "play" && phase === "run") return game.dir?.(x, y)
   if (t?.id === "boot" || t?.id === "rest") return t.click()
   const a = document.activeElement
-  if (a.id === "query" && x) return
+  if (a.matches("input") && x) {
+    if (a.type !== "range") return
+    a[x * (root.dir === "rtl" ? -1 : 1) > 0 ? "stepUp" : "stepDown"]()
+    return a.dispatchEvent(new Event("input"))
+  }
   if (t === home && a.classList.contains("tile")) {
     if (x) {
       const i = sel[tab] + x * (root.dir === "rtl" ? -1 : 1)
@@ -546,12 +620,14 @@ function act() {
 }
 function goBack() {
   const t = top_()?.el.id
+  if (t === "draw") return pop()
   if (t === "play") {
     sfx.back()
     if (phase === "menu" && at.length) menuCard([])
-    else if (fit?.big && !game.ext && phase !== "menu") menuCard(at)
+    else if (phase === "run") pause()
+    else if (fit?.big && phase !== "menu") menuCard(at)
     else leave()
-  } else if (["page", "cc", "pop"].includes(t)) pop()
+  } else if (["page", "cc", "pop", "hold"].includes(t)) pop()
   else if (t === "home") $("#track .tile[aria-current]").focus({preventScroll: true})
 }
 home.addEventListener("focusin", e => home.classList.toggle("down", !!e.target.closest("#hub")))
@@ -561,8 +637,9 @@ const WASD = {KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyW: "ArrowUp", KeyS: "Arr
 addEventListener("gamepadconnected", () => phase === "menu" && top_()?.el.id === "play" && menuCard(at))
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.altKey || e.metaKey) return
+  if (playing() && game.type && e.key !== "Escape" && !DIR[e.code] && game.type(e)) return e.preventDefault()
   raw[e.code] = 1
-  const typing = document.activeElement.id === "query", k = typing ? e.code : WASD[e.code] || e.code, running = game && phase === "run" && top_()?.el.id === "play"
+  const typing = document.activeElement.matches("input"), k = typing ? e.code : WASD[e.code] || e.code, running = game && phase === "run" && top_()?.el.id === "play"
   keys[k] = 1
   if (DIR[k]) {
     if (typing && DIR[k][0]) return
@@ -586,18 +663,34 @@ addEventListener("blur", () => {
   fingers.clear()
 })
 
-const local = e => (e.clientX - fit.x) / fit.s
+const local = e => (e.clientX - fit.x) / fit.s, spotOf = e => [local(e), (e.clientY - fit.y) / fit.s]
 stage.addEventListener("pointerdown", e => {
   drag = [e.clientX, e.clientY]
   if (e.pointerType === "touch") fingers.set(e.pointerId, {x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY})
   if (phase !== "run") return
-  if (game.tap) return game.tap(e.clientX / fit.s, e.clientY / fit.s)
+  if (game.drag) {
+    stage.setPointerCapture(e.pointerId)
+    return game.drag(e.type, ...spotOf(e))
+  }
+  if (game.look) {
+    const t = e.pointerType === "touch"
+    if (game.tap(...spotOf(e), t)) return fingers.delete(e.pointerId)
+    if (t) return
+    if (document.pointerLockElement === stage) return game.act()
+    return stage.requestPointerLock?.()?.catch?.(() => {})
+  }
+  if (game.tap) return game.tap(...spotOf(e))
   game.act?.()
   game.move?.(local(e))
 })
 stage.addEventListener("pointermove", e => {
-  Object.assign(fingers.get(e.pointerId) || {}, {x: e.clientX, y: e.clientY})
-  if (phase !== "run" || fit.big) return
+  const f = fingers.get(e.pointerId)
+  if (f && phase === "run" && game.look && f.x0 > innerWidth / 2) game.look((e.clientX - f.x) * 3.2, (e.clientY - f.y) * 3.2)
+  Object.assign(f || {}, {x: e.clientX, y: e.clientY})
+  if (phase !== "run") return
+  if (game.look) return document.pointerLockElement === stage && game.look(e.movementX, e.movementY)
+  if (game.drag) return game.drag(e.type, ...spotOf(e))
+  if (fit.big) return
   game.move?.(local(e))
   if (!drag || game.act) return
   const x = e.clientX - drag[0], y = e.clientY - drag[1]
@@ -605,6 +698,7 @@ stage.addEventListener("pointermove", e => {
   Math.abs(x) > Math.abs(y) ? game.dir?.(Math.sign(x), 0) : game.dir?.(0, Math.sign(y))
   drag = game.item.id === "double" ? null : [e.clientX, e.clientY]
 })
+document.addEventListener("pointerlockchange", () => document.pointerLockElement || game?.look && pause())
 let from
 home.addEventListener("pointerdown", e => {
   swiped = false
@@ -629,6 +723,7 @@ home.addEventListener("wheel", e => {
 }, {passive: true})
 addEventListener("pointercancel", e => fingers.delete(e.pointerId))
 addEventListener("pointerup", e => {
+  if (phase === "run") game?.drag?.(e.type, ...spotOf(e))
   fingers.delete(e.pointerId)
   drag = from = null
   setTimeout(() => swiped = false, 50)
@@ -638,20 +733,19 @@ $("#go").onclick = launch
 $("#more").onclick = e => {
   const it = item()
   sfx.ok()
-  menu(e.currentTarget, [["pad", it.go ? pick(it.go) : L("العب", "Play"), launch], it.page && ["link", L("الصفحة الرسمية", "Official page"), () => window.open(it.page, "_blank", "noopener")], it.cups && ["cup", L("الكؤوس", "Trophies"), trophies], it.id && !MENU[it.id] && ["trash", L("صفّر أفضل نتيجة", "Reset best score"), () => { store.set(mine("best:" + it.key), 0); show() }]].filter(Boolean))
+  menu(e.currentTarget, [["pad", it.go ? pick(it.go) : L("العب", "Play"), launch], it.cups && ["cup", L("الكؤوس", "Trophies"), trophies], it.id && !MENU[it.id] && ["trash", L("صفّر أفضل نتيجة", "Reset best score"), () => { store.set(mine("best:" + it.key), 0); show() }]].filter(Boolean))
 }
 $("#back").onclick = goBack
 $("#menu").onclick = $("#handle").onclick = () => { sfx.ok(); control() }
 const tick = () => $("#clock") && ($("#clock").textContent = new Date().toLocaleTimeString(L("ar-SA-u-nu-latn", "en-US"), {hour: "numeric", minute: "2-digit"}))
 setInterval(tick, 5000)
-setInterval(() => ambient(!!game && !fit?.big), 7000)
 
 function gamepad(now) {
   const p = [...navigator.getGamepads?.() || []].find(Boolean)
   if (!p) return
   const b = i => p.buttons[i]?.pressed
-  const s = {ArrowLeft: b(14) || p.axes[0] < -.5, ArrowRight: b(15) || p.axes[0] > .5, ArrowUp: b(12) || p.axes[1] < -.5, ArrowDown: b(13) || p.axes[1] > .5, ok: b(0), back: b(1), prev: b(4), next: b(5), ps: b(16) || b(8)}
-  const inside = game?.ext && top_()?.el.id === "play", running = game && phase === "run" && top_()?.el.id === "play"
+  const s = {ArrowLeft: b(14) || p.axes[0] < -.5, ArrowRight: b(15) || p.axes[0] > .5, ArrowUp: b(12) || p.axes[1] < -.5, ArrowDown: b(13) || p.axes[1] > .5, ok: b(0), back: b(1), prev: b(4), next: b(5), ps: b(16) || b(8), start: b(9)}
+  const running = game && phase === "run" && top_()?.el.id === "play"
   for (const k in s) {
     const was = held[k]
     if (!s[k]) {
@@ -662,7 +756,8 @@ function gamepad(now) {
     if (was && !(DIR[k] && !running && now > was)) continue
     held[k] = now + (was ? 130 : 380)
     if (k === "ps") control()
-    else if (inside || running && fit.big && k === "back") continue
+    else if (k === "start") pause()
+    else if (running && fit.big && k === "back") continue
     else if (DIR[k]) {
       keys[k] = 1
       steer(...DIR[k])
@@ -673,84 +768,103 @@ function gamepad(now) {
 }
 
 const DUST = Array.from({length: 110}, () => ({x: Math.random(), y: Math.random(), r: .5 + Math.random() ** 3 * 2.6, v: .2 + Math.random(), p: Math.random() * TAU}))
+const HALL = Object.assign(new Image, {onload: () => wake(), src: "assets/c/hall.webp"})
 function backdrop(c, w, hh, t) {
-  const blue = document.body.classList.contains("blue"), gold = top_()?.el.id === "boot"
+  const blue = document.body.classList.contains("blue")
   c.clearRect(0, 0, w, hh)
-  if (blue || !layers[layer].item) {
-    const a = Math.min(1, w / 1100)
-    for (let k = 0; k < 2; k++) for (let i = 0; i < 18; i++) {
-      c.beginPath()
-      for (let x = 0; x <= w + 14; x += 14) {
-        const u = x / w
-        c.lineTo(x, hh * (k ? .74 : .58) + Math.sin(u * 4.6 + t * .24 + k * 2.4) * hh * .06 * a + (i - 9) * (4 + Math.sin(u * 3.8 - t * .2 + k) * 6) * a + Math.sin(u * 10 + t * .4 + i * .1) * 4)
-      }
-      c.strokeStyle = `rgba(${k ? "170,130,255" : "130,180,255"},${i % 6 ? .1 : .28})`
-      c.lineWidth = 1
-      c.stroke()
-    }
-  }
-  if (!conf.dust) return
+  if (!conf.live) return
   for (const d of DUST) {
     const x = (d.x + t * .004 * d.v) % 1 * w, y = ((d.y - t * .006 * d.v) % 1 + 1) % 1 * hh, a = (.25 + .35 * Math.sin(t * d.v + d.p)) * (blue ? 1 : .55)
-    if (a > 0) disc(c, x, y, d.r, gold ? `rgba(255,205,130,${a})` : `rgba(210,225,255,${a})`)
+    if (a > 0) disc(c, x, y, d.r, `rgba(255,214,150,${a})`)
   }
 }
+let drawn = "", pending = 0, ticket = 0
+const playing = () => game && phase === "run" && top_()?.el.id === "play"
+function wake() {
+  clearTimeout(pending)
+  cancelAnimationFrame(ticket)
+  ticket = requestAnimationFrame(frame)
+}
 function frame(now) {
-  const dt = Math.min(.033, (now - last) / 1000), w = innerWidth, hh = innerHeight, t = conf.still ? 1 : now / 1000
+  const live = playing()
+  if (live && now - last < 12) return ticket = requestAnimationFrame(frame)
+  const dt = Math.min(.033, (now - last) / 1000)
   last = now
   gamepad(now)
-  requestAnimationFrame(frame)
-  if (game?.ext) return
+  clearTimeout(pending)
+  cancelAnimationFrame(ticket)
+  if (playing()) ticket = requestAnimationFrame(frame)
+  else if (conf.live && !game) pending = setTimeout(wake, 30)
+  else if (pads().length) pending = setTimeout(wake, 40)
+  scene(now / 1000, live && playing() ? dt : 0)
+}
+function scene(now, dt) {
+  const w = innerWidth, hh = innerHeight, moving = conf.live && !game
+  if (dt) {
+    game.step(dt)
+    if (shown !== game.score) hud()
+    if (game.over) finish()
+  }
+  const it = game ? game.item : layers[layer].item, blue = document.body.classList.contains("blue"), sign = [w, hh, devicePixelRatio, it?.key, layer, blue, phase, !!game, home.hidden, it?.coverImg?.complete, HALL.complete, it?.img?.complete, conf.lang, conf.light, conf.text].join()
+  if (!dt && !moving && sign === drawn) return
+  drawn = sign
+  const t = moving ? now : 1
   if (game) {
-    if (phase === "run" && top_()?.el.id === "play") {
-      game.step(dt)
-      if (shown !== game.score) hud()
-      if (game.over) finish()
+    const c = size(stage, 3.7e6)
+    if (phase === "menu") {
+      c.clearRect(0, 0, w, hh)
+      return paint(it, c, w, hh > w ? hh * .6 : hh, t)
     }
-    const c = size(stage)
-    if (phase === "menu") return ART[game.item.id](c, w, hh, t)
     if (fit.big) {
       frameFit()
       c.save()
       c.scale(fit.s, fit.s)
-      game.draw(c, now / 1000)
+      game.draw(c, now)
       c.restore()
       return
     }
     const head = 70, s = Math.min((w - 24) / fit.W, (hh - head - 20) / fit.H)
     Object.assign(fit, {s, x: (w - fit.W * s) / 2, y: head + (hh - head - 12 - fit.H * s) / 2})
-    ART[game.item.id](c, w, hh, t, true)
-    c.fillStyle = "rgba(0,0,0,.5)"
-    c.fillRect(0, 0, w, hh)
+    if (behind.sign !== it.key + w + "," + hh) {
+      const q = size(behind)
+      paint(it, q, w, hh, 1)
+      q.fillStyle = "rgba(0,0,0,.5)"
+      q.fillRect(0, 0, w, hh)
+      behind.sign = it.key + w + "," + hh
+    }
+    c.drawImage(behind, 0, 0, w, hh)
     c.save()
     c.translate(fit.x, fit.y)
     c.scale(s, s)
-    game.draw(c, now / 1000)
+    game.draw(c, now)
     c.restore()
     return
   }
-  const it = layers[layer].item
-  if (!document.body.classList.contains("blue") && !home.hidden) {
+  if (!blue && !home.hidden) {
     const c = size(layers[layer])
     c.clearRect(0, 0, w, hh)
     if (it) paint(it, c, w, hh > w ? hh * .7 : hh, t)
-    else {
-      c.fillStyle = "#0b1a5e"
-      sky(c, w, hh, "#060a2e", "#14307f", "#0b0a2c")
-    }
+    else cover(HALL, c, w, hh, t, .5)
   }
   backdrop(size(fx), w, hh, t)
 }
+addEventListener("resize", wake)
+addEventListener("gamepadconnected", wake)
+document.addEventListener("visibilitychange", () => {
+  tune()
+  if (!document.hidden) wake()
+})
 function apply() {
   root.lang = conf.lang
   root.dir = L("rtl", "ltr")
   root.classList.toggle("still", conf.still)
-  document.title = L("مجلس ريان", "Ryan's Majlis")
+  document.title = L("إيوان", "Iwan")
   if (master) master.gain.value = conf.vol / 6
+  tune()
+  wake()
 }
 user = store.get("user", 0)
 apply()
 Promise.all([400, 600, 700].map(w => document.fonts.load(w + " 20px Plex", "س2"))).finally(() => {
   boot()
-  requestAnimationFrame(frame)
 })

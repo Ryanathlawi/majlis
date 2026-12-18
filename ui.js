@@ -6,7 +6,7 @@ const store = {
   drop(p) { try { Object.keys(localStorage).filter(k => k.startsWith("mj:" + p)).forEach(k => localStorage.removeItem(k)) } catch {} },
   size(p) { try { return Object.keys(localStorage).filter(k => k.startsWith("mj:" + p)).reduce((n, k) => n + k.length + localStorage.getItem(k).length, 0) } catch { return 0 } }
 }
-const conf = Object.assign({lang: "ar", sfx: true, music: true, vol: 6, still: matchMedia("(prefers-reduced-motion:reduce)").matches, dust: true}, store.get("conf", {}))
+const conf = Object.assign({lang: "ar", sfx: true, music: true, vol: 6, mus: 10, fx: 10, voice: 10, light: 5, sens: 5, text: 5, gfx: 0, invert: false, live: false, still: matchMedia("(prefers-reduced-motion:reduce)").matches}, store.get("conf", {}))
 const L = (ar, en) => conf.lang === "ar" ? ar : en
 const pick = pair => Array.isArray(pair) ? L(...pair) : pair
 
@@ -58,6 +58,12 @@ function sound() {
   master.gain.value = conf.vol / 6
   return audio
 }
+function bell(f, v = .045) {
+  if (!conf.sfx) return
+  note(f, 2.4, v, "sine", .006)
+  note(f * 2.01, 1, v * .28, "sine", .004)
+  note(f * 3.98, .4, v * .09, "sine", .003)
+}
 function note(f, d, v, type = "sine", attack = .004, delay = 0) {
   try {
     const a = sound(), o = a.createOscillator(), g = a.createGain(), n = a.currentTime + delay
@@ -71,26 +77,59 @@ function note(f, d, v, type = "sine", attack = .004, delay = 0) {
     o.stop(n + d + .05)
   } catch {}
 }
-const beep = (f, d = .06) => conf.sfx && note(f, d + .08, .07, "triangle")
+const beep = (f, d = .06) => conf.sfx && note(f, d + .08, .0001 + .007 * conf.fx, "triangle")
 const sfx = {
-  move: () => conf.sfx && note(1150, .05, .035),
-  ok: () => conf.sfx && (note(620, .12, .06), note(930, .2, .05, "sine", .004, .05)),
-  back: () => conf.sfx && (note(700, .1, .05), note(460, .18, .05, "sine", .004, .05)),
+  move: () => conf.sfx && note(880, .07, .012, "sine", .012),
+  ok: () => conf.sfx && (note(587, .3, .022, "sine", .015), note(880, .5, .016, "sine", .02, .06)),
+  back: () => conf.sfx && (note(587, .2, .016, "sine", .015), note(440, .35, .016, "sine", .02, .05)),
   boot: () => conf.sfx && [196, 294, 392, 587].forEach((f, i) => note(f, 2.6, .07, "sine", .25, i * .16)),
   cup: () => conf.sfx && [784, 1047, 1319, 1568].forEach((f, i) => note(f, .7, .06, "sine", .01, i * .09))
 }
-const CHORDS = [[130.8, 196, 293.7, 329.6], [110, 164.8, 261.6, 392], [87.3, 174.6, 261.6, 329.6], [98, 146.8, 246.9, 293.7]]
-let bar = 0
-function ambient(quiet) {
-  if (!audio || !conf.music || quiet || document.hidden) return
-  CHORDS[bar++ % 4].forEach((f, i) => note(f, 9, .016 - i * .002, i ? "sine" : "triangle", 3.2, i * .25))
+const SONGS = {home: ["home"], train: ["train"], kitchen: ["kitchen"], dana: ["sea", "sea1", "sea3", "sea4", "sea5", "sea6", "sea7"], lamp: ["lamp1", "lamp2", "lamp3", "lamp4", "lamp5", "lamp6", "lamp7", "lamp8"], race: ["race"], arena: ["arena"], beam: ["beam"], carrom: ["kitchen"], case: ["train"], shift: ["shift"], dawn: ["train"], station: ["station"], tape: ["hunt"], mars: ["station"], hunt: ["hunt"], camp: ["camp1", "camp2", "camp3", "camp5", "camp6", "camp7"], sand: ["sand1", "sand2", "sand4", "sand5", "sand6"], dots: ["dots1", "dots2", "dots3", "dots4", "dots5"], paint: ["paint1", "paint2", "paint3", "paint4", "paint5", "paint6"]}
+let song, songAt = ""
+const loud = () => Math.min(1, conf.vol / 10 * conf.mus / 10 * .6)
+function ramp(el, to, secs) {
+  clearInterval(el.ramp)
+  const from = el.volume, t0 = performance.now()
+  el.ramp = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / secs / 1000)
+    el.volume = clamp(from + (to - from) * k, 0, 1)
+    if (k < 1) return
+    clearInterval(el.ramp)
+    if (!to) el.pause()
+  }, 60)
+}
+function turn(list, secs) {
+  const old = song, at = old?.list === list ? (old.at + 1) % list.length : Math.random() * list.length | 0
+  if (old) ramp(old, 0, secs)
+  const me = song = Object.assign(new Audio(`assets/m/${list[at]}.m4a`), {list, at, volume: 0})
+  me.ontimeupdate = () => song === me && me.duration - me.currentTime < 6 && turn(list, 6)
+  me.onended = () => song === me && turn(list, 1)
+  me.play().then(() => ramp(me, loud(), old ? secs : 2)).catch(() => {})
+}
+function tune(id = songAt) {
+  songAt = id
+  const list = SONGS[id], on = list && conf.music && !document.hidden
+  if (song && song.list !== list) {
+    ramp(song, 0, 1.5)
+    song = null
+  }
+  if (!on) {
+    if (song) clearInterval(song.ramp)
+    return song?.pause()
+  }
+  if (!song) return turn(list, 2)
+  if (song.paused) song.play().catch(() => {})
+  ramp(song, loud(), .3)
 }
 
 const stack = []
 const top_ = () => stack[stack.length - 1]
 function sync() {
   stack.forEach((l, i) => l.el.inert = i < stack.length - 1)
-  document.body.classList.toggle("blue", stack.some(l => ["page", "users", "boot"].includes(l.el.id)) && !stack.some(l => l.el.id === "play"))
+  document.body.classList.toggle("blue", stack.some(l => ["page", "users", "boot", "draw"].includes(l.el.id)) && !stack.some(l => l.el.id === "play"))
+  document.body.classList.toggle("playing", stack.some(l => l.el.id === "play"))
+  wake()
 }
 function push(el, focus, onclose) {
   const from = document.activeElement

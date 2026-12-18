@@ -98,64 +98,17 @@ function numTile(c, x, y, s, n) {
   c.fillText(n, x + s / 2, y + s * .53)
 }
 
-const ART = {
-  caravan(c, w, h, t, bare) {
-    sky(c, w, h, "#2c1030", "#8c2f3f", "#f08a4b", "#ffcf87")
-    const wide = w > h * 1.2, f = wide ? w * side(.32) : w / 2, m = Math.min(w, h)
-    disc(c, f, h * .5, m * .2, "#ffe9bd")
-    ridge(c, w, h, .66, .05, 7, 1 + t * .015, "#b5523c")
-    ridge(c, w, h, .76, .05, 6, 3 + t * .03, "#8a3536")
-    if (!bare) for (let i = 0; i < (wide ? 5 : 2); i++) camel(c, f + m * (wide ? .52 - i * .27 : .2 - i * .42), h * .8 + Math.sin(t * .5 + i) * m * .006, m * (wide ? .22 : .4), 1, "#3a1420", t * .6 + i)
-    ridge(c, w, h, .84, .035, 5, 5 + t * .05, "#57202c")
-  },
-  falcon(c, w, h, t, bare) {
-    sky(c, w, h, "#0d3b52", "#3f8a94", "#f3c58b", "#ffe2b0")
-    const f = w > h * 1.2 ? w * side(.32) : w / 2, m = Math.min(w, h)
-    disc(c, w > h * 1.2 ? w * side(.55) : w * .8, h * .3, m * .08, "#fff3e0")
-    ridge(c, w, h, .72, .09, 9, t * .04, "#5d9a98")
-    ridge(c, w, h, .82, .07, 8, 2 + t * .08, "#34757c")
-    ridge(c, w, h, .93, .05, 6, 4 + t * .14, "#1c525f")
-    if (!bare) falcon(c, f, h * .5 + Math.sin(t * 1.4) * m * .03, m * .62, -.12 + Math.sin(t * 1.4) * .05, .55 + .45 * Math.sin(t * 5))
-  },
-  sadu(c, w, h, t, bare) {
-    const s = Math.min(w, h) / (w > h * 1.2 ? 7 : 3.4), C = [["#d8313f", "#1a090d"], ["#fff3e0", "#a51f2d"], ["#f08a2e", "#1a090d"], ["#1a090d", "#d8313f"]]
-    for (let j = 0; j * s < h + s; j++) {
-      const o = (t * s * .12 * (j % 2 ? 1 : -1) % s + s) % s
-      for (let i = -1; i * s < w + s; i++) stitch(c, i * s + o, j * s, s + .6, ...C[j % 4])
-    }
-    if (bare) {
-      c.fillStyle = "rgba(20,6,9,.6)"
-      c.fillRect(0, 0, w, h)
-    }
-  },
-  double(c, w, h, t, bare) {
-    sky(c, w, h, "#071f1a", "#0f3a30", "#1d6250")
-    if (bare) return
-    const m = Math.min(w, h), wide = w > h * 1.2
-    const set = wide ? [[.16, .44, 2, .2], [.3, .66, 64, .3], [.44, .4, 8, .2], [.5, .78, 256, .2], [.12, .78, 16, .18]] : [[.27, .27, 8, .4], [.73, .27, 2, .4], [.27, .73, 64, .4], [.73, .73, 2048, .4]]
-    set.forEach(([x, y, n, k], i) => {
-      const z = k * m
-      c.save()
-      c.translate((wide ? side(x) : x) * w, y * h + (wide ? Math.sin(t * .8 + i * 1.7) * m * .02 : 0))
-      if (wide) c.rotate(Math.sin(t * .5 + i) * .08)
-      c.shadowColor = "rgba(0,0,0,.35)"
-      c.shadowBlur = z * .18
-      c.shadowOffsetY = z * .08
-      box(c, -z / 2, -z / 2, z, z, z * .16, DC[n][0])
-      c.shadowColor = "transparent"
-      numTile(c, -z / 2, -z / 2, z, n)
-      c.restore()
-    })
-  }
+function skyline(c, w, h, t) {
+  sky(c, w, h, "#0d3b52", "#3f8a94", "#f3c58b", "#ffe2b0")
+  disc(c, w > h * 1.2 ? w * side(.55) : w * .8, h * .3, Math.min(w, h) * .08, "#fff3e0")
+  ridge(c, w, h, .72, .09, 9, t * .04, "#5d9a98")
+  ridge(c, w, h, .82, .07, 8, 2 + t * .08, "#34757c")
+  ridge(c, w, h, .93, .05, 6, 4 + t * .14, "#1c525f")
 }
-
-function shotArt(it, c, w, h, t) {
-  const img = it.shotImg
-  c.fillStyle = it.c[0]
-  c.fillRect(0, 0, w, h)
+function cover(img, c, w, h, t, at = .32) {
   if (!img.complete || !img.naturalWidth) return
-  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (1.05 + Math.sin(t * .12) * .02), W = img.naturalWidth * k, H = img.naturalHeight * k
-  c.drawImage(img, (w - W) / 2, (h - H) / 2, W, H)
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (t === 1 ? 1 : 1.03 + Math.sin(t * .12) * .02), W = img.naturalWidth * k, H = img.naturalHeight * k, f = w > h * 1.2 ? w * side(at) : w / 2
+  c.drawImage(img, Math.max(w - W, Math.min(0, f - W / 2)), (h - H) / 2, W, H)
 }
 
 function projectArt(it, c, w, h, t) {
@@ -167,24 +120,13 @@ function projectArt(it, c, w, h, t) {
   g.addColorStop(1, b + "00")
   c.fillStyle = g
   c.fillRect(0, 0, w, h)
-  const img = it.shotImg || it.img
+  const img = it.img
   if (!img) return
   if (!img.complete || !img.naturalWidth) return
   c.save()
   c.translate(f, y + Math.sin(t * .8) * m * .015)
-  if (it.shotImg) {
-    const W = wide ? w * .5 : w * 1.02, H = W * img.naturalHeight / img.naturalWidth
-    c.rotate(-.04)
-    c.shadowColor = "rgba(0,0,0,.5)"
-    c.shadowBlur = 60
-    box(c, -W / 2, -H / 2, W, H, 20, "#000")
-    c.shadowColor = "transparent"
-    c.clip()
-    c.drawImage(img, -W / 2, -H / 2, W, H)
-  } else {
-    const s = m * .86
-    c.rotate(Math.sin(t * .4) * .05 - .06)
-    c.drawImage(img, -s / 2, -s / 2, s, s)
-  }
+  const s = m * .86
+  c.rotate(Math.sin(t * .4) * .05 - .06)
+  c.drawImage(img, -s / 2, -s / 2, s, s)
   c.restore()
 }

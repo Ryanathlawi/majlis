@@ -116,7 +116,7 @@ const GAMES = {
       c.beginPath()
       c.roundRect(0, 0, W, H, 22)
       c.clip()
-      ART.falcon(c, W, H, t * 2, true)
+      skyline(c, W, H, t * 2)
       for (const a of towers) {
         tower(c, a.x, -10, TW, a.y + 10)
         tower(c, a.x, a.y + a.gap, TW, H - a.y - a.gap)

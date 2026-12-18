@@ -1,10 +1,10 @@
 <div align="center" dir="rtl">
 
-# مجلس ريان
+# إيوان
 
 واجهة كونسول كاملة داخل المتصفح، بألعاب من صنع ريان الأثلاوي
 
-### [افتح المجلس](https://ryanathlawi.github.io/majlis/)
+### [افتح إيوان](https://ryanathlawi.github.io/majlis/)
 
 <img src="assets/shots/home.webp" width="100%" alt="الشاشة الرئيسية">
 
@@ -14,18 +14,40 @@
 
 ## الألعاب
 
+كل الألعاب هنا من صنع ريان، وتشتغل بدون تحميل.
+
 | اللعبة | وش هي |
 |---|---|
-| **سراج** | مغامرة قصة بثمان فصول ونهاية، تولّع فيها سُرج الديرة وتهرب من الظل |
+| **المناوبة الأخيرة** | رعب نفسي بمنظور أول، ممرض في آخر ليلة لجناح مهجور وغرفة 9 للحين تدق الجرس. سبع فصول وأربع نهايات |
+| **المحطة** | رعب وتخفّي بمنظور أول، وقفت تعبي بنزين في عاصفة وصاحب المحطة ما يبيك تمشي. أربع فصول وثلاث نهايات وحدة منها مخفية |
+| **الشريط** | رعب نفسي في بيت طين بالقصيم، أشرطة كاسيت سجلها جدك وشي ما يمشي إلا والشريط شغال. ست فصول وأربع نهايات |
+| **آخر صاروخ** | رعب وتخفّي بمنظور أول، الذكاء الاصطناعي سيطر على العالم وتجمع قطع صاروخ أبوك وتهرب من آلي بوجه إنسان لين تطلع تعيش في المريخ. أربع فصول ونهايتين. الفكرة مستوحاة من uiF9، والتطوير كامل من ريان الأثلاوي |
+| **آخر قطار** | قصة غامضة بحوارات واختيارات وألغاز وثلاث نهايات |
+| **سفرة** | مطبخ سعودي من طبّاخ لأربعة على نفس الشاشة، بقصة من ستة أيام |
+| **دانة** | غوّاص لؤلؤ يدوّر أثر أبوه في خمس مناطق من قاع الخليج، بتسع أغراض من أبوه ودفتر لمخلوقات البحر ونهايتين |
+| **القضية** | ثلاث قضايا، تفتش المكان وتواجه المشتبهين بالأدلة |
+| **سراج** | قصة بأربعطعش فصل عن ولد يولّع سُرج الديرة عشان أبوه يلقى طريق البيت، بذكريات وصقر وبشت يطيّرك |
+| **كشتة** | تستكن عند النار في البر، تسوي قهوتك وتحمص المارشميلو وتوصل النجوم وتسمع المطر على راحتك |
+| **رمل** | تمشّط الرمل وتحط الحصى على صوت هادي، وتحفظ حديقتك |
+| **لوّن بالأرقام** | عشر رسمات تلوّنها رقم رقم وتنحفظ عندك |
+| **كيرم** | كيرم ضد صديقك أو ضد الجهاز بثلاث مستويات |
 | **طعوس** | سباق من لاعب لأربعة على نفس الشاشة، ثلاث حلبات وبطولة |
 | **صدام** | ساحة تدفع فيها ربعك برّا، من لاعب لأربعة |
+| **المرسم** | ترسم وتلوّن وتحفظ رسماتك وتنزلها صورة |
 | **شعاع** | 24 لغز ضوء ومرايا |
-| **قافلة وشاهين وسدو وضعف** | ألعاب سريعة تتحدى فيها رقمك |
+| **خمّنها وقافلة وشاهين وسدو وضعف** | ألعاب سريعة تتحدى فيها رقمك |
 
-<img src="assets/shots/lamp.webp" width="49%" alt="سراج"> <img src="assets/shots/race.webp" width="49%" alt="طعوس">
-<img src="assets/shots/arena.webp" width="49%" alt="صدام"> <img src="assets/shots/beam.webp" width="49%" alt="شعاع">
+<img src="assets/shots/shift.webp" width="49%" alt="المناوبة الأخيرة"> <img src="assets/shots/station.webp" width="49%" alt="المحطة">
+<img src="assets/shots/tape.webp" width="49%" alt="الشريط"> <img src="assets/shots/mars.webp" width="49%" alt="آخر صاروخ">
+<img src="assets/shots/train.webp" width="49%" alt="آخر قطار"> <img src="assets/shots/kitchen.webp" width="49%" alt="سفرة">
+<img src="assets/shots/dana.webp" width="49%" alt="دانة"> <img src="assets/shots/lamp.webp" width="49%" alt="سراج">
+<img src="assets/shots/camp.webp" width="49%" alt="كشتة"> <img src="assets/shots/paint.webp" width="49%" alt="المرسم">
 
-وفيه 29 كأس وكأس بلاتينية، ومكتبة وبحث وملف شخصي وإعدادات ومركز تحكم، بالعربي والإنقليزي.
+ألعاب الرعب الأربع تشتغل بمحرك رسم ثلاثي الأبعاد مكتوب من الصفر بـWebGL2، بدون أي مكتبة، فيه ظلال حية وضباب وأرضيات تعكس وشخصيات بجلد وعظام وملامح واقعية. وتحتاج تسريع كرت الشاشة شغّال في المتصفح، وإذا كان مقفل الموقع يعلمك كيف تشغله.
+
+كل الحوارات في القصص لها صوت بالعربي والإنقليزي.
+
+وفيه 91 كأس وكأس بلاتينية، ومكتبة وبحث وملف شخصي تحط فيه اسمك وصورتك وإعدادات ومركز تحكم، بالعربي والإنقليزي.
 
 ## التحكم
 
@@ -34,7 +56,7 @@
 | الحركة | الأسهم | WASD |
 | الأكشن | Enter | Space |
 
-اللاعب الثالث والرابع بيد تحكم. `P` يفتح مركز التحكم و`Esc` يرجعك. وعلى الجوال اسحب بيسار الشاشة واضغط بيمينها.
+اللاعب الثالث والرابع بيد تحكم. وفي ألعاب الرعب تمشي بـWASD وتلف بالماوس، وE للتفاعل وF للكشاف وC للانحناء، وSpace تحبس نفسك وأنت منخش. `P` يفتح مركز التحكم و`Esc` يوقف اللعبة ويفتح إعداداتها. وعلى الجوال اسحب بيسار الشاشة واضغط بيمينها.
 
 ## التشغيل على جهازك
 
@@ -42,7 +64,15 @@
 
 ## الشكر والحقوق
 
-هذي الألعاب لأصحابها وتفتح من مواقعهم: [HexGL](https://github.com/BKcore/HexGL) و[Q1K3](https://github.com/phoboslab/q1k3) و[UNDERRUN](https://github.com/phoboslab/underrun) و[Tower Game](https://github.com/iamkun/tower_game) و[Radius Raid](https://github.com/jackrugile/radius-raid-js13k) و[Astray](https://github.com/wwwtyro/Astray) و[BreakLock](https://github.com/maxwellito/breaklock) و[The Evolution of Trust](https://github.com/ncase/trust). بعضها فيه عدّاد زوار من صاحبه.
+الموسيقى كلها CC0 من OpenGameArt: [at the end of hope](https://opengameart.org/content/at-the-end-of-hope) من Emma_MA، و[Shop Theme](https://opengameart.org/content/shop-theme) و[Underwater Theme II](https://opengameart.org/content/underwater-theme-ii) من CleytonKauffman، و[Rising Moon](https://opengameart.org/content/fantasy-rising-moon) من RandomMind، و[Darbuka Delight](https://opengameart.org/content/darbuka-delight) من Adiutorium، و[Enchanted Tiki 86](https://opengameart.org/content/enchanted-tiki-86) و[Lifewave 2k](https://opengameart.org/content/calm-ambient-3-lifewave-2k) من cynicmusic، و[When the Shadows Gather](https://opengameart.org/content/when-the-shadows-gather) من Tsorthan Grove، و[Horror Atmosphere](https://opengameart.org/content/horror-atmosphere) من SubspaceAudio، و[Insistent](https://opengameart.org/content/insistent-background-loop) من yd.
+
+موسيقى ألعاب الروقان: بيانو شوبان من [Musopen](https://archive.org/details/musopen-chopin) برخصة CC0، ومن OpenGameArt برخصة CC0: [Relaxing Instrumentals](https://opengameart.org/content/relaxing-instrumentals-collection) و[Quiet Village](https://opengameart.org/content/quiet-village-collection) من Holizna، و[Lone Scavenger](https://opengameart.org/content/lone-scavenger) و[Desert Settlement](https://opengameart.org/content/desert-settlement) من vitalezzz، و[Forget Me Not](https://opengameart.org/content/forget-me-not) من Kistol، و[Meadow Thoughts](https://opengameart.org/content/meadow-thoughts) من Écrivain، و[Another August](https://opengameart.org/content/another-august) من cynicmusic، و[Underwater World](https://opengameart.org/content/underwater-world) من Indieteur، و[Drifting](https://opengameart.org/content/drifting-0) من Some Weirdo، و[Contemplation](https://opengameart.org/content/contemplation-0) من Joth، و[Lonely Echoes](https://opengameart.org/content/lonely-echoes) و[Moonlit Lullaby for the Lost](https://opengameart.org/content/moonlit-lullaby-for-the-lost) و[Daydream](https://opengameart.org/content/daydream-0) و[The Forest of No Memory](https://opengameart.org/content/the-forest-of-no-memory) من Tsorthan Grove. لحن الشاشة الرئيسية من صنعنا.
+
+أصوات ألعاب الرعب CC0 من OpenGameArt: [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx-2) من rubberduck، و[Sound Effects Pack](https://opengameart.org/content/sound-effects-pack) من OwlishMedia، و[Various Sound Effects](https://opengameart.org/content/various-sound-effects) من laleksic، و[Creaky Door Hinge](https://opengameart.org/content/creaky-door-hinge-spooky) من wforster، و[Footsteps](https://opengameart.org/content/footsteps-0) من GboxMikeFozzy، و[Tape Recorder Opening and Closing](https://opengameart.org/content/tape-recorder-opening-and-closing-sound-effects) من Spring Spring، ودق الباب [Knock on door](https://commons.wikimedia.org/wiki/File:Knock_on_door.wav) من ويكيميديا برخصة CC0. وصوت محركات الآلي وجرس التلفون ورجفة الأرض تسجيلات حقيقية من نفس الحزم.
+
+أجسام الشخصيات من [MakeHuman](http://www.makehumancommunity.org) برخصة CC0.
+
+أصوات الحوارات مولّدة على الجهاز، العربي بنموذج [Habibi-TTS](https://github.com/SWivid/Habibi-TTS) السعودي برخصة CC BY-NC-SA 4.0 وملفاتها في `assets/v` بنفس الرخصة، والإنقليزي بـ[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) برخصة Apache 2.0.
 
 الخط IBM Plex برخصة OFL، ونصها في `assets/OFL.txt`.
 
