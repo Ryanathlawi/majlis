@@ -277,7 +277,7 @@ function shade(c, x, y, s, face, t) {
   for (const e of [1, 8]) disc(c, e, -12, 2.4, "#c58bff")
   c.restore()
 }
-function falcon(c, x, y, face, t, fly) {
+function hawk(c, x, y, face, t, fly) {
   c.save()
   c.translate(x, y)
   c.scale(face * 1.1, 1.1)
@@ -624,7 +624,7 @@ GAMES.lamp = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
       }
       hero(c, s.x, s.y, 1.12, s.face, run, !s.ground, t)
     }
-    if (n > 1) falcon(c, bird.x, bird.y, s.face, t, Math.hypot(s.vx, s.vy) > 60 || dead)
+    if (n > 1) hawk(c, bird.x, bird.y, s.face, t, Math.hypot(s.vx, s.vy) > 60 || dead)
     c.restore()
     if (n < last) {
       const k = .5
