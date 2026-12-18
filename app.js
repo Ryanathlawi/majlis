@@ -327,7 +327,7 @@ function settings(at = section, focus) {
       armed = !armed
       settings(5, 1)
     })]],
-    ["info", L("حول", "About"), () => [text(L("إيوان، من تصميم وبرمجة ريان الأثلاوي", "Iwan, designed and built by Ryan Alathlawi")), text(L("واجهة استعراضية غير تجارية مستوحاة من PS5، وما لها علاقة بشركة Sony", "A non-commercial showcase inspired by the PS5 interface, not affiliated with Sony")), text(L("كل الألعاب هنا من صنعنا، وتشتغل بدون تحميل", "Every game here is our own and plays without installing anything")), text(L("موسيقى الألعاب من OpenGameArt برخصة CC0، من Emma_MA وCleytonKauffman وRandomMind وAdiutorium وcynicmusic وTsorthan Grove وSubspaceAudio وyd", "Game music from OpenGameArt under CC0, by Emma_MA, CleytonKauffman, RandomMind, Adiutorium, cynicmusic, Tsorthan Grove, SubspaceAudio and yd")), text(L("الأجسام من MakeHuman برخصة CC0، والأصوات العربية من Habibi-TTS برخصة CC BY-NC-SA 4.0، والإنقليزية من Kokoro برخصة Apache 2.0", "Bodies from MakeHuman under CC0, Arabic voices from Habibi-TTS under CC BY-NC-SA 4.0, English voices from Kokoro under Apache 2.0")), act(L("حساب ريان في GitHub", "Ryan on GitHub"), "", () => window.open("https://github.com/Ryanathlawi", "_blank", "noopener"))]]
+    ["info", L("حول", "About"), () => [act(L("تحديث النظام", "System Update"), ver ? L(`الإصدار ${ver}`, `Version ${ver}`) : "", () => news(true)), install && act(L("ثبّت إيوان على الكمبيوتر", "Install Iwan on this computer"), "", () => install.prompt().then(() => install = null)), text(L("إيوان، من تصميم وبرمجة ريان الأثلاوي", "Iwan, designed and built by Ryan Alathlawi")), text(L("واجهة استعراضية غير تجارية مستوحاة من PS5، وما لها علاقة بشركة Sony", "A non-commercial showcase inspired by the PS5 interface, not affiliated with Sony")), text(L("كل الألعاب هنا من صنعنا، وتشتغل بدون تحميل", "Every game here is our own and plays without installing anything")), text(L("موسيقى الألعاب من OpenGameArt برخصة CC0، من Emma_MA وCleytonKauffman وRandomMind وAdiutorium وcynicmusic وTsorthan Grove وSubspaceAudio وyd", "Game music from OpenGameArt under CC0, by Emma_MA, CleytonKauffman, RandomMind, Adiutorium, cynicmusic, Tsorthan Grove, SubspaceAudio and yd")), text(L("الأجسام من MakeHuman برخصة CC0، والأصوات العربية من Habibi-TTS برخصة CC BY-NC-SA 4.0، والإنقليزية من Kokoro برخصة Apache 2.0", "Bodies from MakeHuman under CC0, Arabic voices from Habibi-TTS under CC BY-NC-SA 4.0, English voices from Kokoro under Apache 2.0")), act(L("حساب ريان في GitHub", "Ryan on GitHub"), "", () => window.open("https://github.com/Ryanathlawi", "_blank", "noopener"))]]
   ]
   if (at !== 5) armed = false
   const left = h("div", {className: "list"}, S.map(([ic, t], i) => {
@@ -862,6 +862,33 @@ function apply() {
   if (master) master.gain.value = conf.vol / 6
   tune()
   wake()
+}
+let ver = "", install = null
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); install = e })
+function upgrade(r) {
+  openPage(L("تحديث النظام", "System Update"), [h("div", {className: "note"}, L(`الإصدار ${r.v} جاهز، وفيه`, `Version ${r.v} is ready, with`)),
+    h("div", {className: "list"}, r[conf.lang === "ar" ? "ar" : "en"].map(t => h("div", {className: "note"}, t)),
+      h("button", {className: "line", onclick: () => location.reload()}, svg("loop"), h("span", null, L("حدّث الحين", "Update Now"))),
+      h("button", {className: "line", onclick: () => pop()}, svg("clock"), h("span", null, L("بعدين", "Later"))))], ".line")
+}
+async function news(ask) {
+  if (!location.protocol.startsWith("http")) return
+  try {
+    const r = await (await fetch("version.json", {cache: "no-store"})).json()
+    if (!ver) {
+      ver = r.v
+      const seen = store.get("ver")
+      store.set("ver", r.v)
+      if (seen && seen !== r.v) toast(icon("loop"), L(`تحدّث إيوان إلى ${r.v}`, `Iwan updated to ${r.v}`), r[conf.lang === "ar" ? "ar" : "en"][0])
+    } else if (r.v !== ver && (ask || !home.hidden && page.hidden)) upgrade(r)
+    else if (ask) toast(icon("info"), L("إيوان محدّث", "Iwan is up to date"), L(`الإصدار ${ver}`, `Version ${ver}`))
+  } catch {}
+}
+if (location.protocol.startsWith("http")) {
+  navigator.serviceWorker?.register("sw.js").catch(() => {})
+  news()
+  setInterval(news, 3e5)
+  document.addEventListener("visibilitychange", () => document.hidden || news())
 }
 user = store.get("user", 0)
 apply()

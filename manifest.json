@@ -1,0 +1,16 @@
+{
+  "name": "إيوان",
+  "short_name": "إيوان",
+  "description": "ألعاب ومشاريع ريان الأثلاوي",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1c1b",
+  "theme_color": "#0f1c1b",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {"src": "assets/c/app192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/c/app512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
