@@ -326,7 +326,7 @@ function walker(api, LEVEL) {
           d.on?.()
         }, {r: .3})
         d.pose = () => {
-          d.part.m = M4.put(d.hx, 0, d.hz, d.base + d.a * 1.75 * d.flip)
+          d.part.m = M4.put(d.hx, 0, d.hz, d.base + d.a * (e.swing || 1.75) * d.flip)
           d.wall.off = d.a > .12
           const m = d.part.m
           d.item.p = [m[0] * .78 + m[12], 1.02, m[2] * .78 + m[14]]
@@ -714,7 +714,7 @@ function walker(api, LEVEL) {
     if (stepAt > (run ? 1.25 : pl.duck ? .9 : .78)) {
       stepAt = 0
       w.noise = {at: now, r: pl.duck ? 1.2 : run ? 11 : 4.2}
-      const r = w.roomAt(pl.x, pl.z), surf = r?.surf || w.surf
+      const r = w.roomAt(pl.x, pl.z), surf = w.surfAt?.(pl.x, pl.z) || r?.surf || w.surf
       S.play(`${surf}${1 + Math.floor(Math.random() * 4)}`, {vol: (pl.duck ? .12 : run ? .62 : .34) * (surf === "sand" ? 1.4 : 1), rate: .88 + Math.random() * .2})
     }
     pl.h += ((pl.duck ? .92 : 1.62) - pl.h) * Math.min(1, dt * 8)
@@ -830,6 +830,7 @@ function walker(api, LEVEL) {
     const b = on * .5 / (1 + t * t * .12)
     f.back = [b, b * .9, b * .74]
     w.figs.forEach(f => f.tick())
+    w.aim?.()
     if (w.enemyLight) w.enemyLight()
   }
   g.draw = (c, t) => {

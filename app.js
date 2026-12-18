@@ -1,5 +1,5 @@
 const layers = $$(".art"), fx = $("#fx"), stage = $("#stage"), home = $("#home"), page = $("#page"), keys = {}, held = {}, sel = [0, 0]
-const GROUPS = [["", "الكل", "All"], ["horror", "رعب", "Horror"], ["story", "قصص", "Stories"], ["party", "مع الربع", "With friends"], ["mind", "ألغاز ورواقة", "Puzzles and calm"]]
+const GROUPS = [["", "الكل", "All"], ["horror", "رعب", "Horror"], ["story", "قصص", "Stories"], ["party", "مع الربع", "With friends"], ["mind", "ألغاز ورواقة", "Puzzles and calm"], ["live", "بث مباشر", "Live stream"]]
 const ALL = ITEMS.flat()
 let tab = 0, layer = 0, user = 0, game = null, fit, phase, lock = 0, drag, last = 0, shown = 0, began = 0, timer, swiped = false, section = 0, armed = false, at = [], chosen
 const raw = {}, fingers = new Map
@@ -559,7 +559,7 @@ function finish() {
 function hud() {
   const it = game.item
   $("#score").textContent = shown = game.score
-  if (fit.big) return $("#best").textContent = ""
+  if (fit.big || it.kind === "live") return $("#best").textContent = ""
   $("#best").textContent = L("أفضل نتيجة ", "Best ") + best(it)
   it.cups.forEach((n, i) => game.score >= n && award(i))
 }

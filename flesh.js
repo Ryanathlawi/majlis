@@ -210,6 +210,78 @@ ACTS.thing = {
     p.morph = 1.25
   }
 }
+ACTS.girl = {
+  stand(p, t, f) {
+    const b = Math.sin(t * 1.9), sob = Math.max(0, Math.sin(t * 7.3)) * (f.cry || 0)
+    BODY.bend(p, .2 + b * .015 + sob * .06)
+    BODY.arms(p, [.05 + sob * .04, .02, .14], [.03, .03, .1])
+    BODY.claw(p, .3)
+    BODY.legs(p, .4, .03, 0)
+    const n = Math.floor(t * 3), jerk = dice(n + f.seed) > .86 ? (dice(n) - .5) * .8 : 0
+    p.tilt = .78 + sway_(t * .3) * .08 + jerk
+    p.shake = jerk * .5
+    p.nod = .3 + sob * .08
+    p.soft = true
+    p.jaw = [.05 + sob * .14, 0, 0]
+    p.morph = .25
+  },
+  cry(p, t, f) {
+    const sob = Math.max(0, Math.sin(t * 7.3)), h = Math.sin(t * 2.1)
+    BODY.bend(p, .38 + sob * .09 + h * .02, 0, 0)
+    BODY.arms(p, [1.05 + sob * .05, -.18, 2.25, .3], [1.0 + sob * .05, -.18, 2.3, .3])
+    BODY.claw(p, .45)
+    BODY.legs(p, .4, .03, 0)
+    p.nod = .55 + sob * .1
+    p.tilt = .08
+    p.soft = true
+    p.jaw = [.18 + sob * .2, 0, 0]
+    p.morph = .3
+  },
+  still(p, t, f) {
+    ACTS.girl.stand(p, f.frozen || 0, f)
+    p.still = true
+  },
+  walk(p, t, f) {
+    const g = f.gait * 4.4, j = dice(Math.floor(t * 6)) - .5
+    BODY.bend(p, .26, Math.sin(g) * .05, Math.sin(g) * .05)
+    BODY.legs(p, g, .3, .16, .7)
+    BODY.arms(p, [.04 + Math.sin(g) * .03, .02, .12], [.06 - Math.sin(g) * .03, .02, .1])
+    BODY.claw(p, .3)
+    p.nod = .45
+    p.tilt = .22 + j * .12
+    p.soft = true
+    p.jaw = [.08, 0, 0]
+    p.morph = .25
+  },
+  crawl(p, t, f) {
+    ACTS.mother.crawl(p, t, f)
+    p.morph = 1.3
+  },
+  chase(p, t, f) {
+    const g = f.gait * 3.3, j = dice(Math.floor(t * 16)) - .5
+    BODY.bend(p, .62 + Math.sin(g * 2) * .06, Math.sin(g) * .18, Math.sin(g) * .2)
+    BODY.legs(p, g, .85, .8)
+    BODY.arms(p, [-.55 + Math.sin(g) * .2, .3, .1], [-.6 - Math.sin(g) * .2, .3, .1])
+    BODY.claw(p, .8, t * 2)
+    p.nod = -.55
+    p.tilt = .6 + j * .9
+    p.shake = j * .4
+    p.jaw = [.9, 0, 0, 0, -.03, 0]
+    p.morph = 1.5
+  },
+  lunge(p, t, f) {
+    const a = Math.min(1, f.since * 7), j = dice(Math.floor(t * 30)) - .5, q = dice(Math.floor(t * 30) + 7) - .5
+    BODY.bend(p, .1 * a + j * .04, q * .1)
+    BODY.arms(p, [1.25 * a + j * .12, .1, .25], [1.35 * a + q * .12, .1, .3])
+    BODY.claw(p, .7, t * 3)
+    BODY.legs(p, .4, .05, 0)
+    p.nod = -.25 * a
+    p.tilt = j * .9
+    p.shake = q * .35
+    p.jaw = [.2 + a * .95, 0, 0, 0, -.03 * a, 0]
+    p.morph = 1.4
+  }
+}
 function puppet(E, kind) {
   const d = HUMAN[kind], B = d.bones, ix = Object.fromEntries(B.map((b, i) => [b[0], i])), part = E.human(d), G = B.map(() => M4.id()), cur = {}
   part.pose = new Float32Array(183 * 4)

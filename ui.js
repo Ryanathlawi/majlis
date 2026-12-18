@@ -85,7 +85,7 @@ const sfx = {
   boot: () => conf.sfx && [196, 294, 392, 587].forEach((f, i) => note(f, 2.6, .07, "sine", .25, i * .16)),
   cup: () => conf.sfx && [784, 1047, 1319, 1568].forEach((f, i) => note(f, .7, .06, "sine", .01, i * .09))
 }
-const SONGS = {home: ["home"], train: ["train"], kitchen: ["kitchen"], dana: ["sea", "sea1", "sea3", "sea4", "sea5", "sea6", "sea7"], lamp: ["lamp1", "lamp2", "lamp3", "lamp4", "lamp5", "lamp6", "lamp7", "lamp8"], race: ["race"], arena: ["arena"], beam: ["beam"], carrom: ["kitchen"], case: ["train"], shift: ["shift"], dawn: ["train"], station: ["station"], tape: ["hunt"], mars: ["station"], hunt: ["hunt"], camp: ["camp1", "camp2", "camp3", "camp5", "camp6", "camp7"], sand: ["sand1", "sand2", "sand4", "sand5", "sand6"], dots: ["dots1", "dots2", "dots3", "dots4", "dots5"], paint: ["paint1", "paint2", "paint3", "paint4", "paint5", "paint6"]}
+const SONGS = {home: ["home"], train: ["train"], kitchen: ["kitchen"], dana: ["sea", "sea1", "sea3", "sea4", "sea5", "sea6", "sea7"], lamp: ["lamp1", "lamp2", "lamp3", "lamp4", "lamp5", "lamp6", "lamp7", "lamp8"], race: ["race"], arena: ["arena"], beam: ["beam"], carrom: ["kitchen"], case: ["train"], shift: ["shift"], dawn: ["train"], station: ["station"], tape: ["hunt"], mars: ["station"], mamar: ["station"], hunt: ["hunt"], camp: ["camp1", "camp2", "camp3", "camp5", "camp6", "camp7"], sand: ["sand1", "sand2", "sand4", "sand5", "sand6"], dots: ["dots1", "dots2", "dots3", "dots4", "dots5"], paint: ["paint1", "paint2", "paint3", "paint4", "paint5", "paint6"]}
 let song, songAt = ""
 const loud = () => Math.min(1, conf.vol / 10 * conf.mus / 10 * .6)
 function ramp(el, to, secs) {

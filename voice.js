@@ -7,7 +7,7 @@ const voice = {
   load(game) {
     const id = `${game}.${conf.lang}`
     voice.pack = id
-    if (!["shift", "station", "tape", "mars", "train", "case", "dana", "kitchen", "lamp"].includes(game) || voice[id]) return voice[id]
+    if (!["shift", "station", "tape", "mars", "train", "case", "dana", "kitchen", "lamp", "mamar"].includes(game) || voice[id]) return voice[id]
     return voice[id] = new Promise(ok => {
       const s = document.createElement("script")
       s.src = `assets/v/${id}.js`

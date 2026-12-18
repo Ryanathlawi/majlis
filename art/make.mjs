@@ -5,7 +5,7 @@ const {chromium} = await import(lib)
 const b = await chromium.launch({executablePath: exe, headless: true}), p = await b.newPage()
 p.on("pageerror", e => console.log("ERR", e.message))
 await p.setContent("<canvas></canvas>")
-await p.addScriptTag({content: ["press.js", "covers.js", "covers2.js", "covers3.js", "covers4.js", "covers5.js"].filter(f => fs.existsSync(here + f)).map(f => fs.readFileSync(here + f, "utf8")).join("\n") + "\nwindow.COVERS=COVERS"})
+await p.addScriptTag({content: ["press.js", "covers.js", "covers2.js", "covers3.js", "covers4.js", "covers5.js", "covers6.js"].filter(f => fs.existsSync(here + f)).map(f => fs.readFileSync(here + f, "utf8")).join("\n") + "\nwindow.COVERS=COVERS"})
 fs.mkdirSync(here + "../assets/c", {recursive: true})
 for (const k of only.length ? only : await p.evaluate(() => Object.keys(COVERS))) {
   const [wide, tile] = await p.evaluate(async k => {
