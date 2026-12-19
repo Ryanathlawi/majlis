@@ -27,6 +27,7 @@ const wide = it => it.coverImg ||= Object.assign(new Image, {onload: () => {
 }, src: `assets/c/${it.key}.webp`})
 function paint(it, c, w, h, t) {
   if (it.group === "project") return projectArt(it, c, w, h, t)
+  if (it.live) return it.live(c, w, h, t, w > h * 1.2 ? w * side(.32) : w / 2)
   c.fillStyle = it.c[0]
   c.fillRect(0, 0, w, h)
   cover(wide(it), c, w, h, t)
@@ -286,9 +287,10 @@ const save_ = () => {
   apply()
 }
 function slider(k, t, sub, names) {
-  const word = () => names ? pick(names[conf[k]]) : conf[k], out = h("em", null, word())
-  return h("label", {className: "line slide"}, h("span", null, t, sub && h("small", null, sub)), h("input", {type: "range", min: 0, max: names ? names.length - 1 : 10, value: conf[k], oninput: e => {
+  const word = () => names ? pick(names[conf[k]]) : conf[k], out = h("em", null, word()), max = names ? names.length - 1 : 10, fill = el => el.style.setProperty("--p", conf[k] / max * 100 + "%")
+  return h("label", {className: "line slide"}, h("span", null, t, sub && h("small", null, sub)), h("input", {type: "range", min: 0, max, value: conf[k], style: `--p:${conf[k] / max * 100}%`, oninput: e => {
     conf[k] = +e.target.value
+    fill(e.target)
     out.textContent = word()
     save_()
     sfx.move()
@@ -309,7 +311,7 @@ function settings(at = section, focus) {
   const text = html => h("div", {className: "note", html})
   const pads = [...navigator.getGamepads?.() || []].filter(Boolean)
   const S = [
-    ["sound", L("الصوت", "Sound"), () => [flip("sfx", L("أصوات التنقل", "Navigation sounds")), flip("music", L("الموسيقى", "Music")), slider("vol", L("الصوت كامل", "Master volume")), slider("mus", L("صوت الموسيقى", "Music volume")), slider("fx", L("صوت المؤثرات", "Effects volume")), slider("voice", L("صوت الكلام", "Voice volume"))]],
+    ["sound", L("الصوت", "Sound"), () => [flip("sfx", L("أصوات التنقل", "Navigation sounds")), flip("music", L("الموسيقى", "Music")), slider("vol", L("الصوت العام", "Master volume")), slider("mus", L("صوت الموسيقى", "Music volume")), slider("fx", L("صوت المؤثرات", "Effects volume")), slider("voice", L("صوت الكلام", "Voice volume"))]],
     ["screen", L("الشاشة", "Screen"), () => [act(L("ملء الشاشة", "Full screen"), "", () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.()), flip("live", L("خلفية متحركة", "Moving background"), L("شكلها أحلى بس تثقّل الجهاز", "Prettier, but heavier on your device")), flip("still", L("تقليل الحركة", "Reduce motion"))]],
     ["globe", L("اللغة", "Language"), () => [["ar", "العربية"], ["en", "English"]].map(([k, t]) => act(t, conf.lang === k ? L("مختارة", "Selected") : "", () => {
       conf.lang = k
@@ -417,11 +419,11 @@ function pause() {
   const heavy = HEAVY(game.item)
   game.hush?.(.15)
   voice.hold(1)
-  $("#hold").replaceChildren(h("div", null, h("h2", null, L("وقفة", "Paused")), h("div", {className: "list"},
+  $("#hold").replaceChildren(h("div", null, h("p", {className: "of"}, name(game.item)), h("h2", null, L("وقفة", "Paused")), h("div", {className: "list"},
     h("button", {className: "line", onclick: () => pop()}, svg("pad"), h("span", null, L("كمّل اللعب", "Resume"))),
-    slider("vol", L("الصوت كامل", "Master volume")), slider("mus", L("الموسيقى", "Music")), slider("fx", L("المؤثرات", "Effects")), slider("voice", L("الكلام", "Voices")),
+    h("h3", null, L("الصوت", "Sound")), slider("vol", L("الصوت العام", "Master volume")), slider("mus", L("الموسيقى", "Music")), slider("fx", L("المؤثرات", "Effects")), slider("voice", L("الحوار", "Dialogue")),
     heavy && [slider("light", L("الإضاءة", "Brightness"), L("زيدها إذا ما تشوف شي", "Raise it if you cannot see")), slider("sens", L("سرعة الماوس", "Look speed")), flip("invert", L("اعكس فوق وتحت", "Invert up and down")), slider("gfx", L("الجرافيكس", "Graphics"), L("وطّيها إذا اللعبة تقطّع", "Lower it if the game stutters"), [["تلقائي", "Auto"], ["خفيف", "Low"], ["متوسط", "Medium"], ["عالي", "High"]]), slider("text", L("حجم الترجمة", "Subtitle size"))],
-    h("button", {className: "line", onclick: () => { const b = fit.big; pop(true); b ? menuCard(at) : leave() }}, svg("back"), h("span", null, fit.big ? L("اطلع للقائمة", "Back to the menu") : L("اطلع من اللعبة", "Leave the game"))))))
+    h("button", {className: "line", onclick: () => { const b = fit.big; pop(true); b ? menuCard(at) : leave() }}, svg("back"), h("span", null, fit.big ? L("ارجع للقائمة", "Back to the menu") : L("اطلع من اللعبة", "Leave the game")))), h("div", {className: "keys"}, [["Esc", L("كمّل", "Resume")], ["Enter", L("اختيار", "Select")], ["↑ ↓", L("تنقّل", "Move")]].map(([k, t]) => h("span", null, h("kbd", null, k), t)))))
   push($("#hold"), ".line", () => {
     voice.hold(0)
     wake()
@@ -514,15 +516,26 @@ function ctl(i, n) {
   o.y = clamp(o.y, -1, 1)
   return o
 }
-function card(title, text, picks, {grid, now} = {}) {
+function card(title, text, picks, {grid, now, look} = {}) {
   $("#card").hidden = false
-  $("#card").classList.toggle("side", phase === "menu")
+  $("#card").className = phase === "menu" ? look || "side" : ""
   $("#card h2").textContent = title
   $("#card p").textContent = text
   $("#picks").className = grid ? grid > 1 ? "lv big" : "lv" : ""
   $("#picks").replaceChildren(...picks.map(([label, fn, sub, p]) => h("button", {onclick: fn, disabled: !!p?.off}, label, sub && h("small", null, sub), p?.note && !p.off && h("small", null, p.note), p?.stars >= 0 && h("span", {className: "stars", html: [1, 2, 3].map(i => `<i class="${i <= p.stars ? "on" : ""}"></i>`).join("")}))))
+  ;[...$("#picks").children].forEach((b, i) => b.style.setProperty("--i", i))
   ;($("#picks").children[now || 0] || $("#picks button")).focus({preventScroll: true})
 }
+addEventListener("pointermove", e => {
+  const s = document.documentElement.style
+  s.setProperty("--ry", (e.clientX / innerWidth - .5) * -7 + "deg")
+  s.setProperty("--rx", (e.clientY / innerHeight - .5) * 5 + "deg")
+})
+addEventListener("focusin", e => {
+  if (!e.target.closest?.("#card.main")) return
+  const r = e.target.getBoundingClientRect()
+  document.documentElement.style.setProperty("--rx", ((r.top + r.height / 2) / innerHeight - .5) * 6 + "deg")
+})
 function begin() {
   if (phase === "over") {
     if (performance.now() < lock) return
@@ -636,6 +649,7 @@ const DIR = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown
 const WASD = {KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyW: "ArrowUp", KeyS: "ArrowDown"}
 addEventListener("gamepadconnected", () => phase === "menu" && top_()?.el.id === "play" && menuCard(at))
 addEventListener("keydown", e => {
+  if (e.code === "F9" && location.protocol === "file:" && game?.demo) return e.preventDefault(), game.demo()
   if (e.ctrlKey || e.altKey || e.metaKey) return
   if (playing() && game.type && e.key !== "Escape" && !DIR[e.code] && game.type(e)) return e.preventDefault()
   raw[e.code] = 1
@@ -794,12 +808,13 @@ function frame(now) {
   clearTimeout(pending)
   cancelAnimationFrame(ticket)
   if (playing()) ticket = requestAnimationFrame(frame)
-  else if (conf.live && !game) pending = setTimeout(wake, 30)
+  else if (alive()) pending = setTimeout(wake, 30)
   else if (pads().length) pending = setTimeout(wake, 40)
   scene(now / 1000, live && playing() ? dt : 0)
 }
+const alive = () => !conf.still && (game ? phase === "menu" && !!game.item.live : conf.live || !!layers[layer]?.item?.live)
 function scene(now, dt) {
-  const w = innerWidth, hh = innerHeight, moving = conf.live && !game
+  const w = innerWidth, hh = innerHeight, moving = alive()
   if (dt) {
     game.step(dt)
     if (shown !== game.score) hud()
@@ -810,10 +825,10 @@ function scene(now, dt) {
   drawn = sign
   const t = moving ? now : 1
   if (game) {
-    const c = size(stage, 3.7e6)
+    const c = size(stage, it.id === "rahaf" ? 8.3e6 : 3.7e6)
     if (phase === "menu") {
       c.clearRect(0, 0, w, hh)
-      return paint(it, c, w, hh > w ? hh * .6 : hh, t)
+      return it.live && w > hh * 1.2 ? it.live(c, w, hh, t, w * side(.17)) : paint(it, c, w, hh > w ? hh * .6 : hh, t)
     }
     if (fit.big) {
       frameFit()

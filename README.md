@@ -18,6 +18,7 @@
 
 | اللعبة | وش هي |
 |---|---|
+| **رهف** | مغامرة ثنائية الأبعاد، رهف لقت في الصحرا نجمة طاحت من السما على شكل ولد، وكل يوم يبقى فيه على الأرض يخف نوره. ست فصول وستة زعماء وثلاث نهايات |
 | **المناوبة الأخيرة** | رعب نفسي بمنظور أول، ممرض في آخر ليلة لجناح مهجور وغرفة 9 للحين تدق الجرس. سبع فصول وأربع نهايات |
 | **المحطة** | رعب وتخفّي بمنظور أول، وقفت تعبي بنزين في عاصفة وصاحب المحطة ما يبيك تمشي. أربع فصول وثلاث نهايات وحدة منها مخفية |
 | **الشريط** | رعب نفسي في بيت طين بالقصيم، أشرطة كاسيت سجلها جدك وشي ما يمشي إلا والشريط شغال. ست فصول وأربع نهايات |
@@ -72,6 +73,8 @@
 موسيقى ألعاب الروقان: بيانو شوبان من [Musopen](https://archive.org/details/musopen-chopin) برخصة CC0، ومن OpenGameArt برخصة CC0: [Relaxing Instrumentals](https://opengameart.org/content/relaxing-instrumentals-collection) و[Quiet Village](https://opengameart.org/content/quiet-village-collection) من Holizna، و[Lone Scavenger](https://opengameart.org/content/lone-scavenger) و[Desert Settlement](https://opengameart.org/content/desert-settlement) من vitalezzz، و[Forget Me Not](https://opengameart.org/content/forget-me-not) من Kistol، و[Meadow Thoughts](https://opengameart.org/content/meadow-thoughts) من Écrivain، و[Another August](https://opengameart.org/content/another-august) من cynicmusic، و[Underwater World](https://opengameart.org/content/underwater-world) من Indieteur، و[Drifting](https://opengameart.org/content/drifting-0) من Some Weirdo، و[Contemplation](https://opengameart.org/content/contemplation-0) من Joth، و[Lonely Echoes](https://opengameart.org/content/lonely-echoes) و[Moonlit Lullaby for the Lost](https://opengameart.org/content/moonlit-lullaby-for-the-lost) و[Daydream](https://opengameart.org/content/daydream-0) و[The Forest of No Memory](https://opengameart.org/content/the-forest-of-no-memory) من Tsorthan Grove. لحن الشاشة الرئيسية من صنعنا.
 
 أصوات ألعاب الرعب CC0 من OpenGameArt: [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx-2) من rubberduck، و[Sound Effects Pack](https://opengameart.org/content/sound-effects-pack) من OwlishMedia، و[Various Sound Effects](https://opengameart.org/content/various-sound-effects) من laleksic، و[Creaky Door Hinge](https://opengameart.org/content/creaky-door-hinge-spooky) من wforster، و[Footsteps](https://opengameart.org/content/footsteps-0) من GboxMikeFozzy، و[Tape Recorder Opening and Closing](https://opengameart.org/content/tape-recorder-opening-and-closing-sound-effects) من Spring Spring، ودق الباب [Knock on door](https://commons.wikimedia.org/wiki/File:Knock_on_door.wav) من ويكيميديا برخصة CC0. وصوت محركات الآلي وجرس التلفون ورجفة الأرض تسجيلات حقيقية من نفس الحزم. وفي الممر خطوات تختلف حسب الأرض، بلاط وزولية وموية، والرشة والحنفية والسيفون وبكا نورة ونفَسها كلها من تسجيلات حقيقية من نفس الحزم.
+
+همهمة رهف ونجم مقصوصة من قراءات بشرية في الملكية العامة من [LibriVox](https://librivox.org): رهف من Tuija Aalto في Helsinkiin، ونجم من Sergio Baldelli في [I Colloqui](https://archive.org/details/colloqui_1011).
 
 أجسام الشخصيات من [MakeHuman](http://www.makehumancommunity.org) برخصة CC0.
 

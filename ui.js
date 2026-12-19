@@ -85,9 +85,9 @@ const sfx = {
   boot: () => conf.sfx && [196, 294, 392, 587].forEach((f, i) => note(f, 2.6, .07, "sine", .25, i * .16)),
   cup: () => conf.sfx && [784, 1047, 1319, 1568].forEach((f, i) => note(f, .7, .06, "sine", .01, i * .09))
 }
-const SONGS = {home: ["home"], train: ["train"], kitchen: ["kitchen"], dana: ["sea", "sea1", "sea3", "sea4", "sea5", "sea6", "sea7"], lamp: ["lamp1", "lamp2", "lamp3", "lamp4", "lamp5", "lamp6", "lamp7", "lamp8"], race: ["race"], arena: ["arena"], beam: ["beam"], carrom: ["kitchen"], case: ["train"], shift: ["shift"], dawn: ["train"], station: ["station"], tape: ["hunt"], mars: ["station"], mamar: ["station"], hunt: ["hunt"], camp: ["camp1", "camp2", "camp3", "camp5", "camp6", "camp7"], sand: ["sand1", "sand2", "sand4", "sand5", "sand6"], dots: ["dots1", "dots2", "dots3", "dots4", "dots5"], paint: ["paint1", "paint2", "paint3", "paint4", "paint5", "paint6"]}
+const SONGS = {home: ["home"], train: ["train"], kitchen: ["kitchen"], dana: ["sea", "sea1", "sea3", "sea4", "sea5", "sea6", "sea7"], lamp: ["lamp1", "lamp2", "lamp3", "lamp4", "lamp5", "lamp6", "lamp7", "lamp8"], race: ["race"], arena: ["arena"], beam: ["beam"], carrom: ["kitchen"], case: ["train"], shift: ["shift"], dawn: ["train"], station: ["station"], tape: ["hunt"], mars: ["station"], mamar: ["station"], rahaf: ["sand1", "sand2", "sand4", "sand5", "sand6"], rahaf1: ["sand1", "sand2", "sand4", "sand5", "sand6"], rahaf2: ["camp1", "camp3", "camp6"], rahaf3: ["dots1", "dots3", "dots5"], rahaf4: ["lamp5", "lamp7"], rahaf5: ["camp2", "camp5", "camp7"], rahaf6: ["paint1", "paint3"], rahafend: ["lamp2"], rahafbye: ["lamp2"], hunt: ["hunt"], camp: ["camp1", "camp2", "camp3", "camp5", "camp6", "camp7"], sand: ["sand1", "sand2", "sand4", "sand5", "sand6"], dots: ["dots1", "dots2", "dots3", "dots4", "dots5"], paint: ["paint1", "paint2", "paint3", "paint4", "paint5", "paint6"]}
 let song, songAt = ""
-const loud = () => Math.min(1, conf.vol / 10 * conf.mus / 10 * .6)
+const loud = () => Math.min(1, conf.vol / 10 * conf.mus / 10 * (/^rahaf(end|bye)$/.test(songAt) ? .36 : .6))
 function ramp(el, to, secs) {
   clearInterval(el.ramp)
   const from = el.volume, t0 = performance.now()
@@ -102,10 +102,27 @@ function ramp(el, to, secs) {
 function turn(list, secs) {
   const old = song, at = old?.list === list ? (old.at + 1) % list.length : Math.random() * list.length | 0
   if (old) ramp(old, 0, secs)
-  const me = song = Object.assign(new Audio(`assets/m/${list[at]}.m4a`), {list, at, volume: 0})
+  const src = `assets/m/${list[at]}.m4a`, mine = songAt === "rahafbye" && location.protocol === "file:"
+  const me = song = Object.assign(new Audio(mine ? "assets/mine/ending.mp3" : src), {list, at, volume: 0})
+  if (mine) me.onerror = () => {
+    me.onerror = null
+    me.src = src
+    if (song === me) me.play().then(() => ramp(me, loud(), 2)).catch(() => {})
+  }
   me.ontimeupdate = () => song === me && me.duration - me.currentTime < 6 && turn(list, 6)
   me.onended = () => song === me && turn(list, 1)
   me.play().then(() => ramp(me, loud(), old ? secs : 2)).catch(() => {})
+}
+function fadeTune(secs) {
+  const at = songAt, t0 = performance.now(), me = song
+  if (me) ramp(me, 0, secs)
+  const iv = setInterval(() => {
+    const k = (performance.now() - t0) / secs / 1000
+    if (songAt !== at) return clearInterval(iv)
+    if (k < 1) return
+    clearInterval(iv)
+    tune("")
+  }, 150)
 }
 function tune(id = songAt) {
   songAt = id

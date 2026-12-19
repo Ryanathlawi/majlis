@@ -993,8 +993,47 @@ html[dir="ltr"] #card.side {
   flex: none;
   width: min(17rem, 38vw);
   height: 2rem;
-  accent-color: #e8b64c;
+  appearance: none;
+  background: none;
   cursor: pointer;
+  --side: right;
+}
+[dir="rtl"] .slide input {
+  --side: left;
+}
+.slide input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to var(--side), #e8b64c var(--p), #ffffff2e var(--p));
+}
+.slide input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: #ffffff2e;
+}
+.slide input::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: #e8b64c;
+}
+.slide input::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -5.5px;
+  border-radius: 2px;
+  background: #f6dc9a;
+  box-shadow: 0 0 14px #e8b64ccc;
+  transform: rotate(45deg);
+}
+.slide input::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 2px;
+  background: #f6dc9a;
+  box-shadow: 0 0 14px #e8b64ccc;
+  transform: rotate(45deg);
 }
 .slide em {
   min-width: 3.6rem;
@@ -1013,26 +1052,86 @@ html[dir="ltr"] #card.side {
 #hold {
   overflow: auto;
   display: grid;
-  padding: 2rem 1rem;
-  background: #000a;
-  animation: fade 0.2s;
+  background: linear-gradient(to var(--to), #04050bf5 0, #04050bd9 min(36rem, 70%), #04050b66 100%);
+  backdrop-filter: blur(14px) saturate(0.8);
+  animation: fade 0.25s;
+  --to: left;
+}
+[dir="ltr"] #hold {
+  --to: right;
 }
 #hold > div {
-  width: min(42rem, 100%);
-  margin: auto;
-  padding: 1.4rem;
-  border-radius: 1rem;
-  background: #14110df2;
-  box-shadow: 0 1rem 3rem #000a;
+  display: flex;
+  flex-direction: column;
+  width: min(34rem, 100%);
+  min-height: 100%;
+  padding: clamp(2rem, 9vh, 6rem) var(--pad) 2rem;
+  animation: rise 0.45s var(--ease);
+}
+#hold .of {
+  margin: 0 1.3rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #e8b64c;
 }
 #hold h2 {
-  font-size: 2rem;
+  font-size: clamp(2.6rem, 6vw, 3.8rem);
+  font-weight: 700;
+  margin: 0 1.3rem 2rem;
+  line-height: 1.1;
+}
+#hold h3 {
+  margin: 1.4rem 1.3rem 0.3rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  margin: 0 1.3rem 0.8rem;
+  color: #ffffff80;
 }
 #hold .line {
-  min-height: 3.2rem;
+  min-height: 3.4rem;
   padding-block: 0.35rem;
+  border-radius: 0;
+  font-size: 1.3rem;
+  transition: background 0.2s, color 0.2s;
+}
+#hold .line::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.5rem;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: #e8b64c;
+  box-shadow: 0 0 12px #e8b64c;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#hold .line:hover,
+#hold .line:focus,
+#hold .line:focus-within {
+  background: linear-gradient(to var(--to), #e8b64c2e, #e8b64c00);
+  outline: none;
+}
+#hold .line:focus::before,
+#hold .line:focus-within::before {
+  opacity: 1;
+}
+#hold .keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  margin: auto 1.3rem 0;
+  padding-top: 2.5rem;
+  font-size: 1rem;
+  color: #ffffffa6;
+}
+#hold kbd {
+  margin-inline-end: 0.5rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid #ffffff4d;
+  border-radius: 0.4rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #fff;
 }
 #pop {
   background: #0006;
@@ -1584,4 +1683,154 @@ html[dir="ltr"] #card.side {
 }
 #toast div:nth-last-child(n + 4) {
   display: none;
+}
+#hold :focus::after {
+  display: none;
+}
+#hold .line > span {
+  white-space: nowrap;
+}
+#hold {
+  scrollbar-width: none;
+}
+#hold > div {
+  box-sizing: border-box;
+}
+#card.title {
+  background: radial-gradient(ellipse at center, #000a, #0005 60%, #0008);
+}
+#card.title h2 {
+  font-size: clamp(4rem, 11vw, 8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 0.3rem 2.5rem #000c;
+}
+#card.title p {
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  max-width: 30em;
+  margin-bottom: 2rem;
+  text-shadow: 0 0.2rem 1rem #000;
+}
+#card.title #picks button {
+  min-width: 18rem;
+  min-height: 4.2rem;
+  font-size: 1.45rem;
+}
+#card.main {
+  justify-items: start;
+  text-align: start;
+  gap: 0.2rem;
+  padding-inline: 7vw;
+  background: linear-gradient(to var(--to), #05061af5 0, #05061ab8 min(34rem, 40%), #05061a00 64%);
+  perspective: 1400px;
+  perspective-origin: var(--po) 50%;
+  --to: left;
+  --po: 100%;
+}
+[dir="ltr"] #card.main {
+  --to: right;
+  --po: 0%;
+}
+#card.main > * {
+  transform: rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg));
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: sway 10s ease-in-out infinite;
+}
+@keyframes sway {
+  0%,
+  100% {
+    rotate: y -2.5deg;
+    translate: 0 0;
+  }
+  50% {
+    rotate: y 2.5deg;
+    translate: 0 -0.4rem;
+  }
+}
+#card.main h2 {
+  font-size: clamp(3.6rem, 7vw, 6.2rem);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0.4rem 2.5rem #000c;
+}
+#card.main p {
+  font-size: 1.15rem;
+  color: #e8b64c;
+  margin: 0.5rem 0 1.6rem;
+}
+#card.main #picks {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: min(34rem, 86vw);
+  gap: 0.15rem;
+}
+#card.main #picks button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 3.2rem;
+  padding: 0.5rem 1.4rem;
+  border-radius: 0.35rem;
+  background: none;
+  color: #f4ecdcb0;
+  text-align: start;
+  font-size: 1.35rem;
+  animation: row 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transition:
+    background 0.25s,
+    color 0.25s,
+    padding 0.25s;
+}
+#card.main #picks button::before {
+  content: "";
+  position: absolute;
+  inset-block: 22%;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: #e8b64c;
+  box-shadow: 0 0 14px #e8b64c;
+  scale: 1 0;
+  transition: scale 0.25s;
+}
+#card.main #picks button::after {
+  display: none;
+}
+#card.main #picks small {
+  font-size: 1.02rem;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+  opacity: 0.7;
+}
+#card.main #picks button:is(:focus, :hover):not(:disabled) {
+  background: linear-gradient(to var(--to), #e8b64c38, #e8b64c00 85%);
+  color: #fff;
+  padding-inline-start: 2.1rem;
+}
+#card.main #picks button:is(:focus, :hover)::before {
+  scale: 1;
+}
+@keyframes row {
+  from {
+    opacity: 0;
+    translate: 0 0.8rem;
+  }
+}
+@media (max-width: 700px) {
+  #card.main {
+    justify-items: stretch;
+    padding-inline: 1.2rem;
+  }
+  #card.main #picks {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #card.main > *,
+  #card.main #picks button {
+    animation: none;
+  }
 }
