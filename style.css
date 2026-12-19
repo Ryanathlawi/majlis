@@ -1065,7 +1065,7 @@ html[dir="ltr"] #card.side {
   flex-direction: column;
   width: min(34rem, 100%);
   min-height: 100%;
-  padding: clamp(2rem, 9vh, 6rem) var(--pad) 2rem;
+  padding: clamp(1.5rem, 5vh, 2.8rem) var(--pad) 1.5rem;
   animation: rise 0.45s var(--ease);
 }
 #hold .of {
@@ -1075,20 +1075,20 @@ html[dir="ltr"] #card.side {
   color: #e8b64c;
 }
 #hold h2 {
-  font-size: clamp(2.6rem, 6vw, 3.8rem);
+  font-size: 3rem;
   font-weight: 700;
-  margin: 0 1.3rem 2rem;
+  margin: 0 1.3rem 0.9rem;
   line-height: 1.1;
 }
 #hold h3 {
-  margin: 1.4rem 1.3rem 0.3rem;
+  margin: 0.8rem 1.3rem 0.1rem;
   font-size: 0.95rem;
   font-weight: 600;
   color: #ffffff80;
 }
 #hold .line {
-  min-height: 3.4rem;
-  padding-block: 0.35rem;
+  min-height: 3rem;
+  padding-block: 0.2rem;
   border-radius: 0;
   font-size: 1.3rem;
   transition: background 0.2s, color 0.2s;
@@ -1120,7 +1120,7 @@ html[dir="ltr"] #card.side {
   flex-wrap: wrap;
   gap: 1.4rem;
   margin: auto 1.3rem 0;
-  padding-top: 2.5rem;
+  padding-top: 1rem;
   font-size: 1rem;
   color: #ffffffa6;
 }
@@ -1801,6 +1801,23 @@ html[dir="ltr"] #card.side {
 }
 #hold > div {
   box-sizing: border-box;
+}
+#hold .list {
+  gap: 0;
+}
+@media (max-height: 720px) {
+  #hold h2 {
+    font-size: 2.1rem;
+    margin-bottom: 0.4rem;
+  }
+  #hold .line {
+    min-height: 2.5rem;
+    padding-block: 0;
+    line-height: 1.25;
+  }
+  #hold .keys {
+    display: none;
+  }
 }
 #card.title {
   background: radial-gradient(ellipse at center, #000a, #0005 60%, #0008);

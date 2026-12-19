@@ -1,19 +1,11 @@
 {
-  "v": "1.04",
+  "v": "1.05",
   "ar": [
-    "رهف: نجم صار له ضربة خاصة، يوقف ورا ظهرها ويطلق شعاع نور، وتطوّره من فرع جديد في لوحة المهارات",
-    "رهف: ثلاثين مهارة، وأربع تحديات كبيرة، وصعوبة كابوس، وكؤوس جديدة",
-    "رهف: إذا متّ تروح منك نقاط، وكل موتة تكلفك أكثر لين تهزم زعيم",
-    "رهف: إذا وقفت شوي، رهف ونجم يلعبون ويسولفون مع بعض",
-    "رهف: خريطة، وناس لهم طلبات، وأسرار مدفونة",
-    "شعار جديد لإيوان، وشاشة دخول جديدة، ولعب على الجوال باللمس، وتحديث ببار يمشي"
+    "قائمة الإيقاف صارت تبان كاملة على الشاشة بدون قص",
+    "الإضاءة والماوس والجرافيكس صار لها قسم خاص في قائمة الإيقاف"
   ],
   "en": [
-    "Rahaf: Najm has a special attack, a beam of light from behind her back, with its own branch on the skill board",
-    "Rahaf: thirty skills, four big challenges, a Nightmare difficulty and new trophies",
-    "Rahaf: falling costs points, and each fall costs more until you defeat a boss",
-    "Rahaf: stand still for a moment and Rahaf and Najm play and chat together",
-    "Rahaf: a map, people with requests and buried secrets",
-    "A new Iwan logo, a new sign-in screen, touch controls on phones and an update screen with a moving bar"
+    "The pause menu now fits the screen without being cut off",
+    "Brightness, look speed and graphics have their own section in the pause menu"
   ]
 }

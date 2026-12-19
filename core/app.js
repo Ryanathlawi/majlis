@@ -438,8 +438,9 @@ function pause() {
   $("#hold").replaceChildren(h("div", null, h("p", {className: "of"}, name(game.item)), h("h2", null, L("وقفة", "Paused")), h("div", {className: "list"},
     h("button", {className: "line", onclick: () => pop()}, svg("pad"), h("span", null, L("كمّل اللعب", "Resume"))),
     h("h3", null, L("الصوت", "Sound")), slider("vol", L("الصوت العام", "Master volume")), slider("mus", L("الموسيقى", "Music")), slider("fx", L("المؤثرات", "Effects")), slider("voice", L("الحوار", "Dialogue")),
-    heavy && [slider("light", L("الإضاءة", "Brightness"), L("زيدها إذا ما تشوف شي", "Raise it if you cannot see")), slider("sens", L("سرعة الماوس", "Look speed")), flip("invert", L("اعكس فوق وتحت", "Invert up and down")), slider("gfx", L("الجرافيكس", "Graphics"), L("وطّيها إذا اللعبة تقطّع", "Lower it if the game stutters"), [["تلقائي", "Auto"], ["خفيف", "Low"], ["متوسط", "Medium"], ["عالي", "High"]]), slider("text", L("حجم الترجمة", "Subtitle size"))],
+    heavy && [h("h3", null, L("الشاشة والتحكم", "Display and controls")), slider("light", L("الإضاءة", "Brightness"), L("زيدها إذا ما تشوف شي", "Raise it if you cannot see")), slider("sens", L("سرعة الماوس", "Look speed")), flip("invert", L("اعكس فوق وتحت", "Invert up and down")), slider("gfx", L("الجرافيكس", "Graphics"), L("وطّيها إذا اللعبة تقطّع", "Lower it if the game stutters"), [["تلقائي", "Auto"], ["خفيف", "Low"], ["متوسط", "Medium"], ["عالي", "High"]]), slider("text", L("حجم الترجمة", "Subtitle size"))],
     h("button", {className: "line", onclick: () => { const b = fit.big; pop(true); b ? menuCard(at) : leave() }}, svg("back"), h("span", null, fit.big ? L("ارجع للقائمة", "Back to the menu") : L("اطلع من اللعبة", "Leave the game")))), h("div", {className: "keys"}, [["Esc", L("كمّل", "Resume")], ["Enter", L("اختيار", "Select")], ["↑ ↓", L("تنقّل", "Move")]].map(([k, t]) => h("span", null, h("kbd", null, k), t)))))
+  $("#hold").scrollTop = 0
   push($("#hold"), ".line", () => {
     voice.hold(0)
     wake()
