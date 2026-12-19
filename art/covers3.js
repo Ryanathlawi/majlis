@@ -28,20 +28,3 @@ COVERS.hall = () => {
   ], 25)
 }
 
-COVERS.logo = () => press("#0f1c1b", [
-  ["#d09a3e", c => {
-    const arch = (r, top) => c.fill(new Path2D(`M${-r} 440V${top + r * 1.1}C${-r} ${top + r * .5} ${-r * .5} ${top + r * .36} 0 ${top} ${r * .5} ${top + r * .36} ${r} ${top + r * .5} ${r} ${top + r * 1.1}V440Z`))
-    arch(390, -490)
-    carve(c, () => arch(312, -384))
-    arch(246, -282)
-    carve(c, () => arch(172, -178))
-    c.fillRect(-470, 440, 940, 60)
-  }, {dry: .4}],
-  ["#f3e4c3", c => {
-    for (let i = 0; i < 9; i++) {
-      const a = PI + (i + .5) / 9 * PI
-      cut(c, Math.cos(a) * 56, 170 + Math.sin(a) * 56, Math.cos(a) * 130, 170 + Math.sin(a) * 190, 15)
-    }
-    dot(c, 0, 190, 40)
-  }, {dry: .1}]
-], 26)

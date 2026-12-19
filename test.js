@@ -1,13 +1,13 @@
 const fs = require("fs"), assert = require("assert")
-const src = fs.readFileSync(__dirname + "/games.js", "utf8")
-const slide = new Function(src.slice(src.indexOf("function slide"), src.indexOf("const GAMES")) + "return slide")()
+const src = fs.readFileSync(__dirname + "/games/double/double.js", "utf8")
+const slide = new Function(src.slice(src.indexOf("function slide"), src.indexOf("GAMES.double")) + "return slide")()
 assert.deepStrictEqual(slide([2, 2, 2, 2]), [[4, 4, 0, 0], 8])
 assert.deepStrictEqual(slide([0, 2, 0, 2]), [[4, 0, 0, 0], 4])
 assert.deepStrictEqual(slide([4, 2, 2, 0]), [[4, 4, 0, 0], 4])
 assert.deepStrictEqual(slide([2, 4, 8, 16]), [[2, 4, 8, 16], 0])
-const quest = fs.readFileSync(__dirname + "/quest.js", "utf8")
-const {trace, FLIP} = new Function(quest.slice(0, quest.indexOf("const CHUNK")) + "return {trace, FLIP}")()
-const LEVELS = new Function(fs.readFileSync(__dirname + "/levels.js", "utf8") + "return LEVELS")()
+const beam = fs.readFileSync(__dirname + "/games/beam/beam.js", "utf8"), quest = fs.readFileSync(__dirname + "/games/lamp/lamp.js", "utf8")
+const {trace, FLIP} = new Function(beam.slice(0, beam.indexOf("const RAY")) + "return {trace, FLIP}")()
+const LEVELS = new Function(fs.readFileSync(__dirname + "/games/beam/levels.js", "utf8") + "return LEVELS")()
 LEVELS.forEach(([par, text], n) => {
   const g = text.split("|").map(r => [...r]), spots = g.flatMap((r, y) => r.flatMap((q, x) => FLIP[q] ? [[x, y]] : []))
   let least = 99
@@ -19,7 +19,7 @@ LEVELS.forEach(([par, text], n) => {
   assert.strictEqual(least, par, "level " + (n + 1))
 })
 const read = (f, out) => new Function("GAMES", "MENU", "ART", fs.readFileSync(__dirname + "/" + f, "utf8") + `;return ${out}`)({}, {}, {})
-const {DISHES, KITCHENS, DAYS, CUTS} = read("kitchen.js", "{DISHES, KITCHENS, DAYS, CUTS}")
+const {DISHES, KITCHENS, DAYS, CUTS} = read("games/kitchen/kitchen.js", "{DISHES, KITCHENS, DAYS, CUTS}")
 for (const d of DAYS) {
   const map = KITCHENS[d.map], need = new Set(d.dishes.flatMap(k => [...DISHES[k].pot || [], ...DISHES[k].add]).map(x => x.replace("+", ""))), floor = (x, y) => map[y]?.[x] === "."
   let spots = 0
@@ -31,30 +31,30 @@ for (const d of DAYS) {
   }))
   assert(spots >= need.size, d.name[1])
 }
-const {press, LAMPS} = read("train.js", "{press, LAMPS}")
+const {press, LAMPS} = read("games/train/train.js", "{press, LAMPS}")
 assert(LAMPS.reduce(press, LAMPS.reduce(press, Array(5).fill(true))).every(Boolean))
-const {WORDS, judge} = read("word.js", "{WORDS, judge}")
+const {WORDS, judge} = read("games/word/word.js", "{WORDS, judge}")
 for (const list of [WORDS.ar, WORDS.en]) {
   const all = list.split(" ")
   assert(all.every(w => w.length === all[0].length) && new Set(all).size === all.length)
 }
 assert.deepStrictEqual(judge("apple", [..."papal"]), [1, 1, 2, 0, 1])
-const {CASES} = new Function("CAST", "GAMES", "MENU", fs.readFileSync(__dirname + "/case.js", "utf8") + ";return {CASES}")({}, {}, {})
+const {CASES} = new Function("CAST", "GAMES", "MENU", fs.readFileSync(__dirname + "/games/case/case.js", "utf8") + ";return {CASES}")({}, {}, {})
 for (const q of CASES) {
   const got = new Set(Object.keys(q.clues).filter(k => q.clues[k].at)), lies = Object.values(q.people).flatMap(p => p.say.filter(s => s[2]))
   for (let i = 0; i < 5; i++) lies.forEach(s => got.has(s[2]) && s[4] && got.add(s[4]))
   assert(lies.every(s => got.has(s[2])) && q.people[q.culprit], q.name[1])
   assert.strictEqual(got.size, Object.keys(q.clues).length, q.name[1])
 }
-const {PIXELS} = new Function(fs.readFileSync(__dirname + "/pixels.js", "utf8") + ";return {PIXELS}")()
+const {PIXELS} = new Function(fs.readFileSync(__dirname + "/games/paint/pixels.js", "utf8") + ";return {PIXELS}")()
 for (const [k, ink, cells] of PIXELS) assert(cells.length === 1296 && new Set(cells).size === ink.split(" ").length, k)
-const {SKIES} = new Function("GAMES", "MENU", "Path2D", fs.readFileSync(__dirname + "/calm.js", "utf8") + ";return {SKIES}")({}, {}, class {})
+const {SKIES} = new Function("GAMES", "MENU", "Path2D", fs.readFileSync(__dirname + "/games/camp/camp.js", "utf8") + ";return {SKIES}")({}, {}, class {})
 for (const [k, , p, lines] of SKIES) {
   const reach = new Set([lines[0]])
   for (let i = 0; i < 12; i++) for (const [a, b] of lines.split(" ")) if (reach.has(a) || reach.has(b)) reach.add(a).add(b)
   assert(lines.split(" ").every(([a, b]) => a < b && p[a] && p[b]) && reach.size === p.length, k[1])
 }
-const lamp = fs.readFileSync(__dirname + "/lamp.story.js", "utf8")
+const lamp = fs.readFileSync(__dirname + "/games/lamp/story.js", "utf8")
 const {CHAPTERS, lampLevel, lampStep, born, T} = new Function("CAST", "TAU", "clamp", quest.slice(0, quest.indexOf("const ride")) + quest.slice(quest.indexOf("const ride"), quest.indexOf("GAMES.lamp")) + lamp + ";return {CHAPTERS, lampLevel, lampStep, born, T}")({}, Math.PI * 2, (v, a, b) => Math.max(a, Math.min(b, v)))
 CHAPTERS.forEach((ch, n) => {
   const lv = lampLevel(n), left = new Set(lv.wisps.keys())
@@ -85,4 +85,14 @@ CHAPTERS.forEach((ch, n) => {
     if (mine.size) console.log("wisp", n + 1, [...mine].map(w => ["S", ...ch.map, "E"][lv.wisps[w].x / 640 | 0]))
   }
 })
+const hunt = new Function("GAMES", "MENU", "ITEMS", ["game", "world", "skill", "folk", "trial", "touch", "ult"].map(f => fs.readFileSync(__dirname + `/games/rahaf/${f}.js`, "utf8")).join("\n") + ";return STAR")({}, {}, [[{key: "rahaf"}]])
+const halls = [1, 2, 3, 4, 5, 6].flatMap(hunt.chain)
+assert.deepStrictEqual([...halls].sort(), Object.keys(hunt.rooms).filter(id => !hunt.rooms[id].side).sort())
+const earned = halls.flatMap(id => hunt.build(id).o).reduce((n, [k]) => n + (hunt.foes[k] ? hunt.worth[k] : 0), 6 * hunt.worth.boss)
+assert(hunt.skills.every(b => b.l.length === hunt.cost.length))
+const board = hunt.skills.length * hunt.cost.reduce((a, b) => a + b), income = earned + hunt.trials.reduce((n, q) => n + q.pay, 0)
+assert(income > board * .45 && income < board * .8, "economy " + income + " of " + board)
+for (const id of halls) for (const q of hunt.build(id).things.filter(o => o.k === "Y")) assert(hunt.build(id).m[q.r + 1][q.c] === "#", "board " + id)
+for (const [id, c, r] of hunt.loot) assert("#=".includes(hunt.build(id).m[r + 1][c]) && hunt.build(id).m[r][c] === ".", "loot " + id)
+for (let i = 1; i < 7; i++) assert(hunt.plot(i, 1000, 386).spots.every(o => o.x >= -1 && o.x + o.w <= 1001 && o.y + o.h <= 387), "map " + i)
 console.log("ok")

@@ -18,12 +18,6 @@ for (const k of only.length ? only : await p.evaluate(() => Object.keys(COVERS))
       return btoa(s)
     }
     c.drawImage(a, (a.width - a.height) / 2, 0, a.height, a.height, 0, 0, 360, 360)
-    if (k === "logo") {
-      const d = c.getImageData(0, 0, 360, 360), q = d.data
-      for (let i = 0; i < q.length; i += 4) q[i + 3] = Math.min(255, Math.max(0, (q[i] - 40) * 2.4))
-      c.putImageData(d, 0, 0)
-      return ["", await out(t, .9)]
-    }
     return [await out(a, .62), await out(t, .8)]
   }, k)
   if (wide) fs.writeFileSync(`${here}../assets/c/${k}.webp`, Buffer.from(wide, "base64"))
