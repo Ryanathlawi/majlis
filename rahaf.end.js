@@ -1,12 +1,20 @@
 STAR.smooth = (t, a, b) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u) }
 
 STAR.cine = {
-  send: {len: 27, lift: 1, lines: [
+  send: {len: 58.4, hold: 31.4, lift: 1, lines: [
     [4.6, 7.4, "r", "بشتاق لك كل ليلة", "I will miss you every night"],
-    [7.8, 11, "n", "وأنا كل ليلة فوق خيمتك، طالعي وبتشوفيني", "And every night I will be above your tent, look up and you will see me"],
-    [12.6, 15.4, "r", "مع السلامة يا نجم", "Goodbye, Najm"],
-    [16.4, 20, "", "طار نجم، ورجع نوره للسما", "Najm rose, and his light returned to the sky"],
-    [20.8, 25.8, "", "ورهف كبرت، وكل ليلة تطالع فوق خيمتها، والنجمة تلمع لها", "And Rahaf grew up, and every night she looks above her tent, and the star shines for her"]]},
+    [7.8, 11, "n", "يوم طحت، كنت أحسب إني ضعت", "When I fell, I thought I was lost"],
+    [11.4, 14.6, "n", "وطلعت طايح عند أحنّ قلب في الأرض", "But I had landed beside the kindest heart on earth"],
+    [15.2, 18.6, "r", "أوعدك ما أنام ليلة قبل ما أسلّم عليك", "I promise I will not sleep a night without greeting you"],
+    [19, 23, "r", "وإذا سألوني ليه تطالعين السما، بقول لي فيها أحد", "And if they ask why I watch the sky, I will say someone of mine is up there"],
+    [23.6, 27, "n", "وأنا أوعدك ما أغيب، حتى لو غطاني الغيم", "And I promise I will not leave, even when the clouds cover me"],
+    [27.6, 31.2, "r", "لو يرجع الوقت، بدوّر عليك ورا الجبل مرة ثانية", "If time went back, I would look for you behind the ridge again"],
+    [31.6, 34.4, "n", "وأنا لو يرجع، بطيح عندك", "And if it went back, I would fall beside you"],
+    [35.2, 39, "r", "لا تلتفت وإنت طاير، أخاف أناديك ترجع", "Do not look back as you rise, I am afraid I would call you home"],
+    [39.4, 42, "n", "أنا أقرب نجمة لخيمتك", "I will be the star closest to your tent"],
+    [43.8, 46.8, "r", "مع السلامة يا نجم", "Goodbye, Najm"],
+    [47.6, 51.2, "", "طار نجم، ورجع نوره للسما", "Najm rose, and his light returned to the sky"],
+    [52, 57, "", "ورهف كبرت، وكل ليلة تطالع فوق خيمتها، والنجمة تلمع لها", "And Rahaf grew up, and every night she looks above her tent, and the star shines for her"]]},
   rise: {len: 25, lift: 1, both: 1, lines: [
     [4.6, 7.4, "n", "تمسكي فيني زين", "Hold on to me tight"],
     [7.8, 10.6, "r", "مسكتك، وما بفلتك", "I have you, and I will not let go"],
@@ -16,9 +24,10 @@ STAR.cine = {
     [4.6, 7.4, "n", "ما بروح، هنا بيتي", "I am not leaving, this is my home"],
     [7.8, 10.4, "r", "وأنا ما بخليك تطفى أبد", "And I will never let you go out"],
     [10.8, 14.2, "", "ورجعوا سوا للمخيم، والنار للحين تولّع", "And they returned to the camp together, where the fire was still burning"]]},
+  beat: q => q.t < 10 ? q.t : Math.max(10, q.t - (STAR.cine[q.k].hold || 0)),
   pose(q) {
-    const K = STAR.cine[q.k], S = STAR.smooth, t = q.t, up = K.lift ? Math.pow(Math.max(0, t - 12) / 8, 1.8) * 420 : 0, gone = K.lift ? S(t, 15, 19) : 0, hug = t > 3.5 && (K.both || !K.lift || t < 11.4)
-    const come = S(t, 0, 2.5), near = S(t, 2.7, 3.8), part = K.lift && !K.both ? S(t, 11.2, 12.4) : 0, sway = hug ? Math.sin(t * 1.1) * .03 : 0
+    const K = STAR.cine[q.k], S = STAR.smooth, t = STAR.cine.beat(q), up = K.lift ? Math.pow(Math.max(0, t - 12) / 8, 1.8) * 420 : 0, gone = K.lift ? S(t, 15, 19) : 0, hug = t > 3.5 && (K.both || !K.lift || t < 11.4)
+    const come = S(t, 0, 2.5), near = S(t, 2.7, 3.8), part = K.lift && !K.both ? S(t, 11.2, 12.4) : 0, sway = hug ? Math.sin(q.t * 1.1) * .03 : 0
     return {
       hug, sway, gone, up, zoom: 1.5 + 1.6 * S(t, 2, 5) - 1.6 * (K.lift ? S(t, 10.8, 13.6) : 0),
       r: {x: q.x, y: q.y - (K.both ? up : 0), a: K.both ? 1 - gone : 1},
@@ -27,8 +36,8 @@ STAR.cine = {
     }
   },
   actors(c, q, t, k) {
-    const P = STAR.cine.pose(q), {r, n} = P, K = STAR.cine[q.k]
-    k.glow(c, n.x, n.y - 30, 120 + 90 * STAR.smooth(q.t, 3.5, 9), "rgba(170,200,255,A)", (.28 + (P.hug ? .16 : 0)) * n.a)
+    const at = STAR.cine.beat(q), P = STAR.cine.pose(q), {r, n} = P, K = STAR.cine[q.k]
+    k.glow(c, n.x, n.y - 30, 120 + 90 * STAR.smooth(at, 3.5, 9), "rgba(170,200,255,A)", (.28 + (P.hug ? .16 : 0)) * n.a)
     const lean = s => { c.rotate(P.sway + (P.hug ? s * .05 : 0)) }
     const girl = part => {
       c.save()
@@ -36,7 +45,7 @@ STAR.cine = {
       c.translate(r.x, r.y)
       c.scale(.48, .48)
       lean(1)
-      RAHAF.draw(c, {t, face: 1, hug: P.hug ? 1 : 0, shut: P.hug, look: !P.hug && q.t > 11.4, part})
+      RAHAF.draw(c, {t, face: 1, hug: P.hug ? 1 : 0, shut: P.hug, look: !P.hug && at > 11.4, part})
       c.restore()
     }
     if (r.a > .02) girl()
@@ -46,11 +55,11 @@ STAR.cine = {
       c.translate(n.x, n.y)
       c.scale(.49, .49)
       if (P.hug) lean(-1)
-      NAJM.draw(c, {t, face: -1, hug: P.hug ? 1 : 0, shut: P.hug, float: P.up > 4 || q.t < 2.4 ? 1 : 0, reach: !P.hug && q.t < 15 ? 1 : 0, fade: (q.k === "stay" ? .5 * (1 - STAR.smooth(q.t, 2.6, 3.4)) : .55 * (1 - STAR.smooth(q.t, 2.6, 3.4) + STAR.smooth(q.t, 11.4, 13)) + P.gone * .45)})
+      NAJM.draw(c, {t, face: -1, hug: P.hug ? 1 : 0, shut: P.hug, float: P.up > 4 || at < 2.4 ? 1 : 0, reach: !P.hug && at < 15 ? 1 : 0, fade: (q.k === "stay" ? .5 * (1 - STAR.smooth(at, 2.6, 3.4)) : .55 * (1 - STAR.smooth(at, 2.6, 3.4) + STAR.smooth(at, 11.4, 13)) + P.gone * .45)})
       c.restore()
     }
     if (P.hug && r.a > .02) girl("arm")
-    if (K.lift && q.t > 11.5 && n.a > 0) for (let i = 0; i < 26; i++) {
+    if (K.lift && at > 11.5 && n.a > 0) for (let i = 0; i < 26; i++) {
       const u = (t * .22 + i * .618) % 1, x = n.x + Math.sin(i * 5.1 + t) * 34 * (1 - u * .4), y = n.y - 20 + u * 130
       c.globalAlpha = Math.sin(u * Math.PI) * n.a * .9
       disc(c, x, y, 1 + i % 3 * .6, "#dfe9ff")

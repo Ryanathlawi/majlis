@@ -416,13 +416,15 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       after: [X_("انفتح ريشه، وطارت منه كل النجوم اللي بلعها", "Its feathers open, and every star it swallowed flies free"), N_("شوفي السما يا رهف، رجعت كلها", "Look at the sky, Rahaf, they are all back"), R_("باقي إنت", "All but you")]}
   }
   const ENDS = {send: ["نهاية الذكرى", "The Memory Ending"], rise: ["نهاية السما", "The Sky Ending"], stay: ["نهاية النجمة اللي بقت", "The Star That Stayed"]}
-  const finale = (k, lines, aw) => say(lines, () => {
-    S.f.done = k
-    keep()
-    cine = {k, aw, t: 0, x: p.x, y: p.y, nx: najm.x, ny: najm.y}
-    p.face = 1
+  const finale = (k, lines, aw) => {
     tune({stay: "rahaf1", send: "rahafbye"}[k] || "rahafend")
-  })
+    say(lines, () => {
+      S.f.done = k
+      keep()
+      cine = {k, aw, t: 0, x: p.x, y: p.y, nx: najm.x, ny: najm.y}
+      p.face = 1
+    })
+  }
   const STORY = {
     mural: () => say([R_("فيه كتابة قديمة على الجدار", "There is old writing on the wall"), X_("«النجمة اللي تطيح، ترجع من راس الجبل الأبيض في ليلة ما فيها قمر»", "\u00abA star that falls returns from the top of the White Mountain, on a night without a moon\u00bb"), N_("الجبل الأبيض؟ شفته من فوق، بعيد مرة", "The White Mountain? I saw it from above, it is very far"), R_("بعيد أو قريب، بنوصله", "Far or near, we will reach it")]),
     ch2end: () => say([X_("فوق الدرج القديم نور أبيض، وريحة ملح", "Above the old stairs, a white light and the smell of salt"), N_("أحس بنجمة ثانية قريبة", "I can feel another star nearby")], () => goto(3)),
@@ -444,7 +446,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     peak_in: () => say([X_("الثلج بارد تحت رجولها، والنجوم قريبة كأنها تسمع", "The snow is cold beneath her feet, and the stars are close, as if listening"), N_("كل ما طلعنا، صرت أخف", "The higher we climb, the lighter I become"), R_("أجل تمسّك فيني زين، باقي الدرج", "Then hold on to me tight, only the stairs are left"), N_("ماسك فيك", "I am holding you")]),
     final: () => say([X_("راس الجبل، والسما قريبة لدرجة إن نجم يقدر يلمسها", "The summit, and the sky so close that Najm could touch it"), N_("أسمع أهلي يا رهف، ينادوني", "I can hear my family, Rahaf, they are calling me"), R_("يعني خلاص؟", "So this is it?"), N_("إذا بقيت بطفى، وإذا رحت ما بشوفك", "If I stay I will go out, and if I go I will not see you"), N_("بس القرار لك، إنتي اللي لقيتيني", "But the choice is yours, you are the one who found me"),
       ["r", "", "", [["أرجّعه للسما", "Send him back to the sky", "send"], ["أطلع معه", "Rise with him", "rise"]].concat(S.f.freed && S.f.remember && S.f.guard ? [["أخليه يبقى", "Let him stay", "stay"]] : [])]], () => ({
-      send: () => finale("send", [R_("روح يا نجم، أهلك ينتظرونك", "Go, Najm, your family is waiting"), N_("قبل لا أروح يا رهف، تعالي", "Before I go, Rahaf, come here")], 5),
+      send: () => finale("send", [R_("روح يا نجم، أهلك ينتظرونك", "Go, Najm, your family is waiting"), N_("ليه صوتك يرجف؟", "Why is your voice shaking?"), R_("من البرد", "It is the cold"), N_("إنتي ما تعرفين تكذبين يا رهف", "You never learned how to lie, Rahaf"), R_("طيب، خايفة، أول مرة أسوي الصح ويوجعني كذا", "Fine, I am scared. Doing the right thing has never hurt like this"), N_("أقدر أبقى معك لو ليلة وحدة", "I could stay with you, even for one night"), R_("وتنطفي قدام عيني؟ أفقدك وإنت تلمع، ولا أشوفك تنطفي", "And go out before my eyes? I would rather lose you shining than watch you fade"), N_("ومين بيمشي معك وإنتي راجعة؟", "And who will walk with you on the way back?"), R_("فانوسي، وضحكتك اللي حفظتها", "My lantern, and the laugh of yours I know by heart"), N_("قبل لا أروح يا رهف، تعالي", "Before I go, Rahaf, come here")], 5),
       rise: () => finale("rise", [R_("ما بخليك تروح لحالك", "I will not let you go alone"), N_("وأمك؟", "And your mother?"), R_("بتطالع السما وتشوفنا، نجمتين جنب بعض", "She will look at the sky and see us, two stars side by side"), N_("أجل تعالي", "Then come here")], 6),
       stay: () => finale("stay", [N_("رهف، أحس بشي غريب", "Rahaf, I feel something strange"), X_("النجمة اللي فكّتها رهف، والذكرى اللي ما نستها، والنور اللي عطته، كلها رجعت لنجم", "The star Rahaf freed, the memory she kept, and the light she gave, all returned to Najm"), N_("نوري ما عاد يخف", "My light is not fading anymore"), R_("يعني بتبقى؟", "So you will stay?"), N_("ببقى، وكل ليلة نطلع نسلّم على أهلي", "I will stay, and every night we will go up to greet my family")], 7)
     })[picked]())
