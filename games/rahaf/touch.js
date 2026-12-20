@@ -36,16 +36,17 @@ STAR.touch = (raw, L) => {
     return b
   }
   el.oncontextmenu = e => e.preventDefault()
-  el.replaceChildren(zone, button("jump", "نط", "Jump"), button("atk", "ضرب", "Strike"), button("dash", "اندفاع", "Dash"), button("use", "تفاعل", "Use"), button("heal", "علاج", "Heal"), button("map", "خريطة", "Map"), button("ult", "نور", "Light"))
-  return (show, dash, ult) => {
+  el.replaceChildren(zone, button("jump", "نط", "Jump"), button("atk", "ضرب", "Strike"), button("dash", "اندفاع", "Dash"), button("use", "تفاعل", "Use"), button("heal", "علاج", "Heal"), button("map", "خريطة", "Map"), button("ult", "نور", "Light"), button("emote", "حركة", "Move"))
+  return (show, dash, ult, emote) => {
     const on = show && touchy()
     if (el.hidden === on) {
       el.hidden = !on
       lift()
-      for (const a of ["jump", "atk", "dash", "use", "heal", "map", "ult"]) set(a, 0)
+      for (const a of ["jump", "atk", "dash", "use", "heal", "map", "ult", "emote"]) set(a, 0)
     }
     $(".t-dash", el).hidden = !dash
     $(".t-ult", el).hidden = !ult
+    $(".t-emote", el).hidden = !emote
   }
 }
 STAR.tname = {left: ["عصا المشي", "Stick"], right: ["", ""], jump: ["زر النط", "Jump"], atk: ["زر الضرب", "Strike"], heal: ["زر العلاج", "Heal"], use: ["", "Use"], map: ["ومن الخريطة", "Map"], dash: ["زر الاندفاع", "Dash"]}

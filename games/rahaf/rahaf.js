@@ -42,7 +42,7 @@ const RAHAF = {
       g.addColorStop(0, k.cloak[1])
       g.addColorStop(1, k.cloak[2])
       c.lineCap = "round"
-      for (const [w, col] of [[10.5, "#0f0d2a"], [9, g]]) {
+      for (const [w, col] of [[10.5, k.arm ? k.hood : "#0f0d2a"], [9, g]]) {
         c.strokeStyle = col
         c.lineWidth = w
         c.beginPath()
@@ -207,7 +207,9 @@ const RAHAF = {
     }
     c.fillStyle = "rgba(10,6,24,.35)"
     c.fillRect(-32, top, 64, bot - top)
+    k.deco?.(c, t, [-26, -58, 54, 40 - Di], "body")
     c.restore()
+    k.fur?.(c, hem.flatMap(([x, y], i) => i < n ? [[x, y], [(x + hem[i + 1][0]) / 2, (y + hem[i + 1][1]) / 2 + 1]] : [[x, y]]), 3)
     c.strokeStyle = "rgba(255,190,110,.55)"
     c.lineWidth = 1
     c.beginPath()
@@ -344,6 +346,7 @@ const RAHAF = {
       c.quadraticCurveTo(d - 4, (b + e) / 2, d, e)
       c.stroke()
     }
+    k.deco?.(c, t, [-27, -100, 56, 46], "hood")
     c.restore()
     c.strokeStyle = "rgba(150,170,255,.38)"
     c.lineWidth = 1
@@ -513,8 +516,10 @@ const RAHAF = {
       c.moveTo(11.6, -67.4)
       c.lineTo(12.2, -66.2)
       c.stroke()
+      k.face?.(c, t)
       c.restore()
     }
+    k.top?.(c, t)
     c.save()
     c.globalCompositeOperation = "lighter"
     if (!back) glow(20, -66, 16, "rgba(255,150,70,A)", .14 + heal * .2)
@@ -545,8 +550,8 @@ RAHAF.lamp = (c, bx, by, t, heal = 0, run = 0, hx = bx - 4) => {
   }
   c.save()
   c.globalCompositeOperation = "lighter"
-  glow(bx, by - 1, 30 + heal * 30, "rgba(255,140,50,A)", .32 + heal * .35)
-  glow(bx, by - 1, 9, "rgba(255,200,120,A)", .55)
+  glow(bx, by - 1, 30 + heal * 30, `rgba(${k.flame?.[0] || "255,140,50"},A)`, .32 + heal * .35)
+  glow(bx, by - 1, 9, `rgba(${k.flame?.[1] || "255,200,120"},A)`, .55)
   c.restore()
   g = c.createLinearGradient(bx - 5, 0, bx + 5, 0)
   g.addColorStop(0, k.brass[2])
@@ -571,7 +576,7 @@ RAHAF.lamp = (c, bx, by, t, heal = 0, run = 0, hx = bx - 4) => {
   c.beginPath()
   c.arc(bx, by - 10.6, 1.1, 0, Math.PI * 2)
   c.fill()
-  c.fillStyle = `rgba(255,${150 + Math.sin(t * 9) * 30},60,.95)`
+  c.fillStyle = k.flame?.[2] || `rgba(255,${150 + Math.sin(t * 9) * 30},60,.95)`
   for (const d of [-2.6, 0, 2.6]) {
     c.beginPath()
     c.arc(bx + d, by - 5, .75, 0, Math.PI * 2)
@@ -611,9 +616,9 @@ RAHAF.limb = (c, at, to, side, lit) => {
   c.save()
   c.lineCap = c.lineJoin = "round"
   const g = c.createLinearGradient(...at, ...w)
-  g.addColorStop(0, lit ? "#4a479a" : k.cloak[1])
-  g.addColorStop(1, lit ? "#5b57ae" : k.cloak[2])
-  for (const [n, col] of [[11.4, "#0f0d2a"], [9.6, g]]) {
+  g.addColorStop(0, lit ? k.arm?.[0] || "#4a479a" : k.cloak[1])
+  g.addColorStop(1, lit ? k.arm?.[1] || "#5b57ae" : k.cloak[2])
+  for (const [n, col] of [[11.4, k.arm ? k.hood : "#0f0d2a"], [9.6, g]]) {
     c.strokeStyle = col
     c.lineWidth = n
     c.beginPath()
@@ -720,7 +725,7 @@ RAHAF.arm = (c, u, n, aim, long) => {
   c.fill()
   c.restore()
   c.lineCap = c.lineJoin = "round"
-  for (const [w, col] of [[11.5, "#0f0d2a"], [9.6, k.cloak[2]]]) {
+  for (const [w, col] of [[11.5, k.arm ? k.hood : "#0f0d2a"], [9.6, k.cloak[2]]]) {
     c.strokeStyle = col
     c.lineWidth = w
     c.beginPath()

@@ -59,7 +59,7 @@ const NAJM = {
     c.scale(1, 1.16)
 
     const Y = 1.16, wind = walk ? 1 : float ? .7 : .2
-    const coat = ["#121838", "#1f2a5c", "#34459a"]
+    const coat = k.coat || ["#121838", "#1f2a5c", "#34459a"], pants = k.pants || ["#343c6e", "#1a1f3c"], sash = k.sash || ["#f1e4bd", "#b9a676"]
     const ribbon = (pts, w0, w1, fill) => {
       const L = [], R = []
       pts.forEach(([x, y], i) => {
@@ -139,7 +139,7 @@ const NAJM = {
     }
     const sleeve = (pts, back) => {
       const [s, e, w] = pts
-      for (const [col, wd] of [[back ? "#0c1130" : "#0e1434", 6.2], [back ? "#182152" : coat[2], 5]]) {
+      for (const [col, wd] of [[k.coat ? coat[0] : back ? "#0c1130" : "#0e1434", 6.2], [back ? k.coat ? coat[1] : "#182152" : coat[2], 5]]) {
         c.strokeStyle = col
         c.lineWidth = wd
         c.lineCap = "round"
@@ -180,7 +180,7 @@ const NAJM = {
       legs.push(() => {
         c.save()
         c.lineCap = c.lineJoin = "round"
-        c.strokeStyle = s ? "#343c6e" : "#1a1f3c"
+        c.strokeStyle = s ? pants[0] : pants[1]
         c.lineWidth = 5.6
         c.beginPath()
         c.moveTo(hx, -26)
@@ -232,8 +232,8 @@ const NAJM = {
 
     const tail = flow(-3.6, -34, walk ? 20 : 9, 8, walk ? PI * .97 : PI * .6, walk ? PI * 1.02 : PI * .52, 0)
     const tail2 = flow(-3.2, -33.4, walk ? 16 : 7, 8, walk ? PI * .92 : PI * .56, walk ? PI * .98 : PI * .5, 1.3)
-    ribbon(tail2, 1, .8, "#b9a676")
-    ribbon(tail, 1.2, 1, "#e6d6a8")
+    ribbon(tail2, 1, .8, sash[1])
+    ribbon(tail, 1.2, 1, k.sash ? sash[0] : "#e6d6a8")
 
     const wb = walk ? 2.6 + Math.sin(t * 7) * 1.4 : float ? 1.8 + Math.sin(t * 3) : .5 + Math.sin(t * 1.6) * .3
     const hem = []
@@ -269,6 +269,7 @@ const NAJM = {
       c.quadraticCurveTo(a - .6, -22, d, -11)
       c.stroke()
     }
+    k.deco?.(c, t, [-14 - wb, -60, 36 + wb, 46], "body")
     const front = draw => {
       if (back) return
       c.save()
@@ -295,6 +296,7 @@ const NAJM = {
     c.fillStyle = "rgba(255,255,255,.9)"
     for (let x = -10; x < 18; x += 3.2) star(x, -11.8, .7, .8)
     c.restore()
+    k.fur?.(c, hem.flatMap(([x, y], i) => i < 8 ? [[x, y - .5], [(x + hem[i + 1][0]) / 2, (y + hem[i + 1][1]) / 2]] : [[x, y - .5]]), 2)
 
     front(() => {
     c.lineCap = "round"
@@ -316,7 +318,7 @@ const NAJM = {
       c.fill()
     }
     })
-    c.fillStyle = lin(0, -37, 0, -31, [[0, "#f1e4bd"], [1, "#b9a676"]])
+    c.fillStyle = lin(0, -37, 0, -31, [[0, sash[0]], [1, sash[1]]])
     c.beginPath()
     c.moveTo(-3.6, -37)
     c.quadraticCurveTo(4.6, -36, 12.6, -37.2)
@@ -461,12 +463,14 @@ const NAJM = {
     c.moveTo(5.6, -85.6)
     c.quadraticCurveTo(12, -88.4, 19.4, -85.8)
     c.stroke()
-    c.strokeStyle = hairCol
-    c.lineWidth = 1.5
-    c.beginPath()
-    c.moveTo(11, -88)
-    c.bezierCurveTo(10, -92.6, 12.6 + sway * .4, -95 - lift * 2, 16 + sway * .6, -95.6 - lift * 2)
-    c.stroke()
+    if (!k.gear) {
+      c.strokeStyle = hairCol
+      c.lineWidth = 1.5
+      c.beginPath()
+      c.moveTo(11, -88)
+      c.bezierCurveTo(10, -92.6, 12.6 + sway * .4, -95 - lift * 2, 16 + sway * .6, -95.6 - lift * 2)
+      c.stroke()
+    }
 
     if (!back) {
     c.save()
@@ -541,6 +545,7 @@ const NAJM = {
     if (o.mouth > .05) RAHAF.lips(c, 11.5, -63.4, o.mouth)
     c.restore()
     }
+    k.gear?.(c, t, back)
     c.restore()
     if (o.hands && !back) {
       c.save()

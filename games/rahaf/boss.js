@@ -48,34 +48,6 @@ STAR.boss = {
         const [x, y] = b.segs[i - 1], q = b.segs[i], d = Math.hypot(q[0] - x, q[1] - y) || 1
         if (d > 26) { q[0] = x + (q[0] - x) / d * 26; q[1] = y + (q[1] - y) / d * 26 }
       }
-    },
-    draw(c, b, k) {
-      const F = k.FLOOR, f = a => b.hit > 0 ? "#fff" : a
-      if (b.st === "hide") {
-        c.fillStyle = "#5a4636"
-        c.beginPath()
-        c.ellipse(b.x, F + 2, 50, 14 + Math.sin(k.t * 9) * 3, 0, Math.PI, 0)
-        c.fill()
-        return
-      }
-      for (let i = 8; i >= 0; i--) {
-        const [x, y] = b.segs[i], r = 36 - i * 2.6
-        disc(c, x, y - 36, r + 3, "#4d3a6a")
-        disc(c, x, y - 36, r, f("#1c1430"))
-        poly(c, "#6a5290", x - 5, y - 36 - r, x, y - 52 - r, x + 5, y - 36 - r)
-      }
-      const x = b.x, y = b.y - 42, m = b.st === "tired" ? 5 : 13
-      disc(c, x, y, 42, f("#261b40"))
-      for (let i = -2; i <= 2; i++) poly(c, "#6a5290", x + i * 15 - 7, y - 34, x + i * 17, y - 64 + Math.abs(i) * 8, x + i * 15 + 7, y - 34)
-      c.fillStyle = "#0a0612"
-      c.beginPath()
-      c.ellipse(x, y + 16, 24, m, 0, 0, Math.PI * 2)
-      c.fill()
-      for (let i = -2; i <= 2; i++) {
-        poly(c, "#e8dcc0", x + i * 9 - 4, y + 16 - m * .9, x + i * 9 + 4, y + 16 - m * .9, x + i * 9, y + 16 - m * .1)
-        poly(c, "#e8dcc0", x + i * 9 - 4, y + 16 + m * .9, x + i * 9 + 4, y + 16 + m * .9, x + i * 9, y + 16 + m * .2)
-      }
-      k.eyes(c, x, y - 8, 15, 5.5, b.rage ? "255,90,70" : "255,170,70")
     }
   },
 
@@ -123,37 +95,6 @@ STAR.boss = {
         }
         if (b.t > (b.rage ? 2.6 : 1.7)) k.go("drift")
       }
-    },
-    draw(c, b, k) {
-      const j = b.st === "aim" && b.t > .7 ? (Math.random() - .5) * 8 : 0, x = b.x + j, y = b.y - 52, f = a => b.hit > 0 ? "#fff" : a
-      k.glow(c, x, y, 150, "rgba(90,190,255,A)", .3)
-      for (let i = 0; i < 8; i++) {
-        const a = k.t * (b.rage ? 2.4 : 1.2) + i * Math.PI / 4, r = 74 + Math.sin(k.t * 2 + i) * 6, sx = x + Math.cos(a) * r, sy = y + Math.sin(a) * r * .7
-        c.save()
-        c.translate(sx, sy)
-        c.rotate(a + Math.PI / 2)
-        poly(c, i % 2 ? "#4fb4e0" : "#8fe2ff", -6, 0, 0, -20, 6, 0, 0, 12)
-        c.restore()
-      }
-      poly(c, "#0d1a2c", x - 48, y - 34, x - 30, y - 56, x + 30, y - 56, x + 48, y - 34, x + 40, y + 26, x, y + 54, x - 40, y + 26)
-      poly(c, f("#2c4a6e"), x - 43, y - 32, x - 27, y - 51, x + 27, y - 51, x + 43, y - 32, x + 35, y + 23, x, y + 48, x - 35, y + 23)
-      poly(c, f("#3f6690"), x - 27, y - 51, x + 27, y - 51, x + 10, y - 30, x - 10, y - 30)
-      poly(c, f("#1d3450"), x - 7, y - 26, x + 7, y - 26, x + 5, y + 14, x - 5, y + 14)
-      for (const s of [-1, 1]) poly(c, "#06101c", x + s * 10, y - 14, x + s * 34, y - 22, x + s * 30, y - 4, x + s * 12, y)
-      poly(c, "#06101c", x - 18, y + 22, x + 18, y + 22, x + 9, y + 32, x - 9, y + 32)
-      k.eyes(c, x, y - 10, 21, 4.5, b.rage ? "255,110,90" : "140,225,255")
-      c.strokeStyle = "rgba(140,225,255,.55)"
-      c.lineWidth = 2
-      c.beginPath()
-      c.moveTo(x - 30, y + 4)
-      c.lineTo(x - 18, y + 14)
-      c.lineTo(x - 24, y + 26)
-      if (b.rage) {
-        c.moveTo(x + 26, y - 48)
-        c.lineTo(x + 14, y - 30)
-        c.lineTo(x + 24, y - 14)
-      }
-      c.stroke()
     }
   },
 
@@ -204,65 +145,6 @@ STAR.boss = {
           k.go("rest")
         }
       } else if (b.t > 1.2 / sp) k.go("walk")
-    },
-    draw(c, b, k) {
-      const f = a => b.hit > 0 ? "#fff" : a, w = b.st === "wind" ? -.18 : b.st === "rush" ? .28 : b.st === "rest" ? .16 : 0, sq = b.st === "crouch" ? .84 : 1, st = b.st === "walk" ? Math.sin(k.t * 7) * 7 : b.st === "rush" ? Math.sin(k.t * 26) * 14 : 0
-      for (const h of b.hooks || []) if (h.life > 0) {
-        c.strokeStyle = "#8c84a2"
-        c.lineWidth = 4
-        c.setLineDash([7, 4])
-        c.beginPath()
-        c.moveTo(b.x + b.dir * 20, b.y - 70)
-        c.lineTo(h.x, h.y)
-        c.stroke()
-        c.setLineDash([])
-      }
-      c.save()
-      c.translate(b.x, b.y)
-      c.scale(b.dir, sq)
-      c.rotate(w)
-      for (const s of [-1, 1]) poly(c, f(s < 0 ? "#544c68" : "#6e6684"), s * 13 - 9, -44, s * 13 + 9, -44, s * 13 + 11 + s * st, 0, s * 13 - 11 + s * st, 0)
-      c.fillStyle = f("#8c84a2")
-      c.beginPath()
-      c.moveTo(-36, -34)
-      c.quadraticCurveTo(-42, -92, -24, -104)
-      c.lineTo(24, -104)
-      c.quadraticCurveTo(42, -92, 36, -34)
-      c.closePath()
-      c.fill()
-      box(c, -22, -92, 44, 50, 8, "#14101e")
-      k.glow(c, 0, -66, 44, "rgba(255,230,160,A)", .6)
-      disc(c, Math.sin(k.t * 3) * 4, -66 + Math.cos(k.t * 2) * 5, 6, "#fff3cf")
-      c.fillStyle = f("#d8d3e6")
-      for (let i = 0; i < 5; i++) c.fillRect(-21 + i * 10, -93, 3.5, 52)
-      box(c, -26, -97, 52, 7, 3, f("#f2eef8"))
-      box(c, -26, -45, 52, 7, 3, f("#f2eef8"))
-      for (const s of [-1, 1]) {
-        disc(c, s * 34, -96, 13, f("#bdb6cc"))
-        poly(c, f("#f2eef8"), s * 28, -102, s * 46, -120, s * 42, -94)
-      }
-      poly(c, f("#bdb6cc"), -17, -104, -19, -130, -10, -142, 10, -142, 19, -130, 17, -104)
-      for (const s of [-1, 0, 1]) poly(c, f("#f2eef8"), s * 11 - 5, -140, s * 13, -158 + Math.abs(s) * 5, s * 11 + 5, -140)
-      c.fillStyle = "#14101e"
-      c.fillRect(-11, -128, 26, 9)
-      k.eyes(c, 4, -123.5, 6, 3, b.rage ? "255,90,70" : "255,200,110")
-      c.strokeStyle = f("#e6e1f0")
-      c.lineWidth = 7
-      c.lineCap = "round"
-      c.beginPath()
-      c.moveTo(30, -84)
-      c.lineTo(40, -62)
-      c.lineTo(96, -62)
-      c.stroke()
-      c.lineWidth = 5
-      c.beginPath()
-      c.arc(106, -62, 10, 0, Math.PI * 2)
-      c.moveTo(78, -62)
-      c.lineTo(78, -48)
-      c.moveTo(88, -62)
-      c.lineTo(88, -50)
-      c.stroke()
-      c.restore()
     }
   },
 
@@ -319,65 +201,6 @@ STAR.boss = {
         }
         if (b.t > (b.rage ? 3.7 : 2.7) / sp) k.go("fade")
       }
-    },
-    draw(c, b, k) {
-      const a = b.st === "fade" ? 0 : Math.min(1, b.t * 4), y = b.y
-      b.spots.forEach((s, i) => {
-        const real = i === b.real, f = q => real && b.hit > 0 ? "#fff" : q
-        if (!a || !s.up) return
-        c.save()
-        c.globalAlpha *= a * (real ? 1 : .72)
-        c.translate(s.x, y)
-        k.glow(c, 0, -54, 100, "rgba(110,225,210,A)", real ? .42 : .2)
-        for (let j = -3; j <= 3; j++) {
-          c.strokeStyle = f(j % 2 ? "#3f8f86" : "#6cc4b8")
-          c.lineWidth = 7 - Math.abs(j)
-          c.lineCap = "round"
-          c.beginPath()
-          c.moveTo(j * 8, -50)
-          c.bezierCurveTo(j * 10 + Math.sin(k.t * 3 + j) * 10, -30, j * 8 - Math.sin(k.t * 3 + j) * 12, -14, j * 11 + Math.sin(k.t * 2.4 + j) * 12, 12)
-          c.stroke()
-        }
-        c.fillStyle = f("#1a5450")
-        c.beginPath()
-        c.moveTo(-36, -46)
-        c.bezierCurveTo(-44, -100, -18, -118, 0, -118)
-        c.bezierCurveTo(18, -118, 44, -100, 36, -46)
-        c.quadraticCurveTo(18, -34, 0, -46)
-        c.quadraticCurveTo(-18, -34, -36, -46)
-        c.fill()
-        c.fillStyle = "rgba(190,255,245,.28)"
-        c.beginPath()
-        c.ellipse(-14, -92, 10, 18, .4, 0, Math.PI * 2)
-        c.fill()
-        c.fillStyle = "#e8fffb"
-        c.beginPath()
-        c.ellipse(0, -72, 20, 22, 0, 0, Math.PI * 2)
-        c.fill()
-        c.fillStyle = "#0b2a28"
-        for (const q of [-1, 1]) {
-          c.beginPath()
-          c.ellipse(q * 8, -74, 4.5, 7, q * .2, 0, Math.PI * 2)
-          c.fill()
-        }
-        c.beginPath()
-        c.ellipse(0, -59, 3, real ? 5 : 2, 0, 0, Math.PI * 2)
-        c.fill()
-        if (real) k.eyes(c, 0, -74, 8, 2.4, "255,205,110")
-        c.restore()
-        if (real) {
-          c.save()
-          c.globalAlpha *= a * .5
-          c.strokeStyle = "#bff5ec"
-          c.lineWidth = 2
-          for (let j = 0; j < 2; j++) {
-            c.beginPath()
-            c.ellipse(s.x, k.FLOOR + 3, 24 + (k.t * 30 + j * 24) % 48, 5, 0, 0, Math.PI * 2)
-            c.stroke()
-          }
-          c.restore()
-        }
-      })
     }
   },
 
@@ -421,45 +244,6 @@ STAR.boss = {
       } else if (b.st === "down") {
         b.y += (F - b.y) * Math.min(1, dt * 8)
         if (b.t > 2.4 / sp) k.go("spin")
-      }
-    },
-    draw(c, b, k) {
-      const F = k.FLOOR, x = b.x, y = b.y - 40, f = a => b.hit > 0 ? "#fff" : a, down = b.st === "down" ? Math.max(.15, 1 - b.t * 3) : Math.min(1, .15 + b.t * 3 + (b.st === "spin" ? 0 : 1))
-      c.save()
-      for (let i = 0; i < 16; i++) {
-        const u = i / 15, w = (22 + u * u * 130) * (.5 + down * .5), yy = F - u * 270, o = Math.sin(k.t * 5 + i * .7) * 14 * u
-        c.globalAlpha *= 1
-        c.strokeStyle = `rgba(${150 - i * 4},${135 - i * 4},${115 - i * 3},${.6 * down})`
-        c.lineWidth = 12
-        c.beginPath()
-        c.ellipse(x + o, yy, w, 9 + u * 10, 0, k.t * 9 + i, k.t * 9 + i + 4.4)
-        c.stroke()
-      }
-      c.restore()
-      k.glow(c, x, y, 110, b.rage ? "rgba(255,110,80,A)" : "rgba(255,210,130,A)", .5)
-      c.fillStyle = f("#2a2522")
-      c.beginPath()
-      c.moveTo(x - 50, y)
-      c.quadraticCurveTo(x, y - 46, x + 50, y)
-      c.quadraticCurveTo(x, y + 46, x - 50, y)
-      c.fill()
-      c.fillStyle = f("#f4e6c8")
-      c.beginPath()
-      c.moveTo(x - 40, y)
-      c.quadraticCurveTo(x, y - 34, x + 40, y)
-      c.quadraticCurveTo(x, y + 34, x - 40, y)
-      c.fill()
-      const a = Math.atan2(k.p.y - 40 - y, k.p.x - x), ex = x + Math.cos(a) * 11, ey = y + Math.sin(a) * 5
-      disc(c, ex, ey, 14, b.rage ? "#b8402c" : "#b8852e")
-      disc(c, ex, ey, 7, "#120c08")
-      disc(c, ex - 4, ey - 5, 3, "#fff")
-      if (b.st === "down") {
-        c.fillStyle = f("#3a3330")
-        c.beginPath()
-        c.moveTo(x - 50, y)
-        c.quadraticCurveTo(x, y - 46, x + 50, y)
-        c.quadraticCurveTo(x, y - 12, x - 50, y)
-        c.fill()
       }
     }
   },
@@ -514,46 +298,6 @@ STAR.boss = {
         ease(b.x, F, 6)
         if (b.t > 2.6 / sp) k.go("glide")
       }
-    },
-    draw(c, b, k) {
-      const f = a => b.hit > 0 ? "#fff" : a, land = b.st === "land", w = land ? .9 : b.st === "swoop" ? .25 + Math.sin(k.t * 20) * .05 : Math.sin(k.t * 5) * .55
-      k.glow(c, b.x, b.y - 44, 190, "rgba(90,110,230,A)", .3)
-      c.save()
-      c.translate(b.x, b.y - 44)
-      c.scale(b.dir, 1)
-      if (b.st === "swoop") c.rotate(Math.cos(Math.min(1, b.t / .95) * Math.PI) * .5)
-      for (const z of [0, 1]) {
-        c.save()
-        c.translate(z ? -6 : 10, -8)
-        c.rotate(w * (z ? 1 : .8) + (z ? 0 : .12))
-        c.fillStyle = f(z ? "#141a44" : "#0b0f2c")
-        c.beginPath()
-        c.moveTo(14, 8)
-        c.quadraticCurveTo(-20, -62, -120, -70)
-        for (let i = 0; i < 6; i++) c.lineTo(-112 + i * 20, -44 + i * 11), c.lineTo(-108 + i * 22, -56 + i * 12)
-        c.lineTo(10, 24)
-        c.fill()
-        for (let i = 0; i < 9; i++) {
-          const u = i / 9
-          disc(c, -18 - u * 84, -18 - u * 42 + (i * 7 % 13), 1.2 + i % 3 * .6, `rgba(220,230,255,${.5 + .5 * Math.sin(k.t * 3 + i)})`)
-        }
-        c.restore()
-      }
-      for (let i = -2; i <= 2; i++) poly(c, f("#0b0f2c"), -38, i * 4, -96 - Math.abs(i) * -8, i * 13 + 8, -40, i * 4 + 8)
-      c.fillStyle = f("#1a2158")
-      c.beginPath()
-      c.ellipse(0, 4, 50, 28, -.1, 0, Math.PI * 2)
-      c.fill()
-      c.beginPath()
-      c.ellipse(42, -16, 25, 22, 0, 0, Math.PI * 2)
-      c.fill()
-      poly(c, f("#e8b64c"), 60, -24, 90, -10, 80, -2, 60, -6)
-      poly(c, f("#a87a22"), 60, -8, 80, -2, 62, 2)
-      for (let i = 0; i < 3; i++) poly(c, f("#2c3a8a"), 30 + i * 8, -34, 18 + i * 8, -60 + i * 4, 40 + i * 7, -36)
-      k.glow(c, 4, 6, 40, "rgba(255,220,130,A)", .35 + (b.hp / b.max) * .4)
-      for (let i = 0; i < 7; i++) disc(c, -24 + i * 9, 2 + Math.sin(i * 2.3 + k.t) * 10, 1.8, "#ffe7b0")
-      k.eyes(c, 48, -20, 0, 5, b.rage ? "255,90,70" : "255,215,120")
-      c.restore()
     }
   }
 }

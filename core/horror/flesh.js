@@ -17,6 +17,10 @@ const dice = n => {
   return q - Math.floor(q)
 }
 const sway_ = (t, s = 0) => Math.sin(t * 1.7 + s) * .5 + Math.sin(t * 2.9 + s * 2.3) * .3 + Math.sin(t * 5.3 + s * 4.1) * .2
+const smooth01 = v => {
+  const k = clamp(v, 0, 1)
+  return k * k * (3 - 2 * k)
+}
 const BODY = {
   arms(p, l, r) {
     for (const [s, k, [fwd, out = 0, elbow = 0, twist = 0]] of [["L", 1, l], ["R", -1, r]]) {
@@ -210,76 +214,109 @@ ACTS.thing = {
     p.morph = 1.25
   }
 }
-ACTS.girl = {
+ACTS.wall = {
+  flat(p, t, f) {
+    BODY.bend(p, -.03)
+    BODY.arms(p, [-.07, .02, -.62], [-.07, .02, -.62])
+    BODY.claw(p, .16)
+    p.morph = f.wake
+    p.tilt = f.wake * .16
+  },
   stand(p, t, f) {
-    const b = Math.sin(t * 1.9), sob = Math.max(0, Math.sin(t * 7.3)) * (f.cry || 0)
-    BODY.bend(p, .2 + b * .015 + sob * .06)
-    BODY.arms(p, [.05 + sob * .04, .02, .14], [.03, .03, .1])
-    BODY.claw(p, .3)
-    BODY.legs(p, .4, .03, 0)
-    const n = Math.floor(t * 3), jerk = dice(n + f.seed) > .86 ? (dice(n) - .5) * .8 : 0
-    p.tilt = .78 + sway_(t * .3) * .08 + jerk
-    p.shake = jerk * .5
-    p.nod = .3 + sob * .08
-    p.soft = true
-    p.jaw = [.05 + sob * .14, 0, 0]
-    p.morph = .25
-  },
-  cry(p, t, f) {
-    const sob = Math.max(0, Math.sin(t * 7.3)), h = Math.sin(t * 2.1)
-    BODY.bend(p, .38 + sob * .09 + h * .02, 0, 0)
-    BODY.arms(p, [1.05 + sob * .05, -.18, 2.25, .3], [1.0 + sob * .05, -.18, 2.3, .3])
-    BODY.claw(p, .45)
-    BODY.legs(p, .4, .03, 0)
-    p.nod = .55 + sob * .1
-    p.tilt = .08
-    p.soft = true
-    p.jaw = [.18 + sob * .2, 0, 0]
-    p.morph = .3
-  },
-  still(p, t, f) {
-    ACTS.girl.stand(p, f.frozen || 0, f)
-    p.still = true
+    ACTS.wall.flat(p, t, f)
+    BODY.bend(p, .07 + Math.sin(t * .9) * .012)
+    p.tilt = .12 + Math.sin(t * .4) * .06
   },
   walk(p, t, f) {
-    const g = f.gait * 4.4, j = dice(Math.floor(t * 6)) - .5
-    BODY.bend(p, .26, Math.sin(g) * .05, Math.sin(g) * .05)
-    BODY.legs(p, g, .3, .16, .7)
-    BODY.arms(p, [.04 + Math.sin(g) * .03, .02, .12], [.06 - Math.sin(g) * .03, .02, .1])
+    const g = f.gait * 4
+    BODY.bend(p, .09 + Math.sin(g * 2) * .012, Math.sin(g) * .035, -Math.sin(g) * .05)
+    BODY.legs(p, g, .27, .4)
+    BODY.arms(p, [.03, .02, -.35], [.03, .02, -.35])
+    BODY.claw(p, .2)
+    p.tilt = .1
+    p.morph = f.wake
+  },
+  peel(p, t, f) {
+    const k = smooth01(f.since / 1.6), s = Math.sin(k * Math.PI)
+    BODY.bend(p, .5 * s + .07 * k, .12 * s, -.25 * s)
+    BODY.arms(p, [-.75 * s, .18 * s, .05 + .3 * s], [-.6 * s, .25 * s, .05 + .2 * s])
+    BODY.claw(p, .16 + .5 * s)
+    BODY.legs(p, 1.4 * k, .26 * s, .2 * s)
+    p.tilt = .16 + .45 * s
+    p.morph = f.wake
+  },
+  listen(p, t, f) {
+    const k = smooth01(f.since / 1.1), q = Math.sin(t * .55)
+    BODY.bend(p, .2 * k, .14 * q * k, .3 * q * k)
+    BODY.arms(p, [.05, .02, .12], [.55 * k, .12, 1.1 * k])
+    BODY.claw(p, .2, 0, "L")
+    BODY.claw(p, .08, 0, "R")
+    BODY.legs(p, .6, .1 * k, 0)
+    p.tilt = .62 * k * Math.sign(q || 1) * Math.min(1, Math.abs(q) * 2)
+    p.morph = f.wake
+  },
+  run(p, t, f) {
+    const g = f.gait * 2.55
+    BODY.bend(p, .42 + Math.sin(g * 2) * .04, Math.sin(g) * .08, -Math.sin(g) * .16)
+    BODY.legs(p, g, .52, .78)
+    BODY.arms(p, [1.05 + Math.sin(g) * .22, .14, .35], [1.15 - Math.sin(g) * .22, .14, .3])
     BODY.claw(p, .3)
-    p.nod = .45
-    p.tilt = .22 + j * .12
-    p.soft = true
-    p.jaw = [.08, 0, 0]
-    p.morph = .25
+    p.jaw = [.28, 0, 0]
+    p.tilt = Math.sin(g) * .1
+    p.morph = 1.1
   },
-  crawl(p, t, f) {
-    ACTS.mother.crawl(p, t, f)
-    p.morph = 1.3
-  },
-  chase(p, t, f) {
-    const g = f.gait * 3.3, j = dice(Math.floor(t * 16)) - .5
-    BODY.bend(p, .62 + Math.sin(g * 2) * .06, Math.sin(g) * .18, Math.sin(g) * .2)
-    BODY.legs(p, g, .85, .8)
-    BODY.arms(p, [-.55 + Math.sin(g) * .2, .3, .1], [-.6 - Math.sin(g) * .2, .3, .1])
-    BODY.claw(p, .8, t * 2)
-    p.nod = -.55
-    p.tilt = .6 + j * .9
-    p.shake = j * .4
-    p.jaw = [.9, 0, 0, 0, -.03, 0]
-    p.morph = 1.5
+  reach(p, t, f) {
+    const k = smooth01(f.since / 2.2)
+    BODY.bend(p, .1 * k)
+    BODY.arms(p, [.03, .02, .06], [1.42 * k, -.02, .12])
+    BODY.claw(p, .2, 0, "L")
+    BODY.claw(p, .1 + .35 * Math.max(0, Math.sin(t * 1.4)), 0, "R")
+    BODY.legs(p, .4, .05, 0)
+    p.tilt = .25 * k
+    p.morph = 1
   },
   lunge(p, t, f) {
-    const a = Math.min(1, f.since * 7), j = dice(Math.floor(t * 30)) - .5, q = dice(Math.floor(t * 30) + 7) - .5
-    BODY.bend(p, .1 * a + j * .04, q * .1)
-    BODY.arms(p, [1.25 * a + j * .12, .1, .25], [1.35 * a + q * .12, .1, .3])
-    BODY.claw(p, .7, t * 3)
-    BODY.legs(p, .4, .05, 0)
-    p.nod = -.25 * a
-    p.tilt = j * .9
-    p.shake = q * .35
-    p.jaw = [.2 + a * .95, 0, 0, 0, -.03 * a, 0]
-    p.morph = 1.4
+    const k = smooth01(f.since * 5), q = Math.sin(t * 31) * .02
+    BODY.bend(p, .34 * k + q, q)
+    BODY.arms(p, [1.5 * k, .1, .62], [1.58 * k, .1, .55])
+    BODY.claw(p, .55 * k)
+    BODY.legs(p, .5, .16, 0)
+    p.tilt = .2 * k + q * 2
+    p.jaw = [.15 + k * .55 + Math.abs(q) * 3, 0, 0, 0, -.018 * k, 0]
+    p.morph = 1 + .2 * k
+  }
+}
+ACTS.nayef = {
+  stand(p, t) {
+    const b = Math.sin(t * 2.1)
+    BODY.bend(p, .16 + b * .014, .04)
+    BODY.arms(p, [.02, .03, -.4], [0, .03, -.34])
+    BODY.claw(p, .35)
+    BODY.legs(p, .5, .06, 0)
+    p.nod = .04
+    p.morph = .35
+    p.soft = true
+  },
+  walk(p, t, f) {
+    const g = f.gait * 4.2
+    BODY.bend(p, .18 + Math.sin(g * 2) * .015, Math.sin(g) * .05, -Math.sin(g) * .07)
+    BODY.legs(p, g, .26, .4, .35)
+    BODY.arms(p, [-Math.sin(g) * .22, .03, -.25], [Math.sin(g) * .22, .03, -.25])
+    BODY.claw(p, .35)
+    p.morph = .4
+  },
+  sit(p, t) {
+    const b = Math.sin(t * 2.6)
+    BODY.bend(p, .3 + b * .03, .06)
+    BODY.arms(p, [.5, .06, .5], [.35, .1, .4])
+    BODY.claw(p, .4)
+    for (const [s, a, c] of [["L", -1.95, 1.75], ["R", -1.5, .7]]) {
+      p["upperleg01." + s] = [a, 0, 0]
+      p["lowerleg01." + s] = [c, 0, 0]
+    }
+    p.nod = -.12
+    p.tilt = .12
+    p.morph = .3 + b * .1
   }
 }
 function puppet(E, kind) {
@@ -311,7 +348,7 @@ function puppet(E, kind) {
       }
       const ey = clamp(yaw - y, -.4, .4) + (p.soft ? 0 : (dice(Math.floor(t * 5)) - .5) * .05)
       p["eye.L"] = p["eye.R"] = [p.soft ? .05 : 0, ey, 0]
-      const k = f.since < .3 && !f.cut ? Math.min(1, dt * 14) : 1
+      const k = f.since < (f.ease || .3) && !f.cut ? Math.min(1, dt * (f.ease ? 7 : 14)) : 1
       for (const [n] of B) {
         const a = cur[n] ||= [0, 0, 0, 0, 0, 0], b = p[n] || []
         for (let i = 0; i < 6; i++) a[i] += ((b[i] || 0) - a[i]) * k

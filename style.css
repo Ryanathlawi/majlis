@@ -1951,6 +1951,21 @@ html[dir="ltr"] #card.side {
     width: 100%;
   }
 }
+@media (orientation: portrait) {
+  #card.main.stage {
+    align-content: start;
+    padding-top: 44vh;
+  }
+  #card.main.stage h2 {
+    display: none;
+  }
+  #card.main.stage #picks button {
+    font-size: 1.1rem;
+  }
+  #card.main.stage #picks small {
+    font-size: 0.86rem;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #card.main > *,
   #card.main #picks button {
@@ -2088,6 +2103,11 @@ html[dir="ltr"] #card.side {
   --y: 6.6rem;
   background: #8f6ce6cc;
   color: #fff;
+}
+#touch .t-emote {
+  --r: 3.7rem;
+  --x: 6.2rem;
+  --y: 13rem;
 }
 #touch .t-map {
   --r: 3.7rem;

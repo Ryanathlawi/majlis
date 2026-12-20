@@ -227,23 +227,29 @@ function walker(api, LEVEL) {
     }
     return [x, z]
   }
-  const ray = (p, d, most = 30) => {
+  const ray = (p, d, most = 30, low) => {
     let t = most
     if (d[1] < -.001) t = Math.min(t, -p[1] / d[1])
     const h = w.roomAt(p[0], p[2])?.h
     if (d[1] > .001 && h) t = Math.min(t, (h - p[1]) / d[1])
     for (const b of w.walls) {
-      if (b.off || !b.tall) continue
+      if (b.off || !b.tall && !low) continue
       const ax = (b.x0 - p[0]) / (d[0] || 1e-9), bx = (b.x1 - p[0]) / (d[0] || 1e-9), az = (b.z0 - p[2]) / (d[2] || 1e-9), bz = (b.z1 - p[2]) / (d[2] || 1e-9), lo = Math.max(Math.min(ax, bx), Math.min(az, bz)), hi = Math.min(Math.max(ax, bx), Math.max(az, bz))
       if (hi >= Math.max(lo, 0) && lo < t) t = Math.max(lo, 0)
     }
     return t
   }
-  const clear = (a, b, slack = .35) => {
+  const clear = (a, b, slack = .35, low) => {
     const d = [b[0] - a[0], 0, b[2] - a[2]], l = Math.hypot(d[0], d[2]) || 1e-6
-    return ray([a[0], 1, a[2]], [d[0] / l, 0, d[2] / l], l + 1) > l - slack
+    return ray([a[0], 1, a[2]], [d[0] / l, 0, d[2] / l], l + 1, low) > l - slack
   }
-  const eye = () => [pl.x, pl.h + Math.sin(pl.bob * 2) * .022 * Math.min(1, pl.v) + (w?.shake || 0) * (Math.random() - .5) * .05, pl.z]
+  const real = LEVEL.real, gaitK = () => Math.min(1, pl.v / 1.4)
+  const eye = () => {
+    if (!real) return plain()
+    const k = gaitK(), big = pl.v > 2.3 ? 1.7 : 1, side = Math.sin(pl.bob) * .017 * k * big, tired = 1 + (1 - pl.run) * 3, sh = (w?.shake || 0) * .05
+    return [pl.x + Math.cos(pl.yaw) * side + (Math.random() - .5) * sh, pl.h + (Math.sin(pl.bob) ** 2 - .5) * .034 * k * big + Math.sin(now * 1.35 * Math.sqrt(tired)) * .005 * tired + (Math.random() - .5) * sh, pl.z + Math.sin(pl.yaw) * side]
+  }
+  const plain = () => [pl.x, pl.h + Math.sin(pl.bob * 2) * .022 * Math.min(1, pl.v) + (w?.shake || 0) * (Math.random() - .5) * .05, pl.z]
   const fwd = () => [Math.sin(pl.yaw) * Math.cos(pl.pitch), Math.sin(pl.pitch), -Math.cos(pl.yaw) * Math.cos(pl.pitch)]
   const build = () => {
     E = engine()
@@ -306,13 +312,14 @@ function walker(api, LEVEL) {
         }
         d.open = (v, vol = .8) => {
           if (v === !!d.to) return
-          d.speed = vol < .5 ? 1.5 : vol > 1 ? 8 : 3.2
+          d.speed = vol < .5 ? real ? 1.1 : 1.5 : vol > 1 ? 8 : real ? 2.1 : 3.2
           S.play(v ? e.creak || "dooropen" : "doorclose", {p: d.mid, vol, rate: .92 + Math.random() * .12})
           if (vol > 1) S.play("slam", {p: d.mid, vol: .6, rate: 1.2})
           d.to = v ? 1 : 0
         }
         d.slam = () => {
           d.to = d.a = 0
+          d.pose()
           S.play("slam", {p: d.mid, vol: 1.3})
         }
         d.item = w.item([...d.mid], () => d.locked ? d.name || ["الباب مقفول", "The door is locked"] : d.to ? ["سكّر الباب", "Close the door"] : d.name || ["افتح الباب", "Open the door"], () => {
@@ -449,7 +456,7 @@ function walker(api, LEVEL) {
             f.touch()
           },
           tick() {
-            const n = act => act === "sit" ? 60 : act === "lunge" ? 30 : kind === "man" ? 22 : 12
+            const n = act => act === "sit" ? 60 : act === "lunge" ? 30 : kind === "man" ? 22 : f.ease ? 45 : 12
             const k = Math.floor(now * n(f.was))
             if (!f.on || k === f.frame) return
             f.frame = k
@@ -496,6 +503,7 @@ function walker(api, LEVEL) {
       },
       drop() { choice = paper = null },
       get reading() { return !!paper },
+      get asking() { return !!choice },
       title(a, b) { titleOf = {a, b, at: now} },
       fade(to, t = 1) {
         w.fading = {from: w.dark, to, at: now, t}
@@ -513,6 +521,7 @@ function walker(api, LEVEL) {
       hint(ar, en) {
         if (touchy() && /WASD/.test(en)) [ar, en] = ["حرّك إصبعك يسار الشاشة تمشي، ويمينها تلف، والأزرار تحت", "Slide on the left to walk, on the right to look, buttons are below"]
         if (touchy() && /Space/.test(en)) [ar, en] = ["امسك زر اكتم وأنت متخبي عشان تكتم نفسك", "Hold the breath button while hidden"]
+        if (touchy()) [ar, en] = [ar.replace("F يشغل", "زر كشاف يشغل").replace("بزر C", "بزر انحنِ"), en.replace(/^F turns/, "Light turns").replace("with C ", "with Duck ")]
         tip = {t: [ar, en], at: now}
       },
       flashOn(v) {
@@ -522,7 +531,7 @@ function walker(api, LEVEL) {
       nav(a, b) {
         const q = .5, [x0, z0, x1, z1] = w.size, nx = Math.ceil((x1 - x0) / q), nz = Math.ceil((z1 - z0) / q)
         if (!w.grid) {
-          const hit = (x, z) => !w.roomAt(x, z) || w.walls.some(b => !(w.allDoors || []).some(d => d.wall === b && !d.e.shut) && x > b.x0 - .15 && x < b.x1 + .15 && z > b.z0 - .15 && z < b.z1 + .15) ? 1 : 0
+          const hit = (x, z) => !w.roomAt(x, z) || w.walls.some(b => !b.off && !(w.allDoors || []).some(d => d.wall === b && !d.e.shut) && x > b.x0 - .15 && x < b.x1 + .15 && z > b.z0 - .15 && z < b.z1 + .15) ? 1 : 0
           w.grid = new Uint8Array(nx * nz)
           w.east = new Uint8Array(nx * nz)
           w.south = new Uint8Array(nx * nz)
@@ -706,22 +715,30 @@ function walker(api, LEVEL) {
       iy /= l
     }
     pl.run = clamp(pl.run + dt * (run && l > .1 ? -.13 : .16), 0, 1)
-    const sp = go && !w.only ? (pl.duck ? .95 : run ? 3.5 : 1.85) * (w.slow || 1) : 0, vx = (Math.cos(pl.yaw) * ix - Math.sin(pl.yaw) * iy) * sp, vz = (Math.sin(pl.yaw) * ix + Math.cos(pl.yaw) * iy) * sp
-    pl.vx = (pl.vx || 0) + (vx - (pl.vx || 0)) * Math.min(1, dt * 9)
-    pl.vz = (pl.vz || 0) + (vz - (pl.vz || 0)) * Math.min(1, dt * 9)
+    const sp = go && !w.only ? (real ? (pl.duck ? .85 : run ? 3.3 : 1.6) * (iy > .1 ? .68 : Math.abs(ix) > .7 ? .85 : 1) : pl.duck ? .95 : run ? 3.5 : 1.85) * (w.slow || 1) : 0, pull = Math.min(1, dt * (real ? l > .1 ? run ? 3 : 4.5 : 7.5 : 9)), vx = (Math.cos(pl.yaw) * ix - Math.sin(pl.yaw) * iy) * sp, vz = (Math.sin(pl.yaw) * ix + Math.cos(pl.yaw) * iy) * sp
+    pl.vx = (pl.vx || 0) + (vx - (pl.vx || 0)) * pull
+    pl.vz = (pl.vz || 0) + (vz - (pl.vz || 0)) * pull
     const to = bodyHit(...bodyHit(pl.x + pl.vx * dt, pl.z + pl.vz * dt, .26), .26), tight = w.walls.some(b => !b.off && Math.hypot(to[0] - clamp(to[0], b.x0, b.x1), to[1] - clamp(to[1], b.z0, b.z1)) < .2), was = w.walls.some(b => !b.off && Math.hypot(pl.x - clamp(pl.x, b.x0, b.x1), pl.z - clamp(pl.z, b.z0, b.z1)) < .2), [nx, nz] = w.only || tight && !was ? [pl.x, pl.z] : to, mv = Math.hypot(nx - pl.x, nz - pl.z) / Math.max(dt, 1e-4)
     pl.x = nx
     pl.z = nz
     pl.v = mv
-    pl.bob += mv * dt * 2.1
+    const pace = real ? run ? 1.12 : pl.duck ? .58 : .7 : run ? 1.25 : pl.duck ? .9 : .78
+    pl.bob += mv * dt * (real ? Math.PI / pace : 2.1)
     stepAt += mv * dt
-    if (stepAt > (run ? 1.25 : pl.duck ? .9 : .78)) {
+    if (real) pl.lean = (pl.lean || 0) + (clamp(-ix * mv * .007 - (pl.yaw - w.lag[0]) * .05, -.03, .03) - (pl.lean || 0)) * Math.min(1, dt * 5)
+    if (real ? Math.floor(pl.bob / Math.PI) !== pl.foot : stepAt > pace) {
       stepAt = 0
+      pl.foot = Math.floor(pl.bob / Math.PI)
+      LEVEL.step?.(w, run)
       w.noise = {at: now, r: pl.duck ? 1.2 : run ? 11 : 4.2}
       const r = w.roomAt(pl.x, pl.z), surf = w.surfAt?.(pl.x, pl.z) || r?.surf || w.surf
       S.play(`${surf}${1 + Math.floor(Math.random() * 4)}`, {vol: (pl.duck ? .12 : run ? .62 : .34) * (surf === "sand" ? 1.4 : 1), rate: .88 + Math.random() * .2})
     }
-    pl.h += ((pl.duck ? .92 : 1.62) - pl.h) * Math.min(1, dt * 8)
+    pl.h += ((pl.duck ? .92 : 1.62) - pl.h) * Math.min(1, dt * (real ? 4.5 : 8))
+    if (real && pl.run < .25 && now > (w.pant || 0)) {
+      w.pant = now + 5
+      S.play("breathman", {vol: .45}).stop(4.5)
+    }
     for (const d of w.allDoors || []) if (d.a !== d.to) {
       d.a = Math.abs(d.to - d.a) < .004 ? d.to : d.a + (d.to - d.a) * Math.min(1, dt * (d.speed || 3.2))
       d.pose()
@@ -824,7 +841,8 @@ function walker(api, LEVEL) {
     const e = eye(), c = w.cam, f = w.flash, y = w.lag[0], q = w.lag[1], sw = Math.sin(pl.bob) * .012 * Math.min(1, pl.v)
     c.p = e
     c.d = fwd()
-    c.roll = Math.sin(pl.bob) * .004 * Math.min(1, pl.v) + (w.roll || 0)
+    if (real) c.d[1] += (Math.sin(pl.bob) ** 2 - .5) * .009 * gaitK()
+    c.roll = Math.sin(pl.bob) * (real ? -.005 : .004) * Math.min(1, pl.v) + (real && pl.lean || 0) + (w.roll || 0)
     f.d = [Math.sin(y + sw) * Math.cos(q), Math.sin(q) - .015, -Math.cos(y + sw) * Math.cos(q)]
     f.d = V3.norm(f.d)
     f.p = [e[0] + Math.cos(y) * .16 + f.d[0] * .05, e[1] - .2, e[2] + Math.sin(y) * .16 + f.d[2] * .05]
@@ -943,13 +961,14 @@ function walker(api, LEVEL) {
       }
     }
     if (goalText && (now - goalAt < 7 || w.goalStay)) {
-      c.globalAlpha = clamp(Math.min((now - goalAt) * 2, 7 - now + goalAt), 0, 1)
-      words(c, L(...goalText), W / 2, 74, 18 * Math.max(s, .85), ink, 600)
+      const px = 18 * Math.max(s, .85)
+      c.globalAlpha = clamp(Math.min((now - goalAt) * 2, 7 - now + goalAt), w.goalStay && now > goalAt + 1 ? .55 : 0, 1)
+      rows(c, L(...goalText), px, W - 32).forEach((q, i) => words(c, q, W / 2, 74 + i * px * 1.45, px, ink, 600))
       c.globalAlpha = 1
     }
     if (tip && now - tip.at < 6) {
       c.globalAlpha = clamp(Math.min((now - tip.at) * 2, 6 - now + tip.at), 0, 1)
-      words(c, L(...tip.t), W / 2, H - 150, 16, "#c9b37d", 600)
+      rows(c, L(...tip.t), 16, W - 32).forEach((q, i) => words(c, q, W / 2, H - 150 + i * 24, 16, "#c9b37d", 600))
       c.globalAlpha = 1
     }
     if (pl.run < .98 && free()) {

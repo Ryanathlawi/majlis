@@ -143,7 +143,7 @@ STAR.idle = {
       STAR.idle.told.add(chat)
       return STAR.idle.chat(chat)
     }
-    const list = (duo ? STAR.idle.both : STAR.idle.solo).filter(k => k !== was), k = list[Math.floor(Math.random() * list.length)]
+    const list = (duo ? STAR.idle.both : STAR.idle.solo).filter(k => k !== was && STAR.allowed(k)), k = list[Math.floor(Math.random() * list.length)]
     return {k, len: STAR.idle.len[k]}
   },
   chat(chat) {

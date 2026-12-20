@@ -128,12 +128,13 @@ const FOG_FS = GLSL_HEAD + `
 in vec2 v;out vec4 o;uniform sampler2D Z;uniform mat4 IV;uniform vec3 EYE,AMB;uniform vec2 RES;uniform float FR,MIST,T;uniform vec3 WIND;uniform sampler2DArray TA;
 ${LIGHT_LIB}
 vec3 W(vec2 u,float z){vec4 p=IV*vec4(u*2.-1.,z*2.-1.,1);return p.xyz/p.w;}
-void main(){float z=texture(Z,v).r;vec3 p=W(v,z),d=p-EYE;float L=length(d);d/=L;float far=min(L,18.),j=fract(ign(gl_FragCoord.xy)+FR*.618);vec3 s=vec3(0);
+vec2 mid(vec2 u){return (floor(u*RES)+.5)/RES;}
+void main(){vec2 v0=mid(v);float z=texture(Z,v0).r;vec3 p=W(v0,z),d=p-EYE;float L=length(d);d/=L;float far=min(L,18.),j=fract(ign(gl_FragCoord.xy)+FR*.618);vec3 s=vec3(0);
 float st=far/14.;
 for(int i=0;i<14;i++){vec3 q=EYE+d*(float(i)+j)*st;vec3 c=vec3(0);vec2 k;float f=flash1(q,k);if(f>0.){float e=length(q-FP);float ph=.35+1.6*pow(max(dot(d,FD),0.),6.);c+=FC*f*cookie(k)*ph/(e*e*.9+1.6)*.011;}
 for(int n=0;n<3;n++){if(LC[n].a<-.5)continue;vec3 l=LP[n].xyz-q;float e=length(l);l/=e;float co=dot(-l,LD[n].xyz);float a=smoothstep(LD[n].w,LD[n].w+.35*(1.-LD[n].w)+.02,co);if(a<=0.||e>LP[n].w)continue;vec4 m=LM[n]*vec4(q,1);vec3 u=m.xyz/m.w*.5+.5;float h=textureGrad(LS,vec4(u.xy,LC[n].a,u.z-.001),vec2(0),vec2(0));c+=LC[n].rgb*a*h/(e*e+.5)*.017;}
 float den=MIST*(.55+.9*texture(TA,vec3(q.xz*.09+WIND.xz*T*.05+q.y*.11,15.)).g);s+=(c+AMB*.12)*den*st;}
-float oc=0.;vec3 n=normalize(cross(dFdx(p),dFdy(p)));if(dot(n,d)>0.)n=-n;if(L<14.){float a0=j*6.2832;for(int i=0;i<8;i++){float a=a0+float(i)*2.4,r=(float(i)+.6)/8.;vec2 u=v+vec2(cos(a),sin(a)*RES.x/RES.y)*r*.16/max(L,.7);vec3 q=W(u,texture(Z,u).r)-p;float e=length(q);oc+=max(dot(n,q/(e+1e-4))-.12,0.)*smoothstep(.6,.1,e);}}
+float oc=0.;vec3 n=normalize(cross(dFdx(p),dFdy(p)));if(dot(n,d)>0.)n=-n;if(L<14.){float a0=j*6.2832;for(int i=0;i<8;i++){float a=a0+float(i)*2.4,r=(float(i)+.6)/8.;vec2 u=mid(v+vec2(cos(a),sin(a)*RES.x/RES.y)*r*.16/max(L,.7));vec3 q=W(u,texture(Z,u).r)-p;float e=length(q);oc+=max(dot(n,q/(e+1e-4))-.12,0.)*smoothstep(.6,.1,e);}}
 o=vec4(s,1.-clamp(oc*.2,0.,.75));}`
 const DOWN_FS = GLSL_HEAD + "in vec2 v;out vec4 o;uniform sampler2D A;uniform vec2 S;uniform float CUT;void main(){vec3 c=vec3(0);float w=0.;for(int i=-4;i<=4;i++){float k=exp(-float(i*i)*.12);c+=min(texture(A,v+S*float(i)).rgb,vec3(30))*k;w+=k;}c/=w;o=vec4(CUT>0.?c*smoothstep(CUT,CUT*4.,max(c.r,max(c.g,c.b))):c,1);}"
 const LOOK_FS = GLSL_HEAD + `

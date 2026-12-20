@@ -33,7 +33,7 @@ STAR.skills = [
   ]}
 ]
 STAR.cost = [8, 18, 32, 50, 72, 100]
-STAR.worth = {c: 1, f: 1, j: 2, s: 2, w: 2, v: 2, g: 3, boss: 15}
+STAR.worth = {c: 1, f: 1, j: 2, s: 2, w: 2, v: 2, g: 3, h: 2, z: 2, boss: 15}
 
 STAR.points = n => n === 1 ? "نقطة" : n === 2 ? "نقطتين" : n > 2 && n < 11 ? n + " نقاط" : n + " نقطة"
 

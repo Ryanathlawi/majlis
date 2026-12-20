@@ -548,6 +548,7 @@ addEventListener("pointermove", e => {
   s.setProperty("--ry", (e.clientX / innerWidth - .5) * -7 + "deg")
   s.setProperty("--rx", (e.clientY / innerHeight - .5) * 5 + "deg")
 })
+$("#picks").addEventListener("pointermove", e => e.target.closest("button")?.focus({preventScroll: true}))
 addEventListener("focusin", e => {
   if (!e.target.closest?.("#card.main")) return
   const r = e.target.getBoundingClientRect()

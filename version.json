@@ -1,11 +1,13 @@
 {
-  "v": "1.05",
+  "v": "1.06",
   "ar": [
-    "قائمة الإيقاف صارت تبان كاملة على الشاشة بدون قص",
-    "الإضاءة والماوس والجرافيكس صار لها قسم خاص في قائمة الإيقاف"
+    "رهف: رحلة ثانية بعد النهاية، وتوسعة الأراضي الثلاث، ووحوش جديدة، وقائمة تخصيص للملابس والحركات",
+    "الممر صارت لعبة جديدة بالكامل، بقصة وشخصية ورعب أقوى",
+    "الشابتر الثاني من آخر صاروخ انبنى من جديد"
   ],
   "en": [
-    "The pause menu now fits the screen without being cut off",
-    "Brightness, look speed and graphics have their own section in the pause menu"
+    "Rahaf: a second journey after the ending, the Three Lands expansion, new beasts, and outfits and moves to unlock",
+    "The Corridor is rebuilt with a new story, a new character and stronger horror",
+    "Chapter two of The Last Rocket is rebuilt from scratch"
   ]
 }

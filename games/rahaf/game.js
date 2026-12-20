@@ -9,7 +9,7 @@ const STAR = {
     {n: ["سلم السما", "The Sky Ladder"], sub: ["آخر الطريق، وأصعب قرار", "The end of the road, and the hardest choice"]}
   ],
   nth: [["الفصل الأول", "Chapter One"], ["الفصل الثاني", "Chapter Two"], ["الفصل الثالث", "Chapter Three"], ["الفصل الرابع", "Chapter Four"], ["الفصل الخامس", "Chapter Five"], ["الفصل السادس", "Chapter Six"]],
-  keys: {left: ["ArrowLeft", "KeyA"], right: ["ArrowRight", "KeyD"], up: ["ArrowUp", "KeyW"], down: ["ArrowDown", "KeyS"], jump: ["Space", "KeyZ"], atk: ["KeyX", "KeyJ"], heal: ["KeyC", "KeyK"], use: ["KeyE"], dash: ["ShiftLeft", "KeyL"], map: ["KeyM"]},
+  keys: {left: ["ArrowLeft", "KeyA"], right: ["ArrowRight", "KeyD"], up: ["ArrowUp", "KeyW"], down: ["ArrowDown", "KeyS"], jump: ["Space", "KeyZ"], atk: ["KeyX", "KeyJ"], heal: ["KeyC", "KeyK"], use: ["KeyE"], dash: ["ShiftLeft", "KeyL"], map: ["KeyM"], emote: ["KeyT"]},
   first: {2: "under", 3: "salt1", 4: "oasis1", 5: "storm1", 6: "peak1"},
   themes: {
     desert: {sky: ["#05061a", "#17143a", "#2e1f36"], dunes: ["#221b3c", "#1c1634", "#16112a"], earth: ["#3a2a3c", "#110b18"], top: ["#7a6048", "#c4a37a"], stars: 1, moon: 1},
@@ -19,7 +19,8 @@ const STAR = {
     storm: {sky: ["#0a0a0c", "#1d1b1f", "#2d2a28"], dunes: ["#2a2622", "#221f1c", "#1a1816"], earth: ["#2e2924", "#0d0b0a"], top: ["#6b5d4c", "#a8957a"], stars: 0, moon: 0, wind: 1},
     sky: {sky: ["#020314", "#101a44", "#3b4a8a"], dunes: ["#2b3566", "#222a52", "#1a2042"], earth: ["#3c4470", "#12142a"], top: ["#c9d3f0", "#ffffff"], stars: 1.4, moon: 0, snow: 1}
   },
-  acts: [["left", ["المشي يسار", "Move left"], "للمشي يسار"], ["right", ["المشي يمين", "Move right"], "للمشي يمين"], ["up", ["فوق", "Up"], "لفوق"], ["down", ["تحت", "Down"], "لتحت"], ["jump", ["النط", "Jump"], "للنط"], ["atk", ["الضرب", "Strike"], "للضرب"], ["heal", ["العلاج", "Heal"], "للعلاج"], ["use", ["التفاعل", "Interact"], "للتفاعل"], ["dash", ["الاندفاع", "Dash"], "للاندفاع"], ["map", ["الخريطة", "Map"], "للخريطة"]],
+  levels: [[["هادية", "Gentle"], ["قلوب أكثر وأعداء أبطأ، تناسب اللي يبي القصة", "More hearts and slower foes, for those here for the story"]], [["عادية", "Normal"], ["التجربة مثل ما انصممت", "The game as it was designed"]], [["صعبة", "Hard"], ["قلوب أقل وأعداء أسرع، ولها كؤوس خاصة", "Fewer hearts and faster foes, with trophies of its own"]], [["كابوس", "Nightmare"], ["ثلاث قلوب، ووحوش أقوى وأسرع، والموت يكلفك أكثر", "Three hearts, stronger and faster beasts, and a higher price for falling"]]],
+  acts: [["left", ["المشي يسار", "Move left"], "للمشي يسار"], ["right", ["المشي يمين", "Move right"], "للمشي يمين"], ["up", ["فوق", "Up"], "لفوق"], ["down", ["تحت", "Down"], "لتحت"], ["jump", ["النط", "Jump"], "للنط"], ["atk", ["الضرب", "Strike"], "للضرب"], ["heal", ["العلاج", "Heal"], "للعلاج"], ["use", ["التفاعل", "Interact"], "للتفاعل"], ["dash", ["الاندفاع", "Dash"], "للاندفاع"], ["map", ["الخريطة", "Map"], "للخريطة"], ["emote", ["الحركة المفضلة", "Favorite move"], "للحركة المفضلة"]],
   bind: () => ({...STAR.keys, ...store.get("rahaf:keys", {})}),
   kname: c => ({Space: ["المسافة", "Space"], ArrowLeft: ["←", "←"], ArrowRight: ["→", "→"], ArrowUp: ["↑", "↑"], ArrowDown: ["↓", "↓"], Enter: ["Enter", "Enter"], ShiftLeft: ["Shift", "Shift"], ShiftRight: ["Shift", "Shift"], ControlLeft: ["Ctrl", "Ctrl"], Tab: ["Tab", "Tab"]})[c] || [c.replace(/^(Key|Digit|Numpad)/, ""), c.replace(/^(Key|Digit|Numpad)/, "")],
   capture(act) {
@@ -65,6 +66,7 @@ const STAR = {
   ],
   sky: Array.from({length: 420}, (_, i) => [(i * 0.6180339 % 1), (i * 0.7548777 % 1) * .82, .5 + (i * 0.5698403 % 1) * 1.8, i * 2.4]),
   cover(c, w, h, t, f) {
+    if (STAR.trying && phase === "menu" && game?.item?.id === "rahaf") return STAR.stage(c, w, h, t, f)
     const k = h / 1080 * (w > h * 1.2 ? 1 : .8), PI = Math.PI, glow = (x, y, r, col, a) => {
       const q = c.createRadialGradient(x, y, 0, x, y, r)
       q.addColorStop(0, col + a + ")")
@@ -206,8 +208,11 @@ const STAR = {
 GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
   const T = STAR.T, G = 2300, JUMP = 900, RUN = 290, PI = Math.PI, set = store.get("rahaf:set", {shake: 1, speed: 1, hints: 1})
   const slot = opt.slot || 1
-  const S = structuredClone((!opt.fresh && load("slot" + slot)) || {room: "dunes", bench: null, hp: 0, light: 0, f: {}, diff: opt.diff ?? 1, time: 0, ch: 1, falls: 0, trips: 0}), duel = STAR.trials.find(q => q.id === opt.trial)
+  const kept = load("slot" + slot), S = structuredClone(opt.ready ? STAR.ready(opt.diff) : opt.plus && kept ? STAR.again(kept, opt.diff) : !opt.fresh && kept || STAR.fresh(opt.diff ?? 1)), lap = Math.min(4, S.loop || 0), duel = STAR.trials.find(q => q.id === opt.trial)
   S.ch ||= 1
+  STAR.reopen(S)
+  if (opt.dlc) Object.assign(S, {room: "peak3", bench: null, trips: 1, away: 1})
+  if (opt.ready) S.trips = 1
   if (STAR.rooms[S.room].ch < S.ch && !S.away) Object.assign(S, {room: STAR.first[S.ch], bench: null})
   const D = [{hp: 7, sp: .8, thorn: 1, hard: 1, fee: 1}, {hp: 5, sp: 1, thorn: 1, hard: 1, fee: 2}, {hp: 4, sp: 1.25, thorn: 2, hard: 1, fee: 3}, {hp: 3, sp: 1.4, thorn: 2, hard: 1.4, fee: 5}][S.diff]
   S.sk ||= {}
@@ -223,10 +228,11 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
   S.q ||= {}
   S.q.star ||= {}
   if (S.sk.heart) D.hp++
+  D.hp += Object.keys(S.gift || {}).length
   if (S.q.salem === 2) D.hp++
-  const gold = RAHAF.ink.gold ||= RAHAF.ink.scarf
-  const scarf = () => RAHAF.ink.scarf = S.q.noura === 2 ? ["#d63a3f", "#8c1a26"] : gold
-  scarf()
+  STAR.trying = null
+  if (S.q.noura === 2 && !S.q.worn) S.q.worn = 1, STAR.wear.put("r", "scarf", "red")
+  STAR.wear.fit()
   if (duel) Object.assign(S, {bench: null, light: 0, hp: 0})
   if (duel?.id === "one") D.hp = 1
   S.hp ||= D.hp
@@ -236,8 +242,12 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
   let A = null, cam = null, room, foes = [], p, t = 0, shake = 0, fade = 1, fadeTo = null, banner = null, talk = null, picked = 0, end = 0, hurtCount = 0, prev = {}, najm = null, boss = null, balls = [], cue = 0, chap = null, streak = -1, flash = 0, step = 0, safe = null, lock = 0, healT = 0, plats = [], strikes = [], gust = 0, stop = 0, combo = 0, calmAt = 0, wardAt = 0, idle = 0, rest = null, cuts = [], bits = [], gems = [], waves = [], panel = null, held = 0, tell = 0, got = 0, cine = null, roll = null
   loadSounds().then(() => { A = speakers() })
   const play = (n, o = {}) => A?.play(n, {dry: true, ...o})
-  let demo = 0, trial = null, owe = 0, spark = 0, ult = null
-  const keep = () => demo || duel || save("slot" + slot, S)
+  let demo = 0, rested = 0, trial = null, owe = 0, spark = 0, ult = null
+  const keep = () => {
+    if (demo || duel) return
+    save("slot" + slot, S)
+    for (const i of STAR.wear.earn([S])) toast(icon("user"), L(...i.n), L("انفتحت لك، وتلقاها في التخصيص من قائمة اللعبة", "Unlocked, find it under Customize in the game menu"))
+  }
   const swish = (k = 1) => {
     if (!A) return
     const n = A.play("noise", {vol: 0, dry: true}), t0 = sound().currentTime
@@ -306,7 +316,8 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     return room.m[r][c]
   }
   const solid = (c, r) => tile(c, r) === "#"
-  const beast = o => ({k: o.k, ...STAR.foes[o.k], hp: Math.round(STAR.foes[o.k].hp * D.hard), x: o.c * T + T / 2, y: (o.r + 1) * T, y0: (o.r + 1) * T, x0: o.c * T, vx: 70 * D.sp, vy: 0, hit: 0, t: Math.random() * 6, dead: 0, st: "walk", cd: 1 + Math.random(), q: 0, dir: 1})
+  const prey = e => !e.dead && e.st !== "under", pace = () => D.sp * (1 + lap * .06) * (room.ch > 6 ? 1.12 : 1)
+  const beast = o => ({k: o.k, ...STAR.foes[o.k], sp: STAR.den.homes[room.theme || "desert"][o.k], hp: Math.round(STAR.foes[o.k].hp * D.hard * (1 + lap * .25) * (room.ch > 6 ? 1.5 : 1)), x: o.c * T + T / 2, y: (o.r + 1) * T, y0: (o.r + 1) * T, x0: o.c * T, vx: 70 * D.sp, vy: 0, hit: 0, t: Math.random() * 6, dead: 0, st: STAR.foes[o.k].st || "walk", cd: 1 + Math.random(), q: 0, dir: 1})
   const enter = (id, from) => {
     S.room = id
     rest = null
@@ -377,7 +388,6 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
   const drop = (x, y, n) => {
     if (!trial) for (let i = 0; i < n; i++) gems.push({x, y, vx: (Math.random() - .5) * 260, vy: -160 - Math.random() * 180, t: -.1 * Math.random()})
   }
-  const SKIN = {c: "#3c2c66", f: "#5a4a9a", j: "#7a4a6e", s: "#8a3a5a", g: "#8e87a6", w: "#3a6f92", v: "#6d6154"}
   const feed = n => {
     if (!najm || duel?.id === "one" || S.nur >= 100) return
     S.nur = Math.min(100, (S.nur || 0) + n)
@@ -387,7 +397,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     S.f.ult = 1
   }
   const cast = () => {
-    const far = e => Math.hypot(e.x - p.x, e.y - p.y), side = e => (e.x - p.x) * p.face > 0 ? 0 : 1e4, e = boss && boss.st !== "die" ? boss : foes.filter(e => !e.dead && far(e) < 620).sort((a, b) => far(a) + side(a) - far(b) - side(b))[0]
+    const far = e => Math.hypot(e.x - p.x, e.y - p.y), side = e => (e.x - p.x) * p.face > 0 ? 0 : 1e4, e = boss && boss.st !== "die" ? boss : foes.filter(e => prey(e) && far(e) < 620).sort((a, b) => far(a) + side(a) - far(b) - side(b))[0]
     if (e) p.face = Math.sign(e.x - p.x) || p.face
     S.nur = 0
     banner = null
@@ -416,20 +426,20 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     }
     if (u.t < W + u.len) {
       shake = Math.max(shake, .14)
-      if (u.e?.dead || u.e?.st === "die") u.e = foes.find(e => !e.dead && (e.x - p.x) * u.face > 0 && Math.abs(e.x - p.x) < 620)
+      if (u.e?.dead || u.e?.st === "die") u.e = foes.find(e => prey(e) && (e.x - p.x) * u.face > 0 && Math.abs(e.x - p.x) < 620)
       if (u.e) u.a += Math.max(-dt * 1.3, Math.min(dt * 1.3, STAR.ult.aim(u, p, foe(u.e)) - u.a))
       const half = STAR.ult.wide(S.sk), n = STAR.ult.hit(S.sk)
       balls = balls.filter(q => q.hook || !STAR.ult.inside(u, p, {x0: q.x - 8, x1: q.x + 8, y0: q.y - 8, y1: q.y + 8}, half))
       if ((u.tick -= dt) > 0) return
       u.tick = .15
-      for (const e of foes) if (!e.dead && STAR.ult.inside(u, p, body(e), half)) strikeFoe(e, n, u.face)
+      for (const e of foes) if (prey(e) && STAR.ult.inside(u, p, body(e), half)) strikeFoe(e, n, u.face)
       if (boss && boss.st !== "die" && boss.M.open(boss) && STAR.ult.inside(u, p, bulk(boss), half)) wound(boss, n)
     } else if (was < W + u.len && S.sk.nova) {
       flash = .6
       shake = .5
       play("boom", {vol: .4, rate: 1.6})
       balls = balls.filter(q => q.hook)
-      for (const e of foes) if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 420) strikeFoe(e, 3, Math.sign(e.x - p.x) || 1, 1)
+      for (const e of foes) if (prey(e) && Math.hypot(e.x - p.x, e.y - p.y) < 420) strikeFoe(e, 3, Math.sign(e.x - p.x) || 1, 1)
       if (boss && boss.st !== "die" && boss.M.open(boss) && Math.hypot(boss.x - p.x, boss.y - p.y) < 480) wound(boss, 3)
     }
     if (u.t > W + u.len + .6) ult = null, p.inv = Math.max(p.inv, 1)
@@ -462,17 +472,18 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     e.hp -= n
     e.hit = big ? .42 : .24
     e.flash = .01
-    e.vx = dir * (big ? 400 : 230)
+    e.vx = dir * (big ? 400 : 230) * (e.heavy ? .15 : 1)
     if (e.air) e.vy = p.dir === "d" ? 200 : -130
-    else if (big && e.ground) e.vy = -240
+    else if (big && e.ground && !e.heavy) e.vy = -240
     e.push = dir
-    if (big) Object.assign(e, {st: "walk", q: 0, cd: Math.max(e.cd, .9)})
-    blow(e.x, e.y - e.h / 2, dir, big, SKIN[e.k])
+    if (big && !e.heavy) Object.assign(e, {st: "walk", q: 0, cd: Math.max(e.cd, .9)})
+    blow(e.x, e.y - e.h / 2, dir, big, STAR.den.skin(e.sp))
     if (e.hp > 0) return
+    if (!trial) S.kin = {...S.kin, [e.k]: (S.kin?.[e.k] || 0) + 1}
     Object.assign(e, {dead: 1, gone: 0, flash: 0, vx: dir * (big ? 420 : 280), vy: big ? -380 : -280})
     stop = .1
     ;[880, 1175].forEach((q, i) => ting(q, .018, .05 + .07 * i))
-    fx.add(e.x, e.y - e.h / 2, 18, SKIN[e.k], 180, .6, 4)
+    fx.add(e.x, e.y - e.h / 2, 18, STAR.den.skin(e.sp), 180, .6, 4)
     drop(e.x, e.y - e.h / 2, STAR.worth[e.k] + (S.sk.luck ? 1 : 0))
     if (S.sk.fury) p.fury = 1
     if (S.sk.soul && (S.kills = (S.kills || 0) + 1) % 8 === 0 && S.hp < D.hp) {
@@ -482,7 +493,18 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     }
   }
   const kit = {
-    T, G, FLOOR, sp: D.sp, fx, L,
+    T, G, FLOOR, fx, L,
+    get sp() { return pace() },
+    get wide() { return room.w * T },
+    burst: e => {
+      Object.assign(e, {dead: 1, gone: 2})
+      shake = Math.max(shake, .35)
+      play("boom", {vol: .3, rate: 1.5})
+      fx.add(e.x, e.y - 14, 46, "#ff9a4a", 380, .7, 5)
+      fx.add(e.x, e.y - 14, 20, "#fff0b0", 240, .4, 3)
+      drop(e.x, e.y - 20, STAR.worth.x)
+      if (Math.hypot(e.x - p.x, e.y - p.y) < 104) hurt(1, e.x)
+    },
     get p() { return p },
     get t() { return t },
     shot: o => { const q = {g: G * .7, r: 11, life: 6, col: "#a8875c", ...o}; balls.push(q); return q },
@@ -504,7 +526,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     }
   }
   const wakeBoss = bd => {
-    const M = STAR.boss[bd.kind], lo = bd.min * T + 40, hi = (bd.max ?? room.w - 2) * T - 20, hp = Math.round(M.hp * [.7, 1, 1.3, 1.6][S.diff])
+    const M = STAR.boss[bd.kind], lo = bd.min * T + 40, hi = (bd.max ?? room.w - 2) * T - 20, hp = Math.round(M.hp * [.7, 1, 1.3, 1.6][S.diff] * (1 + lap * .2))
     boss = {x: Math.max(lo, Math.min(hi, p.x + 300)), vx: 0, vy: 0, t: 0, n: -1, hit: 0, hp, max: hp, lo, hi, bd, M}
     boss.clean = hurtCount
     M.start(boss)
@@ -522,7 +544,12 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
         S.f[bd.flag] = 1
         S.falls = 0
         S.light = 99
-        drop(b.x, b.y - 60, STAR.worth.boss)
+        drop(b.x, b.y - 60, STAR.worth[bd.kind] || STAR.worth.boss)
+        if (!duel && /^b_(glass|fire)$/.test(bd.flag) && !S.gift?.[bd.flag]) {
+          S.gift = {...S.gift, [bd.flag]: 1}
+          S.hp = ++D.hp
+          banner = {text: ["زاد لرهف قلب دايم", "Rahaf gains one heart for good"], t: -1}
+        }
         if (bd.aw != null) award(bd.aw)
         if (S.diff && b.clean === hurtCount) award(15)
         if (S.diff === 3) award(18)
@@ -540,7 +567,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       if (sword) p.hits.add(b)
       else if (gale) gale.hits.add(b)
       else p.rip.add(b)
-      b.hp -= (/^(down|stuck|land|rest|tired)$/.test(b.st) ? 2 : 1) * (sword ? power() : 1)
+      b.hp -= (/^(down|stuck|land|rest|tired|stunned)$/.test(b.st) ? 2 : 1) * (sword ? power() : 1)
       if (sword) p.fury = 0
       b.hit = .12
       blow(sword ? Math.max(area.x0 + 14, Math.min(area.x1 - 14, p.x + p.face * 50)) : b.x, Math.max(area.y0 + 12, Math.min(area.y1 - 12, p.y - 40)), dir, big, "#8f9ac8")
@@ -572,7 +599,8 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       cue: [X_("ظلام كبير ينزل من السما، وبين ريشه نجوم ما لها صوت", "A great darkness comes down from the sky, with silent stars caught in its feathers"), N_("هو اللي طيّحني يا رهف", "It is the one that made me fall, Rahaf"), R_("أجل هذي آخر نجمة يحاول ياخذها", "Then this is the last star it will ever try to take")],
       after: [X_("انفتح ريشه، وطارت منه كل النجوم اللي بلعها", "Its feathers open, and every star it swallowed flies free"), N_("شوفي السما يا رهف، رجعت كلها", "Look at the sky, Rahaf, they are all back"), R_("باقي إنت", "All but you")]}
   }
-  const ENDS = {send: ["نهاية الذكرى", "The Memory Ending"], rise: ["نهاية السما", "The Sky Ending"], stay: ["نهاية النجمة اللي بقت", "The Star That Stayed"]}
+  Object.assign(BOSS, STAR.lords(R_, N_, X_))
+  const ENDS = {south: ["نهاية الأراضي الثلاث", "The Three Lands Ending"], send: ["نهاية الذكرى", "The Memory Ending"], rise: ["نهاية السما", "The Sky Ending"], stay: ["نهاية النجمة اللي بقت", "The Star That Stayed"]}
   const finale = (k, lines, aw) => {
     tune({stay: "rahaf1", send: "rahafbye"}[k] || "rahafend")
     say(lines, () => {
@@ -608,6 +636,22 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       stay: () => finale("stay", [N_("رهف، أحس بشي غريب", "Rahaf, I feel something strange"), X_("النجمة اللي فكّتها رهف، والذكرى اللي ما نستها، والنور اللي عطته، كلها رجعت لنجم", "The star Rahaf freed, the memory she kept, and the light she gave, all returned to Najm"), N_("نوري ما عاد يخف", "My light is not fading anymore"), R_("يعني بتبقى؟", "So you will stay?"), N_("ببقى، وكل ليلة نطلع نسلّم على أهلي", "I will stay, and every night we will go up to greet my family")], 7)
     })[picked]())
   }
+  Object.assign(STORY, STAR.south({say, goto, R: R_, N: N_, X: X_, close: () => {
+    S.ends = {...S.ends, south: 1}
+    award(26)
+    if (S.diff > 1) award(27)
+    keep()
+    tune("rahafend")
+    fadeTo = () => { end = "south"; rested = 0 }
+  }}))
+  const onward = () => {
+    end = 0
+    STAR.reopen(S)
+    Object.assign(S, {bench: null, hp: D.hp})
+    enter("peak3", "L")
+    banner = {text: ["رجعت رهف لليلة اللي قبل القرار", "Rahaf is back on the night before the choice"], t: -1}
+    keep()
+  }
   const meet = () => say([
     R_("يا ولد، تسمعني؟", "Hey, can you hear me?"),
     N_("وين السما؟ كانت فوقي قبل شوي", "Where is the sky? It was above me a moment ago"),
@@ -641,7 +685,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     say(st ? d.done : [...d.ask.slice(0, -1), ...d.done], () => {
       S.q[who] = 2
       if (who === "salem") S.hp = ++D.hp
-      if (who === "noura") { scarf(); drop(p.x, p.y - 70, 20) }
+      if (who === "noura") { STAR.wear.put("r", "scarf", "red"); S.q.worn = 1; drop(p.x, p.y - 70, 20) }
       if (who === "hamad") drop(p.x, p.y - 70, 30)
       keep()
       play("bell", {vol: .5, rate: 1.1})
@@ -650,12 +694,14 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       if (Object.keys(STAR.folk).every(k => S.q[k] === 2)) award(9)
     })
   }
+  const shown = o => o.id !== "south" || S.ends && S.ch < 7
   const interact = () => {
     const b = things("B").find(o => near(o))
     if (b) {
       S.bench = {room: S.room, x: b.c * T + T / 2, y: (b.r + 1) * T}
       S.hp = D.hp
       S.used = 0
+      S.fires = {...S.fires, [S.room]: 1}
       keep()
       play("bell", {vol: .5, rate: .8})
       fx.add(S.bench.x, S.bench.y - 20, 30, "#ffc27a", 140, 1, 3)
@@ -664,7 +710,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     }
     if (things("N").some(o => near(o, 110)) && !S.f.met) return meet(), 1
     if (things("Y").some(o => near(o, 55))) return open("board"), 1
-    const bd = BOSS[S.room], q = room.things.find(o => (o.k === "Q" || o.k === "M") && near(o, 90) && !S.f["q_" + o.id] && !(bd && !S.f[bd.flag]))
+    const bd = BOSS[S.room], q = room.things.find(o => (o.k === "Q" || o.k === "M") && near(o, 90) && shown(o) && !S.f["q_" + o.id] && !(bd && !S.f[bd.flag]))
     if (q && room.ch < S.ch && /^ch\d/.test(q.id)) return fadeTo = () => enter(STAR.first[room.ch + 1], "S"), 1
     if (q) {
       if (!/end$|final/.test(q.id)) S.f["q_" + q.id] = 1
@@ -722,6 +768,11 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
   }
   if (S.f.met) najm = {x: 0, y: 0}
   duel || enter(S.room, S.bench?.room === S.room ? "bench" : "S")
+  if (opt.dlc || opt.ready) {
+    banner = null
+    S.f.q_south = 1
+    STORY.south()
+  }
   if (!S.f.intro) {
     banner = null
     chapter(1, () => say([X_("الصحرا، ليلة صافية وما فيها غيم", "The desert, on a clear night without a single cloud"), R_("أمي نامت والنار للحين تولّع، بطلع أشوف النجوم شوي", "Mother is asleep and the fire still burns, so I will go look at the stars for a while")], () => { S.f.intro = 1; keep() }))
@@ -841,12 +892,12 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     save("slot" + slot, real)
     play("bell", {vol: .5, rate: 1.2})
     award(duel.cup)
-    if (STAR.trials.every(q => real.trial[q.id]?.d > 1)) award(21)
+    if (STAR.trials.every(q => q.dlc || real.trial[q.id]?.d > 1)) award(21)
   }
   const ground = c => { for (let r = 3; r < 15; r++) if (solid(c, r)) return r; return 13 }
   const round = () => {
     const l = duel.l?.[trial.n]
-    if (duel.id === "rush") {
+    if (duel.rush) {
       enter(l, "L")
       const bd = BOSS[l], c = Math.max(bd.at, bd.min) + 3
       S.f[bd.flag] = 0
@@ -859,7 +910,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       do c = 2 + Math.floor(Math.random() * (room.w - 4)); while (Math.abs(c * T - p.x) < 240)
       const e = beast({k, c, r: STAR.foes[k].air ? 7 : ground(c) - 1})
       foes.push(e)
-      fx.add(e.x, e.y - 20, 24, SKIN[k], 160, .8, 4)
+      fx.add(e.x, e.y - 20, 24, STAR.den.skin(e.sp), 160, .8, 4)
     }
   }
   const rally = () => {
@@ -878,8 +929,8 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     trial.gap = 0
     if (trial.n === duel.l.length - 1) return over(1)
     trial.n++
-    if (duel.id === "rush") S.hp = Math.min(D.hp, S.hp + 2)
-    duel.id === "rush" ? fadeTo = round : round()
+    if (duel.rush) S.hp = Math.min(D.hp, S.hp + 2)
+    duel.rush ? fadeTo = round : round()
   }
   g.back = () => panel && (shut(), 1)
   g.tap = (x, y) => {
@@ -906,6 +957,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     Object.assign(panel, {i: o.i, j: o.j})
   }
   g.act = () => {
+    if (end) return rested > 1 && !demo && !fadeTo && (fadeTo = onward)
     if (trial?.over) return trial.over > .7 && (fadeTo = rally)
     if (panel) return panel.k === "board" ? buy() : travel()
     if (chap) return chap.t > 1.6 && (chap.t = Math.max(chap.t, 5.7))
@@ -931,7 +983,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     }
     if (talk?.cur?.[3] && y) talk.pick = (talk.pick + y + talk.cur[3].length) % talk.cur[3].length
   }
-  g.close = () => { touch(false); hush(); keep(); RAHAF.ink.scarf = gold }
+  g.close = () => { touch(false); hush(); keep() }
   g.hush = hush
   g.demo = () => {
     if (cine || roll || fadeTo) return
@@ -1014,6 +1066,8 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       if (cine.t < K.len) return
       hush()
       demo || award(cine.aw)
+      if (!demo && S.loop) award(22)
+      if (!demo && ["send", "rise", "stay"].every(k => k === cine.k || S.ends?.[k])) award(23)
       if (!demo && S.diff > 1) award(19)
       if (!demo && S.diff > 2) award(20)
       roll = {k: cine.k, i: 0, t: 0}
@@ -1027,6 +1081,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       roll.t = 0
       if (++roll.i < len.length) return
       end = roll.k
+      rested = 0
       roll = null
       fadeTune(6)
       Z = 1.5
@@ -1044,7 +1099,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       if (talk) talk.n += dt * [26, 42, 70][set.speed]
       return
     }
-    if (end) return
+    if (end) return rested += dt
     if (trial?.over) return trial.over += dt
     if (panel) {
       const kb = STAR.bind(), pad = [...navigator.getGamepads?.() || []].find(Boolean), now = [...kb.map, ...kb.use, "t:map", "t:use"].some(x => raw[x]) || pad?.buttons[1]?.pressed || pad?.buttons[6]?.pressed
@@ -1078,7 +1133,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     const kb = STAR.bind(), k = a => !ult && (!!raw["t:" + a] || kb[a].some(x => raw[x])), pad = [...navigator.getGamepads?.() || []].find(Boolean), pb_ = i => !ult && pad?.buttons[i]?.pressed, ax = !ult && Math.abs(pad?.axes[0] || 0) > .3 ? pad.axes[0] : 0, ay = pad?.axes[1] || 0
     const c = {x: Math.max(-1, Math.min(1, k("right") - k("left") + ax + (pb_(15) ? 1 : 0) - (pb_(14) ? 1 : 0)))}
     const dash = k("dash") || pb_(5), jump = k("jump") || pb_(0), atk = k("atk") || pb_(2), up = k("up") || pb_(12) || ay < -.6, down = k("down") || pb_(13) || ay > .6, use = k("use") || pb_(3) || kb.up.some(x => raw[x]), heal = k("heal") || pb_(1)
-    const map = k("map") || pb_(6), nur = k("ult") || pb_(7)
+    const map = k("map") || pb_(6), nur = k("ult") || pb_(7), act = k("emote") || pb_(4)
     if (nur && !prev.ult && S.nur >= 100 && najm) cast()
     const calm = p.ground && !boss && !(c.x || dash || jump || atk || up || down || use || heal || map || ult) && solid(Math.floor(p.x / T), Math.floor(p.y / T)) && !foes.some(e => !e.dead && Math.abs(e.x - p.x) < 260 && Math.abs(e.y - p.y) < 200)
     idle = calm ? idle + dt : 0
@@ -1092,6 +1147,13 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       rest = {...STAR.idle.next(S, !!najm, rest?.k), t: 0, d, near: !najm, st: rest?.st, side: najm ? (p.x > najm.x ? 1 : -1) * d * .44 : 0}
       p.face = d
     }
+    if (act && !prev.act && !trial) {
+      const mv = STAR.wear.on().m.move, k = najm || STAR.idle.solo.includes(mv) ? mv : "dance"
+      if (calm) {
+        rest = {k, len: STAR.idle.len[k], t: 0, d: p.face, near: !najm, st: rest?.st, side: najm ? (p.x > najm.x ? 1 : -1) * p.face * .44 : 0}
+        idle = 0
+      } else beepLow()
+    }
     if (rest?.near) {
       rest.t += dt
       const l = STAR.idle.line(rest)?.l
@@ -1100,9 +1162,9 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
         l ? speak(l) : hush()
       }
     }
-    if (lock > 0) prev = {jump: 1, atk: 1, use: 1, dash: 1, map: 1}
-    if (map && !prev.map && !trial) return open("map"), prev = {jump, atk, use, dash, map, ult: nur}
-    if (use && !prev.use && p.ground && !trial && interact()) return prev = {jump, atk, use, dash, map, ult: nur}
+    if (lock > 0) prev = {jump: 1, atk: 1, use: 1, dash: 1, map: 1, act: 1}
+    if (map && !prev.map && !trial) return open("map"), prev = {jump, atk, use, dash, map, act, ult: nur}
+    if (use && !prev.use && p.ground && !trial && interact()) return prev = {jump, atk, use, dash, map, act, ult: nur}
     if (p.ground) p.dashed = p.air2 = 0
     if (dash && !prev.dash && S.f.dash && (p.dashed || 0) < (S.sk.air ? 2 : 1) && !(p.dcd > 0)) {
       p.dash = .17
@@ -1126,7 +1188,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
         if (S.sk.burst) {
           fx.add(p.x, p.y - 30, 60, "#ffd0e0", 420, .6, 4)
           balls = balls.filter(q => q.hook || Math.hypot(q.x - p.x, q.y - p.y + 30) > 170)
-          for (const e of foes) if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 170) strikeFoe(e, 2, Math.sign(e.x - p.x) || 1, 1)
+          for (const e of foes) if (prey(e) && Math.hypot(e.x - p.x, e.y - p.y) < 170) strikeFoe(e, 2, Math.sign(e.x - p.x) || 1, 1)
         }
       }
     } else healT = 0
@@ -1214,7 +1276,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     }
     spark -= dt
     if (S.sk.shine && najm && spark <= 0) {
-      const far = e => Math.hypot(e.x - p.x, e.y - p.y), e = boss ? boss.st !== "die" && boss.M.open(boss) && boss : foes.filter(e => !e.dead && far(e) < 420).sort((a, b) => far(a) - far(b))[0]
+      const far = e => Math.hypot(e.x - p.x, e.y - p.y), e = boss ? boss.st !== "die" && boss.M.open(boss) && boss : foes.filter(e => prey(e) && far(e) < 420).sort((a, b) => far(a) - far(b))[0]
       if (e) {
         spark = S.sk.twin ? 3 : 6
         waves.push({x: najm.x, y: najm.y - 30, home: e, f: Math.sign(e.x - najm.x) || 1, l: 1.6, hits: new Set()})
@@ -1229,23 +1291,23 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
         q.y += dy / d * v
         Object.assign(q, {x0: q.x - 9, x1: q.x + 9, y0: q.y - 9, y1: q.y + 9})
         if (Math.random() < dt * 50) fx.add(q.x, q.y, 1, "#cfe0ff", 40, .5, 3)
-        for (const e of foes) if (!e.dead && !q.hits.size && overlap(q, body(e))) { q.hits.add(e); strikeFoe(e, 1, q.f) }
+        for (const e of foes) if (prey(e) && !q.hits.size && overlap(q, body(e))) { q.hits.add(e); strikeFoe(e, 1, q.f) }
         return q.l > 0 && !q.hits.size && !e.dead
       }
       q.x += q.f * 560 * dt
       Object.assign(q, {x0: q.x - 24, x1: q.x + 24, y0: q.y - 64, y1: q.y - 2})
       if (Math.random() < dt * 60) fx.add(q.x, q.y - 4, 1, "#d9b07a", 90, .5, 3)
-      for (const e of foes) if (!e.dead && !q.hits.has(e) && overlap(q, body(e))) { q.hits.add(e); strikeFoe(e, 1, q.f) }
+      for (const e of foes) if (prey(e) && !q.hits.has(e) && overlap(q, body(e))) { q.hits.add(e); strikeFoe(e, 1, q.f) }
       return q.l > 0 && !solid(Math.floor(q.x / T), Math.floor((q.y - 30) / T))
     })
-    if (S.sk.pierce && p.dash > 0) for (const e of foes) if (!e.dead && !p.rip.has(e) && overlap(body(p), body(e))) {
+    if (S.sk.pierce && p.dash > 0) for (const e of foes) if (prey(e) && !p.rip.has(e) && overlap(body(p), body(e))) {
       p.rip.add(e)
       strikeFoe(e, S.sk.edge ? 1.5 : 1, p.face)
     }
     if (live()) {
       const f = p.face, hb = reach()
       for (const e of foes) {
-        if (e.dead || p.hits.has(e) || !overlap(hb, body(e))) continue
+        if (!prey(e) || p.hits.has(e) || !overlap(hb, body(e))) continue
         p.hits.add(e)
         const n = power()
         p.fury = 0
@@ -1282,7 +1344,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       e.flash -= dt
       if (e.hit > 0) e.vx *= Math.max(0, 1 - dt * 4)
       if (Math.abs(e.x - p.x) < 1100) STAR.think(e, dt, kit)
-      if (overlap(pb, body(e))) hurt(1, e.x)
+      if (prey(e) && overlap(pb, body(e))) hurt(1, e.x)
     }
     cuts = cuts.filter(q => (q.t += dt) < .16)
     bits = bits.filter(q => {
@@ -1379,7 +1441,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     if (p.x > room.w * T && room.r && !boss) fadeTo = () => enter(room.r, "L")
     if (p.x < 12 && !room.l) p.x = 12
     if (p.x > room.w * T - 12 && !room.r) p.x = room.w * T - 12
-    prev = {jump, atk, use, dash, map, ult: nur}
+    prev = {jump, atk, use, dash, map, act, ult: nur}
   }
 
   let Z = 1.5
@@ -1468,6 +1530,33 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
         box(c, x - 1, y, T + 2, 9, 3, "#5a3d28")
         c.fillStyle = "#7d5a3c"
         c.fillRect(x, y, T, 2.5)
+      } else if (k === "^" && th.lava) {
+        const wave = q => y + 12 + Math.sin(q * .05 + t * 2) * 3, g = c.createLinearGradient(0, y + 8, 0, y + 80)
+        g.addColorStop(0, "#fff0a0")
+        g.addColorStop(.12, "#ffa030")
+        g.addColorStop(.5, "#c8380e")
+        g.addColorStop(1, "#4a0c08")
+        c.fillStyle = g
+        c.beginPath()
+        c.moveTo(x, y + 80)
+        for (let i = 0; i <= 4; i++) c.lineTo(x + i * 10.15, wave(x + i * 10))
+        c.lineTo(x + T + .6, y + 80)
+        c.fill()
+        if (cc % 2) glow(c, x + 20, y + 10, 90, "rgba(255,120,40,A)", .22)
+        const u = (t * .6 + cc * .37) % 1
+        disc(c, x + 8 + cc * 13 % 24, wave(x) + 6 - u * 10, 5 * Math.sin(u * PI), "#ffd27a")
+      } else if (k === "^" && th.spike) {
+        for (let i = 0; i < 4; i++) {
+          const h = 32 + Math.sin(i * 3 + cc * 1.7) * 8, a = x + i * 10 - 1, m = a + 6 + Math.sin(i * 5 + cc) * 3
+          poly(c, th.spike[0], a, y + 42, m, y + 42 - h, a + 12, y + 42)
+          poly(c, th.spike[1], a + 3, y + 42, m, y + 42 - h, a + 8, y + 42)
+          c.strokeStyle = th.spike[2]
+          c.lineWidth = 1
+          c.beginPath()
+          c.moveTo(m, y + 42 - h)
+          c.lineTo(a + 5, y + 36)
+          c.stroke()
+        }
       } else if (k === "^") {
         c.fillStyle = "#0c0814"
         c.fillRect(x, y + 20, T + .5, 20)
@@ -1505,7 +1594,8 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
           c.restore()
         }
       }
-      if (o.k === "Q" && !cine) {
+      if (o.k === "J") STAR.prop(c, room.theme, x, y, t, glow, o.c)
+      if (o.k === "Q" && !cine && shown(o)) {
         const done = S.f["q_" + o.id]
         if (o.id === "cage") {
           if (!S.f.freed) glow(c, x, y - 60, 90, "rgba(255,230,160,A)", .4 + Math.sin(t * 3) * .1)
@@ -1538,7 +1628,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
           c.fillRect(-7, -7, 14, 14)
           c.restore()
         }
-        const tip = {cage: ["تقرّب من القفص", "to approach the cage"], spring: ["تشوف العين", "to look at the spring"], tent: ["تدخل الخيمة", "to enter the tent"], final: ["تطالع السما", "to look at the sky"]}[o.id] || ["تكمل الطريق", "to go on"]
+        const tip = {cage: ["تقرّب من القفص", "to approach the cage"], spring: ["تشوف العين", "to look at the spring"], tent: ["تدخل الخيمة", "to enter the tent"], final: ["تطالع السما", "to look at the sky"], south: ["تطالع الأراضي الثلاث", "to look at the Three Lands"]}[o.id] || ["تكمل الطريق", "to go on"]
         if (!done && near(o, 90) && !talk && !end && !boss) words(c, L(kn("use") + " " + tip[0], kn("use") + " " + tip[1]), x, y - 230, 15, "#ffd9a0")
       }
       if (o.k === "U") {
@@ -1710,7 +1800,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
   const enemies = c => {
     for (const e of foes) {
       if (e.dead && !(e.gone < 1.2)) continue
-      const lit = e.flash > 0, k = Math.max(0, Math.min(1, e.hit / .24))
+      const k = Math.max(0, Math.min(1, e.hit / .24))
       c.save()
       if (e.dead) {
         c.globalAlpha = Math.min(1, (1.2 - e.gone) * 2)
@@ -1723,51 +1813,8 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
         c.scale(1 - .12 * k, 1 + .06 * k)
         c.translate(-e.x, -e.y)
       }
-      if (e.k !== "c" && e.k !== "f") {
-        c.translate(e.x, e.y)
-        STAR.beast(c, e, kit)
-        c.restore()
-        continue
-      }
-      if (e.k === "c") {
-        c.translate(e.x, e.y)
-        c.scale(Math.sign(e.vx) || 1, 1)
-        c.strokeStyle = "#0a0712"
-        c.lineWidth = 2.5
-        for (let i = -1; i <= 1; i++) {
-          c.beginPath()
-          c.moveTo(i * 9, -8)
-          c.lineTo(i * 9 + Math.sin(e.t * 14 + i * 2) * 4 - 4, 0)
-          c.stroke()
-        }
-        c.fillStyle = lit ? "#fff" : "#2a1e4a"
-        c.beginPath()
-        c.ellipse(0, -8, 22, 14, 0, PI, 0)
-        c.fill()
-        c.fillStyle = lit ? "#fff" : "#3c2c66"
-        c.beginPath()
-        c.ellipse(-3, -12, 14, 7, 0, PI, 0)
-        c.fill()
-        glow(c, 15, -12, 14, "rgba(255,170,70,A)", .7)
-        disc(c, 15, -12, 2.6, "#ffd27a")
-      } else {
-        c.translate(e.x, e.y - 17)
-        c.fillStyle = lit ? "#fff" : "rgba(150,140,200,.55)"
-        for (const s of [-1, 1]) {
-          c.save()
-          c.scale(s, 1)
-          c.rotate(Math.sin(e.t * 18) * .2)
-          c.beginPath()
-          c.ellipse(13, -4, 15, 9, -.4, 0, PI * 2)
-          c.fill()
-          c.restore()
-        }
-        c.fillStyle = lit ? "#fff" : "#2a2240"
-        c.beginPath()
-        c.ellipse(0, 0, 6, 11, 0, 0, PI * 2)
-        c.fill()
-        disc(c, 0, -6, 2, "#ffe7a8")
-      }
+      c.translate(e.x, e.y)
+      STAR.den.draw(c, e, kit, room.theme)
       c.restore()
     }
   }
@@ -1805,10 +1852,11 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       c.save()
       c.globalAlpha = a
       if (!on) {
-        c.fillStyle = {crystal: "#6fd6ff", cage: "#f2eef8", bolt: "#ffe9a8", beam: "#ff9a6a"}[q.kind]
+        c.fillStyle = STAR.tints[q.kind]
         q.kind === "beam" ? c.fillRect(x0, q.y - q.h * .6, q.w, q.h * .25) : c.fillRect(x0, q.y - q.h, q.w, q.h)
         if (q.kind !== "beam") { c.globalAlpha = .8; c.fillRect(x0, q.y - 3, q.w, 4) }
-      } else if (q.kind === "crystal") {
+      } else if (STAR.hits[q.kind]) STAR.hits[q.kind](c, q, u, t, glow)
+      else if (q.kind === "crystal") {
         glow(c, q.x, q.y - 50, 90, "rgba(110,210,255,A)", .5)
         for (const [d, h, col] of [[-14, .7, "#4fb4e0"], [14, .62, "#5ec6ee"], [0, 1, "#b5efff"]]) poly(c, col, q.x + d - 11, q.y, q.x + d - 7, q.y - q.h * h * u * .8, q.x + d, q.y - q.h * h * u, q.x + d + 7, q.y - q.h * h * u * .8, q.x + d + 11, q.y)
       } else if (q.kind === "cage") {
@@ -1991,13 +2039,14 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       c.stroke()
       glow(c, x0, y0, 60, "rgba(200,220,255,A)", .9)
     }
+    if (th.mote) STAR.scape(c, W, H, camX, camY, t, room.theme, glow)
     dune(c, W, H, camX, .12, H * .5 - camY * .2, th.snow ? 90 : 34, th.dunes[0], 1)
     dune(c, W, H, camX, .25, H * .6 - camY * .35, th.snow ? 60 : 30, th.dunes[1], 3)
     dune(c, W, H, camX, .45, H * .7 - camY * .5, 24, th.dunes[2], 5)
     }
   }
   g.draw = c => {
-    touch(!(talk || chap || cine || roll || end || panel || fadeTo), S.f.dash, najm && S.nur >= 100 && !ult)
+    touch(!(talk || chap || cine || roll || end || panel || fadeTo), S.f.dash, najm && S.nur >= 100 && !ult, p.ground && Math.abs(p.vx) < 20 && !boss && !trial && !foes.some(e => !e.dead && Math.abs(e.x - p.x) < 260))
     if (!cam) follow(9)
     const W = view.W, H = view.H, rtl = L(1, 0), sh = set.shake && shake ? (Math.random() - .5) * 14 * shake : 0, th = STAR.themes[room.theme || "desert"]
     if (roll) return STAR.roll.draw(c, roll, W, H, t, {...kit, backdrop, title: ENDS[roll.k]})
@@ -2013,7 +2062,7 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     ledges(c)
     if (boss) drawBoss(c)
     threats(c)
-    const dim = S.f.done === "stay" ? 0 : Math.min(.7, .1 + (S.ch - 1) * .12), moving = p.ground && Math.abs(p.vx) > 40 ? 1 : 0
+    const dim = S.f.done === "stay" ? 0 : room.ch > 6 ? .3 : Math.min(.7, .1 + (S.ch - 1) * .12), moving = p.ground && Math.abs(p.vx) > 40 ? 1 : 0
     if (cine) STAR.cine.actors(c, cine, t, kit)
     const duo = rest && !cine && !talk && !panel, star = ult && najm && !cine
     if (star) {
@@ -2126,6 +2175,17 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
     vg.addColorStop(1, "rgba(0,0,0,.55)")
     c.fillStyle = vg
     c.fillRect(0, 0, W, H)
+    if (th.mote) STAR.motes(c, W, H, camX, t, th)
+    if (boss?.dim > .01) {
+      const x = (p.x - camX) * Z, y = (p.y - 40 - cam.y) * Z, q = c.createRadialGradient(x, y, 50 * Z, x, y, 230 * Z)
+      q.addColorStop(0, "rgba(1,6,12,0)")
+      q.addColorStop(1, `rgba(1,6,12,${.95 * boss.dim})`)
+      c.fillStyle = q
+      c.fillRect(0, 0, W, H)
+      const bx = (boss.x + boss.dir * 124 - camX) * Z, by = (boss.y - 148 - cam.y) * Z
+      glow(c, bx, by, 110, "rgba(150,255,235,A)", .8 * boss.dim)
+      for (const i of [0, 1]) glow(c, (boss.x + boss.dir * (44 + i * 8) - camX) * Z, (boss.y - 96 - cam.y) * Z, 26, "rgba(255,90,90,A)", .9 * boss.dim)
+    }
     if (th.wind || th.snow) {
       c.fillStyle = th.wind ? "rgba(200,180,150,.35)" : "rgba(240,245,255,.8)"
       for (let i = 0; i < 90; i++) {
@@ -2181,7 +2241,14 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
       words(c, L("النهاية", "The End"), W / 2, H * .36, 20, "#e8b64c", 600)
       words(c, L(...ENDS[end]), W / 2, H * .45, 44, "#f4e6c8", 700)
       words(c, L("شكرًا إنك مشيت الطريق مع رهف ونجم", "Thank you for walking the road with Rahaf and Najm"), W / 2, H * .55, 20, "rgba(244,230,200,.75)")
-      if (end !== "stay") words(c, L("فيه نهاية ثالثة، وتنفتح بقراراتك في الطريق", "There is a third ending, opened by your choices along the road"), W / 2, H * .62, 16, "rgba(244,230,200,.5)")
+      if (end === "south") words(c, L("ثلاث نجوم رجعت لمكانها، وباقي قرار رهف ونجم", "Three stars are home again, and Rahaf and Najm still have a choice to make"), W / 2, H * .62, 16, "rgba(244,230,200,.6)")
+      else if (end !== "stay" && !S.ends?.stay) words(c, L("فيه نهاية ثالثة، وتنفتح بقراراتك في الطريق", "There is a third ending, opened by your choices along the road"), W / 2, H * .62, 16, "rgba(244,230,200,.5)")
+      if (!demo && rested > 1) {
+        const lines = [touchy() ? ["اضغط الشاشة وكمّل اللعب بكل مهاراتك ونقاطك", "Tap to keep playing with all your skills and points"] : ["اضغط Enter وكمّل اللعب بكل مهاراتك ونقاطك", "Press Enter to keep playing with all your skills and points"], ["وفي قائمة الحفظ رحلة جديدة أصعب، ومعك كل اللي جمعته", "A harder new journey waits in the save menu, and you keep everything you earned"]]
+        c.globalAlpha = Math.min(1, rested - 1)
+        lines.forEach((l, i) => rows(c, L(...l), 18 - i * 2, W - 40).forEach((q, j) => words(c, q, W / 2, H * (.74 + i * .08) + j * 26, 18 - i * 2, i ? "rgba(244,230,200,.6)" : "#ffd27a", 600)))
+        c.globalAlpha = 1
+      }
     }
     if (fade > 0) {
       c.fillStyle = `rgba(0,0,0,${fade})`
@@ -2194,6 +2261,9 @@ GAMES.rahaf = ({view, award, opt = {}, load, save, L, raw, ctl}) => {
 }
 MENU.rahaf = (path, {load}) => {
   if (path[0] !== "keys" || !path[1]) removeEventListener("keydown", STAR.capFn, true)
+  STAR.trying = null
+  if (path[0] === "w") return STAR.wardrobe(path, load)
+  STAR.wear.fit()
   if (path[0] === "keys") {
     if (path[1] === "reset") {
       store.set("rahaf:keys", {})
@@ -2218,17 +2288,20 @@ MENU.rahaf = (path, {load}) => {
       back
     ]}
   }
-  if (path[0] === "d") return {look: "main", text: ["اختر الصعوبة", "Pick a difficulty"], picks: [[["هادية", "Gentle"], ["قلوب أكثر وأعداء أبطأ، تناسب اللي يبي القصة", "More hearts and slower foes, for those here for the story"]], [["عادية", "Normal"], ["التجربة مثل ما انصممت", "The game as it was designed"]], [["صعبة", "Hard"], ["قلوب أقل وأعداء أسرع، ولها كؤوس خاصة", "Fewer hearts and faster foes, with trophies of its own"]], [["كابوس", "Nightmare"], ["ثلاث قلوب، ووحوش أقوى وأسرع، والموت يكلفك أكثر", "Three hearts, stronger and faster beasts, and a higher price for falling"]]].map(([label, sub], diff) => ({label, sub, opt: {slot: path[1], fresh: 1, diff}})).concat(back)}
+  if (path[0] === "d" || path[0] === "p") {
+    const plus = path[0] === "p", ready = path[2] === "south"
+    return {look: "main", text: plus ? ["رحلة جديدة بنفس مهاراتك ونقاطك، والوحوش أقوى", "A new journey with the same skills and points, against stronger beasts"] : ready ? ["الأراضي الثلاث أصعب من القصة، اختر الصعوبة", "The Three Lands are harder than the story, pick a difficulty"] : ["اختر الصعوبة", "Pick a difficulty"], picks: STAR.levels.map(([label, sub], diff) => ({label, sub, opt: {slot: path[1], diff, ...plus ? {plus: 1} : {fresh: 1, ...ready && {ready: 1}}}})).concat(plus || ready ? [] : {label: ["ابدأ من الأراضي الثلاث", "Start at the Three Lands"], sub: ["توسعة بعد القصة، تبدأ فيها بنقاط تفتح مهاراتك", "The expansion after the story, with points to spend on skills"], go: ["d", path[1], "south"]}, back)}
+  }
   if (path[0] === "s") {
     if (!load("slot" + path[1])) return MENU.rahaf(["d", path[1]], {load})
     if (path[2]) return {look: "main", text: ["التحديات", "Challenges"], picks: STAR.challenge(path[1], load("slot" + path[1])).concat({label: ["رجوع", "Back"], go: ["s", path[1]]})}
-    const won = Object.keys(load("slot" + path[1]).trial || {}).length
-    return {look: "main", text: [`الحفظ ${path[1]}`, `Save ${path[1]}`], picks: [{label: ["كمّل", "Continue"], opt: {slot: path[1]}}, {label: ["التحديات", "Challenges"], sub: [`خلصت ${won} من ${STAR.trials.length}`, `${won} of ${STAR.trials.length} done`], go: ["s", path[1], 1]}, {label: ["ابدأ من جديد", "Start over"], sub: ["ينمسح هالحفظ", "This save is erased"], go: ["d", path[1]]}, back]}
+    const s = load("slot" + path[1]), won = Object.keys(s.trial || {}).length, over = s.f.done || s.ends && s.f.b_gate
+    return {look: "main", text: [`الحفظ ${path[1]}`, `Save ${path[1]}`], picks: [{label: ["كمّل", "Continue"], opt: {slot: path[1]}}].concat(over && s.ch < 7 ? {label: ["الأراضي الثلاث", "The Three Lands"], sub: ["توسعة بمناطق ووحوش جديدة، وأصعب من القصة", "An expansion with new lands and beasts, harder than the story"], opt: {slot: path[1], dlc: 1}} : [], over ? {label: ["رحلة جديدة", "New journey"], sub: ["القصة من أولها بنفس مهاراتك ونقاطك، والوحوش أقوى", "The story from the start with your skills and points, against stronger beasts"], go: ["p", path[1]]} : [], {label: ["التحديات", "Challenges"], sub: [`خلصت ${won} من ${STAR.trials.length}`, `${won} of ${STAR.trials.length} done`], go: ["s", path[1], 1]}, {label: ["ابدأ من جديد", "Start over"], sub: ["ينمسح هالحفظ", "This save is erased"], go: ["d", path[1]]}, back)}
   }
   if (!path[0]) return {look: "title", text: ["رهف لقت نجم طايح من السما وحبّته، بس كل يوم يبقى فيه على الأرض يخف نوره", "Rahaf found a star fallen from the sky and loved him, but every day he stays on earth his light fades"], picks: [{label: ["ابدأ", "Start"], go: ["main"]}]}
   return {look: "main", text: ["اختر الحفظ", "Pick a save"], picks: [1, 2, 3].map(i => {
     const s = load("slot" + i), m = s && Math.max(1, Math.round(s.time / 60)), ar = m === 1 ? "دقيقة" : m === 2 ? "دقيقتين" : m <= 10 ? m + " دقايق" : m + " دقيقة"
-    return {label: [`الحفظ ${i}`, `Save ${i}`], sub: s ? [`${STAR.nth[(s.ch || 1) - 1][0]}، ${STAR.rooms[s.room].n[0]}، ${ar}`, `${STAR.nth[(s.ch || 1) - 1][1]}, ${STAR.rooms[s.room].n[1]}, ${m} min`] : ["فاضية", "Empty"], go: ["s", i]}
-  }).concat({label: ["الإعدادات", "Settings"], go: ["set"]})}
+    return {label: [`الحفظ ${i}`, `Save ${i}`], sub: s ? [`${s.loop ? `الرحلة ${s.loop + 1}، ` : ""}${STAR.nth[(s.ch || 1) - 1][0]}، ${STAR.rooms[s.room].n[0]}، ${ar}`, `${s.loop ? `Journey ${s.loop + 1}, ` : ""}${STAR.nth[(s.ch || 1) - 1][1]}, ${STAR.rooms[s.room].n[1]}, ${m} min`] : ["فاضية", "Empty"], go: ["s", i]}
+  }).concat({label: ["التخصيص", "Customize"], sub: ["ملابس وحركات رهف ونجم", "Outfits and moves for Rahaf and Najm"], go: ["w"]}, {label: ["الإعدادات", "Settings"], go: ["set"]})}
 }
 ITEMS.flat().find(x => x.key === "rahaf").live = STAR.cover

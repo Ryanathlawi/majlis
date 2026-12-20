@@ -20,7 +20,7 @@ STAR.beats = {
 }
 
 STAR.pave = R => {
-  Object.assign(R, {g: [], p: [], m: null, mv: [], x: [], o: [["L", 1]]})
+  Object.assign(R, {g: [], p: [], m: null, mv: [], x: [], o: [["L", 1]].concat(R.intro ? [["Z", 4, null, R.intro]] : [])})
   let at = 0
   for (const [name, foes = ""] of R.way) {
     const b = STAR.beats[name]
@@ -36,18 +36,18 @@ STAR.pave = R => {
 }
 
 Object.assign(STAR.rooms, {
-  trail: {ch: 1, n: ["درب القوافل", "The Caravan Trail"], l: "dunes", r: "ridge", prop: "P", way: [["flat", "c"], ["hills", "cj"], ["gap"], ["isles", "f"], ["flat", "j"], ["rest"], ["ferry"], ["perch", "jcc"], ["crumbs"], ["hills", "jcf"]]},
-  gorge: {ch: 1, n: ["ممر الهبوب", "The Windy Gorge"], l: "ridge", r: "crater", way: [["flat", "j"], ["stones", "f"], ["bounce", "c"], ["hills", "-jf"], ["crumbs", "f"], ["perch", "jcj"], ["risers"], ["flat", "j"], ["rest"]]},
-  veins: {ch: 2, theme: "cave", n: ["ممر الكريستال", "The Crystal Vein"], l: "under", r: "hall", prop: "K", way: [["flat", "s"], ["crumbs"], ["hills", "sj"], ["lift", "cs"], ["rest"], ["isles", "f"], ["perch", "sjc"], ["bounce", "js"], ["risers", "f"], ["flat", "s"]]},
+  trail: {ch: 1, n: ["درب القوافل", "The Caravan Trail"], l: "dunes", r: "ridge", prop: "P", way: [["flat", "c"], ["hills", "cj"], ["gap"], ["isles", "f"], ["flat", "h"], ["rest"], ["ferry"], ["perch", "jcc"], ["crumbs"], ["hills", "jcf"]]},
+  gorge: {ch: 1, n: ["ممر الهبوب", "The Windy Gorge"], l: "ridge", r: "crater", way: [["flat", "j"], ["stones", "f"], ["bounce", "c"], ["hills", "-jf"], ["crumbs", "f"], ["perch", "jcz"], ["risers"], ["flat", "h"], ["rest"]]},
+  veins: {ch: 2, theme: "cave", n: ["ممر الكريستال", "The Crystal Vein"], l: "under", r: "hall", prop: "K", way: [["flat", "s"], ["crumbs"], ["hills", "sj"], ["lift", "cs"], ["rest"], ["isles", "f"], ["perch", "szc"], ["bounce", "js"], ["risers", "f"], ["flat", "s"]]},
   roots: {ch: 2, theme: "cave", n: ["جذور المدينة", "Roots of the City"], l: "hall", r: "deep", prop: "K", way: [["flat", "j"], ["leap"], ["perch", "scj"], ["hops"], ["lift", "sj"], ["rest"], ["ferry", "f"], ["crumbs", "f"], ["leap"], ["hills", "sjf"], ["hops", "f"], ["rest"]]},
-  roofs: {ch: 3, theme: "salt", n: ["سطوح الملح", "The Salt Roofs"], l: "salt1", r: "salt2", way: [["flat", "g"], ["relic"], ["climb", "g"], ["hops"], ["chimney", "s"], ["rest"], ["hills", "gj"], ["risers", "f"], ["climb", "g"], ["crumbs", "f"], ["flat", "g"]]},
+  roofs: {ch: 3, theme: "salt", n: ["سطوح الملح", "The Salt Roofs"], l: "salt1", r: "salt2", way: [["flat", "g"], ["relic"], ["climb", "g"], ["hops"], ["chimney", "s"], ["rest"], ["hills", "gz"], ["risers", "f"], ["climb", "g"], ["crumbs", "f"], ["flat", "h"]]},
   mine: {ch: 3, theme: "salt", n: ["منجم الملح", "The Salt Mine"], l: "salt2", r: "salt3", way: [["perch", "gsj"], ["chimney", "g"], ["leap"], ["ferry", "f"], ["climb", "s"], ["rest"], ["flat", "g"], ["hops", "f"], ["lift", "sg"], ["crumbs"], ["hills", "gsf"], ["rest"]]},
-  grove: {ch: 4, theme: "oasis", n: ["غابة النخل", "The Palm Grove"], l: "oasis1", r: "oasis2", prop: "P", way: [["flat", "w"], ["isles", "fw"], ["bounce", "jg"], ["hops", "w"], ["perch", "sjg"], ["rest"], ["climb", "g"], ["risers", "w"], ["stones", "fw"], ["chimney", "j"], ["flat", "g"]]},
-  glass: {ch: 4, theme: "oasis", n: ["البحيرة الساكنة", "The Still Lake"], l: "oasis2", r: "oasis3", prop: "P", way: [["hills", "gjw"], ["ferry", "w"], ["crumbs", "w"], ["climb", "s"], ["isles", "ww"], ["rest"], ["leap"], ["lift", "gj"], ["hops", "f"], ["perch", "wsg"], ["risers", "w"], ["rest"]]},
-  gale: {ch: 5, theme: "storm", n: ["وادي الهبوب", "The Howling Valley"], l: "storm1", r: "storm2", way: [["flat", "g"], ["gusts", "v"], ["hills", "gjv"], ["climb", "s"], ["gusts", "v"], ["perch", "sgj"], ["rest"], ["hops", "v"], ["chimney", "g"], ["crumbs", "v"], ["gusts"], ["flat", "g"]]},
-  dark: {ch: 5, theme: "storm", n: ["ممر العتمة", "The Dark Pass"], l: "storm2", r: "storm3", way: [["stones", "vv"], ["bounce", "gs"], ["gusts", "v"], ["hops", "v"], ["rest"], ["risers", "w"], ["climb", "g"], ["ferry", "v"], ["hills", "ggv"], ["gusts", "v"], ["chimney", "s"], ["rest"]]},
-  cliffs: {ch: 6, theme: "sky", n: ["الجرف المتجمد", "The Frozen Cliffs"], l: "peak1", r: "peak2", way: [["climb", "g"], ["crumbs", "v"], ["perch", "wsg"], ["gusts", "v"], ["chimney", "g"], ["rest"], ["hops", "w"], ["risers", "v"], ["climb", "s"], ["stones", "vw"], ["flat", "g"]]},
-  aurora: {ch: 6, theme: "sky", n: ["جسر الأضواء", "The Bridge of Lights"], l: "peak2", r: "gate", way: [["isles", "ww"], ["gusts", "v"], ["hops", "v"], ["lift", "gs"], ["crumbs", "w"], ["rest"], ["chimney", "g"], ["risers", "w"], ["hops", "v"], ["hills", "ggv"], ["ferry", "v"], ["rest"]]},
+  grove: {ch: 4, theme: "oasis", n: ["غابة النخل", "The Palm Grove"], l: "oasis1", r: "oasis2", prop: "P", way: [["flat", "w"], ["isles", "fw"], ["bounce", "jg"], ["hops", "w"], ["perch", "sjg"], ["rest"], ["climb", "g"], ["risers", "w"], ["stones", "fw"], ["chimney", "j"], ["flat", "h"]]},
+  glass: {ch: 4, theme: "oasis", n: ["البحيرة الساكنة", "The Still Lake"], l: "oasis2", r: "oasis3", prop: "P", way: [["hills", "gjw"], ["ferry", "w"], ["crumbs", "w"], ["climb", "s"], ["isles", "ww"], ["rest"], ["leap"], ["lift", "gj"], ["hops", "f"], ["perch", "whg"], ["risers", "w"], ["rest"]]},
+  gale: {ch: 5, theme: "storm", n: ["وادي الهبوب", "The Howling Valley"], l: "storm1", r: "storm2", way: [["flat", "g"], ["gusts", "v"], ["hills", "hjv"], ["climb", "z"], ["gusts", "v"], ["perch", "sgj"], ["rest"], ["hops", "v"], ["chimney", "g"], ["crumbs", "v"], ["gusts"], ["flat", "g"]]},
+  dark: {ch: 5, theme: "storm", n: ["ممر العتمة", "The Dark Pass"], l: "storm2", r: "storm3", way: [["stones", "vv"], ["bounce", "gs"], ["gusts", "v"], ["hops", "v"], ["rest"], ["risers", "w"], ["climb", "g"], ["ferry", "v"], ["hills", "hgv"], ["gusts", "v"], ["chimney", "z"], ["rest"]]},
+  cliffs: {ch: 6, theme: "sky", n: ["الجرف المتجمد", "The Frozen Cliffs"], l: "peak1", r: "peak2", way: [["climb", "g"], ["crumbs", "v"], ["perch", "wsg"], ["gusts", "v"], ["chimney", "g"], ["rest"], ["hops", "w"], ["risers", "v"], ["climb", "z"], ["stones", "vw"], ["flat", "h"]]},
+  aurora: {ch: 6, theme: "sky", n: ["جسر الأضواء", "The Bridge of Lights"], l: "peak2", r: "gate", way: [["isles", "ww"], ["gusts", "v"], ["hops", "v"], ["lift", "gs"], ["crumbs", "w"], ["rest"], ["chimney", "g"], ["risers", "w"], ["hops", "v"], ["hills", "hjv"], ["ferry", "v"], ["rest"]]},
   gate: {ch: 6, theme: "sky", n: ["باب السما", "The Gate of the Sky"], l: "aurora", r: "peak3", g: [[0, 13]], p: [[11, 9, 12], [11, 24, 27]], o: [["L", 1], ["R", 36]]}
 })
 
@@ -58,48 +58,64 @@ STAR.foes = {
   s: {hp: 4, w: 36, h: 46},
   g: {hp: 5, w: 38, h: 62},
   w: {hp: 3, w: 34, h: 38, air: 1},
-  v: {hp: 3, w: 46, h: 30, air: 1}
+  v: {hp: 3, w: 46, h: 30, air: 1},
+  h: {hp: 4, w: 54, h: 38},
+  z: {hp: 4, w: 46, h: 10, st: "under"},
+  m: {hp: 6, w: 44, h: 60},
+  x: {hp: 3, w: 40, h: 28},
+  a: {hp: 5, w: 54, h: 42, air: 1},
+  k: {hp: 13, w: 58, h: 84, heavy: 1}
 }
 
 STAR.think = (e, dt, k) => {
-  const p = k.p, dx = p.x - e.x, dy = p.y - 40 - (e.y - e.h / 2), d = Math.hypot(dx, dy) || 1, sp = k.sp, calm = e.hit <= 0
+  const p = k.p, dx = p.x - e.x, dy = p.y - 40 - (e.y - e.h / 2), d = Math.hypot(dx, dy) || 1, sp = k.sp, calm = e.hit <= 0, side = Math.sign(dx) || 1
   const walk = v => {
     if (calm) e.vx = Math.sign(e.vx || 1) * v
     e.vy = Math.min(e.vy + k.G * dt, 900)
     const s = Math.sign(e.vx)
     k.move(e, dt)
     const c = Math.floor((e.x + s * 24) / k.T), r = Math.floor(e.y / k.T)
-    if (e.wall || e.ground && !k.solid(c, r) && k.tile(c, r) !== "=") { e.vx = -s * v; return 1 }
+    if (e.wall || e.x + s * 60 < 0 || e.x + s * 60 > k.wide || e.ground && !k.solid(c, r) && k.tile(c, r) !== "=") { e.vx = -s * v; return 1 }
   }
-  e.cd -= dt
-  if (e.k === "j") {
+  const fall = () => {
     e.vy = Math.min(e.vy + k.G * dt, 900)
+    if (k.tile(Math.floor((e.x + Math.sign(e.vx) * 34) / k.T), 14) === "^") e.vx = 0
+    k.move(e, dt)
+  }
+  const fly = () => {
+    e.x += e.vx * dt
+    e.y += e.vy * dt
+  }
+  const on = (st, o) => Object.assign(e, {st, n: 0, ...o})
+  e.cd -= dt
+  e.n = (e.n || 0) + dt
+  if (STAR.foes[e.k].air && calm) e.face = d < 460 ? side : Math.sign(e.vx) || 1
+  if (e.k === "j") {
     if (e.ground) {
       if (calm) e.vx = 0
+      e.face = side
       if (e.cd <= 0 && Math.abs(dx) < 400) {
-        Object.assign(e, {vx: Math.sign(dx) * Math.min(230, Math.abs(dx) * 1.5) * sp, vy: -780, cd: 1.1 / sp})
+        Object.assign(e, {vx: side * Math.min(230, Math.abs(dx) * 1.5) * sp, vy: -780, cd: 1.1 / sp})
         k.fx.add(e.x, e.y, 6, "#a8875c", 70, .4, 2)
       }
     }
-    const c = Math.floor((e.x + Math.sign(e.vx) * 30) / k.T)
-    if (e.vx && k.tile(c, 14) === "^") e.vx = 0
-    k.move(e, dt)
+    fall()
   } else if (e.k === "s") {
     e.vy = Math.min(e.vy + k.G * dt, 900)
     e.vx = 0
     k.move(e, dt)
-    e.face = Math.sign(dx) || 1
+    e.face = side
     if (e.cd <= 0 && d < 480) {
       e.cd = 2.1 / sp
-      k.shot({x: e.x, y: e.y - 44, vx: Math.max(-420, Math.min(420, dx / .8)), vy: -640, col: "#b6e08a"})
+      k.shot({x: e.x + side * 14, y: e.y - 44, vx: Math.max(-420, Math.min(420, dx / .8)), vy: -640, col: "#b6e08a"})
       k.tone(300, .16, .03, "triangle", 180)
     }
   } else if (e.k === "g") {
-
     e.q -= dt
     if (e.st === "walk") {
       walk(55 * sp)
-      if (e.cd <= 0 && Math.abs(dy) < 60 && Math.abs(dx) < 320) Object.assign(e, {st: "wind", q: .5 / sp, dir: Math.sign(dx)})
+      e.face = Math.sign(e.vx) || 1
+      if (e.cd <= 0 && Math.abs(dy) < 60 && Math.abs(dx) < 320) Object.assign(e, {st: "wind", q: .5 / sp, dir: side})
     } else if (e.st === "wind") {
       e.vx = e.dir * .01
       if (e.q <= 0) { Object.assign(e, {st: "rush", q: .75}); k.thud(.05) }
@@ -107,13 +123,121 @@ STAR.think = (e, dt, k) => {
       e.vx = e.dir * 430 * sp
       if (walk(430 * sp) || e.q <= 0) Object.assign(e, {st: "walk", cd: 1.5, vx: e.dir * 50})
     }
+  } else if (e.k === "h") {
+    const near = Math.abs(dy) < 100 && Math.abs(dx) < 400
+    if (e.st === "wind") {
+      e.vx = 0
+      fall()
+      if (e.n > .42 / sp) { on("leap", {vx: e.face * 430 * sp, vy: -440}); k.tone(170, .22, .06, "sawtooth", 90) }
+    } else if (e.st === "leap") {
+      fall()
+      if (e.ground && e.n > .1) on("walk", {cd: 1.2 / sp})
+    } else if (near && e.cd <= 0) {
+      e.face = side
+      if (calm) e.vx = side * 215
+      if (walk(215 * sp)) e.cd = .9
+      else if (e.ground && Math.abs(dx) < 140) { on("wind"); k.tone(95, .4, .05, "sawtooth", 70) }
+    } else {
+      walk(near ? 80 : 50)
+      e.face = Math.sign(e.vx) || 1
+    }
+  } else if (e.k === "z") {
+    const near = Math.abs(p.y - e.y) < 110 && Math.abs(dx) < 420
+    if (e.st === "under") {
+      e.h = 10
+      if (e.rum) {
+        e.vx = 0
+        if (e.n > .42 / sp) { e.rum = 0; e.h = 46; on("rise", {vy: -600, face: side}); k.thud(.08); k.fx.add(e.x, e.y, 22, "#c4a37a", 220, .7, 4) }
+      } else {
+        if (near) e.vx = side * 10
+        walk((near ? 140 : 40) * sp)
+        if (Math.random() < dt * 24) k.fx.add(e.x, e.y, 1, "#a8875c", 70, .4, 3)
+        if (near && Math.abs(dx) < 34 && e.cd <= 0) { e.rum = 1; e.n = 0; k.tone(70, .4, .07, "triangle", 50) }
+      }
+    } else if (e.st === "rise") {
+      fall()
+      if (e.ground && e.n > .1) { e.h = 26; on("walk") }
+    } else {
+      e.h = 26
+      if (near && e.n % .6 < dt) e.vx = side * 10
+      walk(95 * sp)
+      if (e.n > 2.4) { on("under", {cd: 1.3 / sp}); k.fx.add(e.x, e.y, 14, "#a8875c", 120, .5, 3) }
+    }
+    if (e.st !== "under" || near) e.face = e.st === "rise" ? e.face : Math.sign(e.vx) || side
+  } else if (e.k === "m") {
+    if (e.st === "wind") {
+      e.vx = 0
+      fall()
+      if (e.n > (e.two ? .2 : .42) / sp) { on("rush", {vx: e.face * 540 * sp}); k.swish() }
+    } else if (e.st === "rush") {
+      if (walk(540 * sp)) e.vx = 0
+      if (e.n > .26) {
+        if (!e.two) { e.two = 1; e.face = side; on("wind") } else { e.two = 0; on("walk", {cd: 1.5 / sp, vx: e.face * 10}) }
+      }
+    } else if (e.st === "hop") {
+      fall()
+      if (e.ground && e.n > .1) on("walk", {cd: Math.min(e.cd, .25)})
+    } else {
+      e.face = d < 420 ? side : Math.sign(e.vx) || 1
+      if (calm && d < 420) e.vx = side * 10
+      walk(80 * sp)
+      if (e.ground && k.hb() && d < 120 && Math.random() < dt * 7) on("hop", {vx: -side * 320, vy: -330})
+      else if (e.ground && e.cd <= 0 && Math.abs(dx) < 190 && Math.abs(dy) < 70) { on("wind"); k.ting(980, .02) }
+    }
+  } else if (e.k === "x") {
+    if (e.fuse > 0) {
+      e.vx = 0
+      fall()
+      if ((e.fuse += dt * 1.3 * sp) > 1) k.burst(e)
+    } else {
+      if (d < 360 && Math.abs(dy) < 90 && calm) e.vx = side * 10
+      walk((d < 360 ? 150 : 50) * sp)
+      e.face = Math.sign(e.vx) || 1
+      if (d < 84) { e.fuse = .01; k.tone(320, .7, .05, "triangle", 900) }
+    }
+  } else if (e.k === "k") {
+    if (e.st === "wind") {
+      e.vx = 0
+      fall()
+      if (e.n > .75 / sp) {
+        on("slam")
+        k.jolt(.35)
+        k.thud(.16)
+        for (const s of [-1, 1]) k.shot({x: e.x + s * 40, y: e.y - 14, vx: s * 320 * sp, vy: 0, g: 0, life: 1.5, r: 13, col: "#ff8a3a", lit: 1, solid: 1})
+        for (const q of [-1, 0, 1]) k.shot({x: e.x + e.face * 20, y: e.y - 60, vx: dx / 1.05 + q * 120, vy: -720, r: 11, col: "#7a4a3a", solid: 1})
+        k.fx.add(e.x + e.face * 34, e.y, 30, "#ff9a4a", 260, .7, 4)
+      }
+    } else if (e.st === "slam") {
+      e.vx = 0
+      fall()
+      if (e.n > .7) on("walk", {cd: 1.7 / sp})
+    } else {
+      e.face = d < 460 ? side : Math.sign(e.vx) || 1
+      if (d < 460) e.vx = side * 10
+      walk(44 * sp)
+      if (e.cd <= 0 && Math.abs(dx) < 230 && Math.abs(dy) < 110) { on("wind"); k.tone(80, .7, .07, "sawtooth", 120) }
+    }
+  } else if (e.k === "a") {
+    if (e.st === "wind") {
+      e.vx *= Math.max(0, 1 - dt * 6)
+      e.vy *= Math.max(0, 1 - dt * 6)
+      e.tilt = Math.atan2(dy, Math.abs(dx)) * .7
+      if (e.n > .5 / sp) { on("rush", {vx: dx / d * 600 * sp, vy: dy / d * 600 * sp}); k.tone(140, .4, .06, "sawtooth", 60) }
+    } else if (e.st === "rush") {
+      if (e.n > .55 || e.y > p.y + 4) on("walk", {cd: 1.7 / sp})
+    } else if (calm) {
+      const to = d < 480 ? [p.x - side * 190, p.y - 80 + Math.sin(e.t * 1.4) * 26] : [e.x0 + Math.sin(e.t * .6) * 90, e.y0 + Math.sin(e.t) * 20]
+      e.vx += (Math.max(-150, Math.min(150, to[0] - e.x)) * sp - e.vx) * dt * 2.4
+      e.vy += (Math.max(-130, Math.min(130, to[1] - e.y)) * sp - e.vy) * dt * 2.4
+      if (e.cd <= 0 && d < 330) on("wind")
+    }
+    fly()
   } else if (e.k === "w") {
     if (calm) {
       e.vx += ((d < 420 ? -dx / d * 40 * (d < 200 ? 2 : -.6) : e.x0 + Math.sin(e.t * .7) * 80 - e.x) - e.vx) * dt * 2
       e.vy = e.y0 + Math.sin(e.t * 1.6) * 26 - e.y
     }
-    e.x += e.vx * dt
-    e.y += e.vy * dt
+    fly()
     if (e.cd <= 0 && d < 440) {
       e.cd = 2.5 / sp
       k.shot({x: e.x, y: e.y - 18, vx: dx / d * 200 * sp, vy: dy / d * 200 * sp, g: 0, life: 3.4, r: 9, col: "#9fd8ff", lit: 1})
@@ -131,10 +255,12 @@ STAR.think = (e, dt, k) => {
         k.tone(900, .25, .03, "triangle", 520)
       }
     }
-    e.x += e.vx * dt
-    e.y += e.vy * dt
-  } else if (e.k === "c") walk(70 * sp)
-  else {
+    fly()
+  } else if (e.k === "c") {
+    walk(70 * sp)
+    e.face = Math.sign(e.vx) || 1
+    e.sting = Math.max(0, 1 - d / 110)
+  } else {
     if (calm && d < 300) {
       e.vx += (dx / d * 130 * sp - e.vx) * dt * 1.6
       e.vy += (dy / d * 130 * sp - e.vy) * dt * 1.6
@@ -142,99 +268,6 @@ STAR.think = (e, dt, k) => {
       e.vx = e.x0 + Math.sin(e.t * .7) * 90 - e.x
       e.vy = e.y0 + Math.sin(e.t * 1.3) * 30 - e.y
     }
-    e.x += e.vx * dt
-    e.y += e.vy * dt
-  }
-}
-
-STAR.beast = (c, e, k) => {
-  const PI = Math.PI, hit = e.flash > 0, f = a => hit ? "#fff" : a, s = e.face || Math.sign(e.vx) || 1, t = e.t
-  const path = (pts, fill) => {
-    c.fillStyle = fill
-    c.beginPath()
-    pts.forEach(([x, y, a, b], i) => i ? a == null ? c.lineTo(x, y) : c.quadraticCurveTo(x, y, a, b) : c.moveTo(x, y))
-    c.closePath()
-    c.fill()
-  }
-  if (e.k === "j") {
-    const up = e.ground ? Math.max(0, 1 - Math.max(0, e.cd) * 2) * 6 : -6
-    c.scale(s, 1)
-    c.lineCap = "round"
-    c.strokeStyle = "#1a1230"
-    c.lineWidth = 4
-    for (const x of [-12, 10]) {
-      c.beginPath()
-      c.moveTo(x * .6, -14 + up)
-      c.lineTo(x - 8, -22 + up)
-      c.lineTo(x, 0)
-      c.stroke()
-    }
-    path([[-19, -14 + up], [-18, -36 + up, 2, -36 + up], [22, -34 + up, 22, -16 + up], [6, -6 + up, -19, -14 + up]], f("#4a2f52"))
-    path([[-15, -22 + up], [-8, -34 + up, 4, -32 + up], [2, -24 + up, -15, -22 + up]], f("#7a4a6e"))
-    k.glow(c, 14, -22 + up, 14, "rgba(255,120,90,A)", .7)
-    disc(c, 14, -22 + up, 3, "#ffb09a")
-  } else if (e.k === "s") {
-    const o = Math.max(0, .35 - Math.max(0, e.cd)) * 20
-    c.lineCap = "round"
-    c.strokeStyle = f("#2e4a36")
-    c.lineWidth = 7
-    c.beginPath()
-    c.moveTo(0, 0)
-    c.quadraticCurveTo(-6 * s + Math.sin(t * 2) * 2, -14, 0, -28)
-    c.stroke()
-    for (const x of [-1, 1]) path([[0, 0], [x * 14, -14, x * 24, -4], [x * 12, 0, 0, 0]], f("#3d6b48"))
-    for (let i = 0; i < 5; i++) {
-      const a = -PI / 2 + (i - 2) * (.42 + o * .04)
-      c.save()
-      c.translate(0, -30)
-      c.rotate(a + PI / 2)
-      path([[-5, 0], [-9, -13, 0, -20], [9, -13, 5, 0]], f(i % 2 ? "#8a3a5a" : "#b04e6e"))
-      c.restore()
-    }
-    k.glow(c, 0, -36, 18, "rgba(190,240,130,A)", .4 + o * .05)
-    disc(c, 0, -34, 5 + o * .4, "#d9f5a0")
-  } else if (e.k === "g") {
-    const w = e.st === "wind" ? -.22 : e.st === "rush" ? .3 : 0, d = e.st === "walk" ? s : e.dir, st = Math.sin(t * (e.st === "rush" ? 24 : 8)) * 6
-    c.scale(d, 1)
-    c.rotate(w)
-    for (const x of [-1, 1]) path([[x * 7 - 5, -18], [x * 7 + 5, -18], [x * 7 + 4 + x * st, 0], [x * 7 - 5 + x * st, 0]], f("#2c2740"))
-    path([[-17, -14], [-20, -44, -9, -54], [0, -58, 10, -54], [20, -42, 16, -14]], f("#8e87a6"))
-    path([[-12, -18], [-13, -40, -5, -50], [-2, -30, -4, -18]], f("#b9b3cc"))
-    path([[-9, -52], [-10, -70, 2, -72], [14, -70, 12, -52]], f("#6b6484"))
-    c.fillStyle = "#16121f"
-    c.fillRect(1, -64, 11, 5)
-    k.glow(c, 8, -62, 14, "rgba(255,90,70,A)", e.st === "walk" ? .5 : 1)
-    c.fillStyle = "#ff9a80"
-    c.fillRect(5, -63, 5, 3)
-    c.strokeStyle = f("#d8d3e6")
-    c.lineWidth = 4
-    c.lineCap = "round"
-    c.beginPath()
-    c.moveTo(-10, -34)
-    c.lineTo(38, -36)
-    c.stroke()
-    path([[36, -42], [54, -36], [36, -30]], f("#f4f0ff"))
-  } else if (e.k === "w") {
-    k.glow(c, 0, -18, 46, "rgba(130,200,255,A)", .5 + Math.sin(t * 4) * .1)
-    c.strokeStyle = f("rgba(140,200,235,.6)")
-    c.lineWidth = 3
-    c.lineCap = "round"
-    for (let i = -2; i <= 2; i++) {
-      c.beginPath()
-      c.moveTo(i * 5, -14)
-      c.quadraticCurveTo(i * 7 + Math.sin(t * 4 + i) * 6, 2, i * 6 + Math.sin(t * 3 + i) * 8, 16)
-      c.stroke()
-    }
-    path([[-17, -14], [-18, -40, 0, -40], [18, -40, 17, -14], [8, -8, 0, -14], [-8, -8, -17, -14]], f("#3a6f92"))
-    path([[-11, -22], [-10, -36, 0, -36], [-2, -26, -11, -22]], f("#8fd0ee"))
-    for (const x of [-6, 6]) disc(c, x, -20, 3, "#f2fbff")
-  } else if (e.k === "v") {
-    const dive = e.q > 0, w = dive ? .9 : Math.sin(t * 8) * .7
-    if (dive) c.rotate(Math.atan2(e.vy, e.vx) - (s > 0 ? 0 : PI))
-    c.scale(s, 1)
-    for (const z of [1, .7]) path([[4, -14], [-8, -20 - w * 22 * z, -34 * z, -18 - w * 26 * z], [-26 * z, -10, -20 * z, -6], [-10, -6, 4, -8]], f(z === 1 ? "#4d443c" : "#6d6154"))
-    path([[-16, -12], [-4, -22, 12, -18], [22, -16, 18, -10], [2, -2, -16, -12]], f("#332d28"))
-    path([[17, -17], [30, -12], [17, -10]], f("#e0b060"))
-    disc(c, 13, -15, 2.2, "#ffe09a")
+    fly()
   }
 }
