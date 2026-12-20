@@ -1951,7 +1951,31 @@ html[dir="ltr"] #card.side {
     width: 100%;
   }
 }
+@media (max-height: 480px) {
+  #card.main:not(.stage) {
+    align-content: start;
+    overflow-y: auto;
+    padding-block: 4.3rem 0.8rem;
+  }
+  #card.main:not(.stage) h2 {
+    font-size: 2.4rem;
+  }
+  #card.main:not(.stage) p {
+    margin: 0.2rem 0 0.5rem;
+    font-size: 1rem;
+  }
+  #card.main:not(.stage) #picks button {
+    min-height: 2.3rem;
+    padding-block: 0.15rem;
+    font-size: 1.1rem;
+  }
+}
 @media (orientation: portrait) {
+  #card.main:not(.stage) {
+    align-content: end;
+    padding-bottom: 9vh;
+    background: linear-gradient(to top, #05061af5 0, #05061ad0 45%, #05061a00 72%);
+  }
   #card.main.stage {
     align-content: start;
     padding-top: 44vh;

@@ -426,7 +426,7 @@ function track(it = game.item) {
   a[it.key] = x
   store.set(mine("acts"), a)
 }
-const HEAVY = it => it.kind === "horror"
+const HEAVY = it => it.kind === "horror" || !!SHOWS[it.id]
 function hardware() {
   const gl = h("canvas").getContext("webgl2", {failIfMajorPerformanceCaveat: true})
   if (!gl) return false
@@ -453,7 +453,7 @@ function pause() {
   $("#hold").replaceChildren(h("div", null, h("p", {className: "of"}, name(game.item)), h("h2", null, L("وقفة", "Paused")), h("div", {className: "list"},
     h("button", {className: "line", onclick: () => pop()}, svg("pad"), h("span", null, L("كمّل اللعب", "Resume"))),
     h("h3", null, L("الصوت", "Sound")), slider("vol", L("الصوت العام", "Master volume")), slider("mus", L("الموسيقى", "Music")), slider("fx", L("المؤثرات", "Effects")), slider("voice", L("الحوار", "Dialogue")),
-    heavy && [h("h3", null, L("الشاشة والتحكم", "Display and controls")), slider("light", L("الإضاءة", "Brightness"), L("زيدها إذا ما تشوف شي", "Raise it if you cannot see")), slider("sens", L("سرعة الماوس", "Look speed")), flip("invert", L("اعكس فوق وتحت", "Invert up and down")), slider("gfx", L("الجرافيكس", "Graphics"), L("وطّيها إذا اللعبة تقطّع", "Lower it if the game stutters"), [["تلقائي", "Auto"], ["خفيف", "Low"], ["متوسط", "Medium"], ["عالي", "High"]]), slider("text", L("حجم الترجمة", "Subtitle size"))],
+    heavy && [h("h3", null, L("الشاشة والتحكم", "Display and controls")), slider("light", L("الإضاءة", "Brightness"), L("زيدها إذا ما تشوف شي", "Raise it if you cannot see")), game.look && [slider("sens", L("سرعة الماوس", "Look speed")), flip("invert", L("اعكس فوق وتحت", "Invert up and down"))], slider("gfx", L("الجرافيكس", "Graphics"), L("وطّيها إذا اللعبة تقطّع", "Lower it if the game stutters"), [["تلقائي", "Auto"], ["خفيف", "Low"], ["متوسط", "Medium"], ["عالي", "High"]]), game.look && slider("text", L("حجم الترجمة", "Subtitle size"))],
     h("button", {className: "line", onclick: () => { const b = fit.big; pop(true); b ? menuCard(at) : leave() }}, svg("back"), h("span", null, fit.big ? L("ارجع للقائمة", "Back to the menu") : L("اطلع من اللعبة", "Leave the game")))), h("div", {className: "keys"}, [["Esc", L("كمّل", "Resume")], ["Enter", L("اختيار", "Select")], ["↑ ↓", L("تنقّل", "Move")]].map(([k, t]) => h("span", null, h("kbd", null, k), t)))))
   $("#hold").scrollTop = 0
   push($("#hold"), ".line", () => {
@@ -575,7 +575,7 @@ function begin() {
     reset()
   }
   phase = "run"
-  if (touchy() && (game.look || game.item.id === "rahaf")) {
+  if (touchy() && (game.look || game.item.id === "rahaf" || SHOWS[game.item.id])) {
     const side = () => innerHeight > innerWidth && toast(icon("pad"), L("لف الجوال بالعرض", "Turn your phone sideways"), L("اللعبة أوضح كذا", "This game looks better that way"))
     Promise.resolve(document.fullscreenElement || root.requestFullscreen?.()).then(() => screen.orientation?.lock?.("landscape")).catch(() => {}).then(() => setTimeout(side, 600))
   }
@@ -604,12 +604,12 @@ function finish() {
   if (record) store.set(mine("best:" + it.key), game.score)
   hud()
   beep(180, .3)
-  card(record ? L("رقم جديد", "New record") : L("خلصت", "Game over"), L(`جمعت ${game.score}`, `You scored ${game.score}`), [[L("مرة ثانية", "Play again"), begin]])
+  card(record ? L("رقم جديد", "New record") : L("خلصت", "Game over"), L(`جمعت ${game.score}`, `You scored ${game.score}`), [[L("مرة ثانية", "Play again"), begin], MENU[it.id] && [L("القائمة", "Menu"), () => performance.now() > lock && menuCard(at)]].filter(Boolean))
 }
 function hud() {
   const it = game.item
   $("#score").textContent = shown = game.score
-  if (fit.big || it.kind === "live") return $("#best").textContent = ""
+  if (it.kind === "live" || fit.big && !SHOWS[it.id] || typeof it.cups[0] !== "number") return $("#best").textContent = ""
   $("#best").textContent = L("أفضل نتيجة ", "Best ") + best(it)
   it.cups.forEach((n, i) => game.score >= n && award(i))
 }
@@ -847,7 +847,7 @@ function frame(now) {
   gamepad(now)
   clearTimeout(pending)
   cancelAnimationFrame(ticket)
-  if (playing()) ticket = requestAnimationFrame(frame)
+  if (playing() || alive() && phase === "menu" && SHOWS[game?.item.id]) ticket = requestAnimationFrame(frame)
   else if (alive()) pending = setTimeout(wake, 30)
   else if (pads().length) pending = setTimeout(wake, 40)
   scene(now / 1000, live && playing() ? dt : 0)
@@ -868,6 +868,7 @@ function scene(now, dt) {
   if (game) {
     const c = size(stage, it.id === "rahaf" ? 8.3e6 : 3.7e6)
     if (phase === "menu") {
+      if (SHOWS[it.id]?.draw(c, w, hh, now)) return
       c.clearRect(0, 0, w, hh)
       return it.live && w > hh * 1.2 ? it.live(c, w, hh, t, w * side(.17)) : paint(it, c, w, hh > w ? hh * .6 : hh, t)
     }

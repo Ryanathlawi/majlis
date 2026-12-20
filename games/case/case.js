@@ -57,163 +57,12 @@ const CASES = [
 CAST.faisal = {n: ["المحقق فيصل", "Inspector Faisal"], skin: "#c98e62", robe: "#7a6a4f", dark: "#4d4130", head: "slick", cloth: "#17120f", trousers: "#2b2a33", tie: "#93302a", lip: "#17120f", color: "#e6c27a", v: 190}
 CAST.director = {n: ["مدير المتحف", "The director"], skin: "#d09468", robe: "#36505e", dark: "#203039", head: "slick", cloth: "#b9b4ad", beard: "#b9b4ad", old: 1, trousers: "#203039", tie: "#b3262c", color: "#9cc7d6", v: 170}
 
-const ROOMS = {
-  bridal(c, r) {
-    for (let i = 0; i < 30; i++) for (let j = 0; j < 9; j++) oval(c, i * 34 + (j % 2) * 17, j * 46 + 14, 4, 8, "#a64a52", .5)
-    box(c, 640, 130, 200, 270, 6, "#e8c98e")
-    box(c, 652, 142, 176, 246, 2, "#182845")
-    poly(c, "#e6edf0", 660, 150, 700, 150, 682, 214, 720, 246, 690, 300, 660, 270)
-    poly(c, "#e6edf0", 820, 380, 820, 300, 780, 340, 760, 382)
-    disc(c, 790, 190, 17, "#f3e4c3")
-    for (const s of [0, 1]) blob(c, "#f3e4c3", s ? "M846 112C806 160 860 300 872 420L900 420 900 112Z" : "M634 112C674 160 620 300 608 420L580 420 580 112Z")
-    c.fillStyle = "#5a2c25"
-    c.fillRect(572, 104, 336, 12)
-    for (let i = 0; i < 11; i++) poly(c, "#cfe0e4", 690 + r() * 110, 466 + r() * 18, 704 + r() * 110, 474 + r() * 14, 696 + r() * 100, 486)
-    box(c, 200, 380, 250, 130, 6, "#6d342b")
-    for (let i = 0; i < 4; i++) {
-      box(c, 212 + i % 2 * 118, 398 + Math.floor(i / 2) * 54, 108, 44, 4, i === 1 ? "#3b1a17" : "#8a4a38")
-      disc(c, 266 + i % 2 * 118, 420 + Math.floor(i / 2) * 54, 5, "#e8b64c")
-    }
-    box(c, 250, 164, 150, 196, 75, "#e8b64c")
-    box(c, 262, 176, 126, 172, 63, "#9cc0bf")
-    poly(c, "#c6dcd8", 280, 300, 350, 190, 368, 200, 296, 320)
-    box(c, 268, 352, 68, 28, 4, "#24424a")
-    for (const x of [284, 300, 314]) disc(c, x, 362, 4, "#fff")
-    for (let i = 0; i < 9; i++) limb(c, "#3f6b3a", 4, 120, 500, 100 + i * 5, 440, 84 + i * 9, 410 + i % 3 * 12)
-    for (let i = 0; i < 9; i++) disc(c, 84 + i * 9, 406 + i % 3 * 12, 12, i % 2 ? "#f3e4c3" : "#d5392c")
-    blob(c, "#2c6e73", "M92 470 148 470 140 530 100 530Z")
-    blob(c, "#f3e4c3", "M856 250 884 250 890 310C930 400 936 470 944 520L796 520C804 470 812 400 850 310Z")
-    for (let i = 0; i < 12; i++) oval(c, 810 + i * 11, 508, 4, 4, "#e8b64c")
-    limb(c, "#5a2c25", 5, 870, 222, 870, 250)
-    disc(c, 560, 498, 25, "#e8b64c")
-    disc(c, 560, 498, 19, "#f7efdc")
-    limb(c, "#2a1a1c", 3, 560, 498, 549, 497)
-    limb(c, "#2a1a1c", 2, 560, 498, 575, 490)
-  },
-  kitchen(c, r) {
-    for (let i = 0; i < 20; i++) for (let j = 0; j < 8; j++) box(c, i * 50 + 2, j * 50 + 2, 46, 46, 2, (i + j) % 2 ? "#2f6f70" : "#28615f")
-    c.fillStyle = "#6d342b"
-    c.fillRect(130, 270, 560, 14)
-    c.fillRect(130, 170, 560, 14)
-    for (let i = 0; i < 11; i++) {
-      const x = 270 + i * 38
-      box(c, x, 222, 28, 48, 5, ["#d5392c", "#e9a62f", "#8a4a38", "#f3e4c3"][i % 4])
-      box(c, x - 2, 214, 32, 11, 3, "#3b1a17")
-    }
-    for (let i = 0; i < 5; i++) oval(c, 350 + i * 74, 152, 30, 18, i % 2 ? "#f3e4c3" : "#e8c98e")
-    box(c, 150, 196, 44, 74, 3, "#24424a")
-    box(c, 200, 206, 26, 64, 3, "#93302a")
-    c.save()
-    c.strokeStyle = "#f3e4c3"
-    c.lineWidth = 3
-    c.setLineDash([7, 6])
-    c.strokeRect(236, 200, 30, 68)
-    c.restore()
-    box(c, 250, 372, 440, 148, 6, "#8a4a38")
-    c.fillStyle = "#e8c98e"
-    c.fillRect(240, 362, 460, 18)
-    for (let i = 0; i < 4; i++) box(c, 262 + i * 106, 394, 96, 112, 4, "#6d342b")
-    box(c, 280, 306, 100, 58, 12, "#2b2a33")
-    box(c, 272, 298, 116, 14, 7, "#4a4a56")
-    for (const x of [266, 394]) box(c, x - 8, 322, 16, 10, 4, "#4a4a56")
-    poly(c, "#f7efdc", 456, 346, 520, 350, 516, 366, 452, 362)
-    for (let i = 0; i < 3; i++) limb(c, "#8a8a92", 1.6, 464, 351 + i * 4, 506, 353 + i * 4)
-    oval(c, 600, 350, 54, 12, "#b9c8cc")
-    for (let i = 0; i < 2; i++) blob(c, i ? "#6f8f98" : "#8fb0b8", `M${562 + i * 10} ${344 - i * 12}C${580 + i * 10} ${328 - i * 12} ${616 + i * 10} ${330 - i * 12} ${632 + i * 10} ${342 - i * 12}L${650 + i * 10} ${332 - i * 12} ${648 + i * 10} ${354 - i * 12} ${632 + i * 10} ${346 - i * 12}C${616 + i * 10} ${358 - i * 12} ${580 + i * 10} ${358 - i * 12} ${562 + i * 10} ${344 - i * 12}Z`)
-    box(c, 780, 150, 150, 372, 6, "#5a2c25")
-    box(c, 792, 162, 126, 356, 4, "#b5613c")
-    box(c, 806, 180, 98, 120, 4, "#9fc0bf")
-    box(c, 862, 346, 30, 52, 5, "#e8b64c")
-    disc(c, 877, 366, 6, "#2a1a1c")
-    c.fillStyle = "#2a1a1c"
-    c.fillRect(874, 366, 6, 16)
-    for (let i = 0; i < 24; i++) limb(c, "#4a3424", 3, 600 + i * 11, 520 + Math.sin(i / 4) * 8, 607 + i * 11, 530 + Math.sin(i / 4) * 8)
-    c.strokeStyle = "#1c1416"
-    c.lineWidth = 4
-    for (const x of [200, 228]) {
-      c.beginPath()
-      c.arc(x, 506, 11, 0, TAU)
-      c.stroke()
-    }
-    limb(c, "#1c1416", 4, 211, 504, 217, 504)
-    limb(c, "#1c1416", 4, 189, 504, 176, 514)
-    limb(c, "#fff", 1.5, 222, 498, 234, 512)
-  },
-  museum(c, r) {
-    for (let i = 0; i < 6; i++) {
-      const x = 40 + i * 176
-      box(c, x - 18, 0, 36, 450, 0, "#3a4f68")
-      box(c, x - 26, 60, 52, 12, 2, "#4d6682")
-    }
-    box(c, 220, 130, 160, 120, 2, "#e8b64c")
-    box(c, 230, 140, 140, 100, 0, "#d9c39a")
-    blob(c, "#4a3424", "M250 206 350 206 336 226 264 226Z")
-    blob(c, "#6a4e36", "M296 152 296 202 340 202Z")
-    limb(c, "#4a3424", 3, 294, 150, 294, 206)
-    box(c, 620, 170, 140, 100, 4, "#24323f")
-    box(c, 628, 178, 124, 84, 2, "#8fb0b8")
-    c.save()
-    c.translate(690, 222)
-    c.rotate(-.4)
-    box(c, -44, -7, 36, 14, 6, "#6d342b")
-    poly(c, "#e6edf0", -8, -6, 44, 0, -8, 7)
-    c.restore()
-    box(c, 410, 250, 140, 122, 4, "#e8b64c")
-    box(c, 418, 258, 124, 110, 2, "#12202c")
-    blob(c, "#93302a", "M436 366C440 338 520 338 526 366Z")
-    disc(c, 480, 324, 20, "#f3e4c3")
-    oval(c, 474, 317, 6, 4, "#fff")
-    poly(c, "rgba(230,240,245,.16)", 424, 262, 470, 262, 430, 340, 424, 340)
-    box(c, 396, 372, 168, 150, 4, "#6d342b")
-    box(c, 448, 412, 64, 56, 6, "#2a1a1c")
-    for (let i = 0; i < 9; i++) disc(c, 462 + i % 3 * 18, 424 + Math.floor(i / 3) * 16, 5, "#e8b64c")
-    blob(c, "#5a2c25", "M120 430 240 430 226 452 186 452 190 522 168 522 172 452 132 452Z")
-    poly(c, "#f7efdc", 122, 414, 176, 424, 176, 436, 118, 426)
-    poly(c, "#efe3c6", 232, 414, 180, 424, 180, 436, 236, 426)
-    for (let i = 0; i < 3; i++) limb(c, "#8a8a92", 1.4, 190, 423 + i * 3, 224, 417 + i * 3)
-    limb(c, "#1c1416", 3, 222, 424, 250, 394)
-    box(c, 770, 446, 110, 10, 3, "#5a2c25")
-    for (const x of [780, 862]) box(c, x, 456, 8, 66, 2, "#3b1a17")
-    blob(c, "#f7efdc", "M794 420 822 420 816 446 800 446Z")
-    oval(c, 808, 421, 14, 4, "#3a2016")
-    blob(c, "#e8b64c", "M842 446 838 414 846 402 862 402 870 414 866 446Z")
-    limb(c, "#e8b64c", 5, 840, 418, 828, 412, 824, 404)
-    box(c, 890, 380, 58, 12, 4, "#93302a")
-    box(c, 934, 310, 12, 80, 4, "#5a2c25")
-    for (const x of [894, 936]) box(c, x, 392, 8, 130, 2, "#5a2c25")
-  }
-}
-const WALL = {bridal: ["#b5575c", "#5a2c25"], kitchen: ["#245553", "#8a7458"], museum: ["#2c3e54", "#1d2a3a"]}
-
 GAMES.case = ({view, ctl, beep, award, opt, L, chime, save, load}) => {
-  const C = CASES[opt.n], g = {score: ""}, say = talker({view, L, beep}), found = {}, broke = {}, all = Object.entries(C.clues), hidden = all.filter(([, q]) => q.at), lies = Object.entries(C.people).flatMap(([w, p]) => p.say.map((s, i) => s[2] ? [w, i] : 0).filter(Boolean))
-  let mode = "look", who = "", trust = 5, missed = 0, x = 480, y = 300, held = 1, now = 0, wide = 0, age = 0, seen = null, done = 0, S = 1, X = 0, Y = 0, talkAt = 0
+  const C = CASES[opt.n], g = {score: ""}, say = talker({view, L, beep, deep: 1}), E = land(), R = TAHQEEQ.room(E, C.room), K = R.K, s = R.s, found = {}, broke = {}, all = Object.entries(C.clues), hidden = all.filter(([, q]) => q.at), lies = Object.entries(C.people).flatMap(([w, p]) => p.say.map((s, i) => s[2] ? [w, i] : 0).filter(Boolean))
+  let mode = "look", who = "", trust = 5, missed = 0, now = 0, age = 0, seen = null, done = 0, cam = null, shot = "", fade = 1, goal = null, VP = null, steps = 0
   const F = (ar, en, next) => ["faisal", ar, en, next], caught = () => lies.every(([w, i]) => broke[w + i])
-  const room = document.createElement("canvas")
-  room.width = 1920
-  room.height = 1200
-  {
-    const c = room.getContext("2d"), r = seeded(opt.n + 3), [wall, floor] = WALL[C.room]
-    c.scale(2, 2)
-    c.fillStyle = wall
-    c.fillRect(0, 0, 960, 600)
-    c.fillStyle = floor
-    c.fillRect(0, 450, 960, 150)
-    const later = document.createElement("canvas")
-    later.width = 1920
-    later.height = 1200
-    const q = later.getContext("2d")
-    q.scale(2, 2)
-    ROOMS[C.room](q, r)
-    c.drawImage(later, 0, 0, 960, 600)
-    for (let i = 0; i < 24; i++) limb(c, "rgba(0,0,0,.14)", 2, r() * 960, 534 + r() * 60, r() * 960, 540 + r() * 60)
-    const d = c.getImageData(0, 0, 1920, 1200)
-    for (let i = 0; i < d.data.length; i += 4) {
-      const n = (r() - .5) * 17
-      for (let k = 0; k < 3; k++) d.data[i + k] += n
-    }
-    c.putImageData(d, 0, 0)
-  }
+  const me = {x: 0, z: 2, ry: Math.PI, walk: 0}, guests = Object.keys(C.people), row = [...guests, ...guests.includes(C.client) ? [] : [C.client]], spots = [...hidden.map(([k]) => ({k, at: K.spots[k]})), ...C.duds.map((d, i) => ({d, at: K.duds[i]}))]
+  const stand = w => mode === "look" ? w === C.client ? [2.6, .9, -.9] : null : [(row.indexOf(w) - (row.length - 1) / 2) * 1.25 * L(1, -1), C.room === "museum" ? .5 : -.5, (row.indexOf(w) - (row.length - 1) / 2) * -.16 * L(1, -1)]
   const collect = k => {
     found[k] = 1
     beep(880, .14)
@@ -223,7 +72,12 @@ GAMES.case = ({view, ctl, beep, award, opt, L, chime, save, load}) => {
     })
   }
   const board = () => {
-    mode = "ask"
+    seen = null
+    if (mode !== "ask") {
+      mode = "ask"
+      fade = 0
+      Object.assign(me, {x: -.2, z: 2.2, ry: Math.PI, walk: 0})
+    }
     who = ""
     const people = Object.keys(C.people)
     if (caught()) return say.say([F("الكذب كله انكشف. مين أخذها؟", "Every lie is out in the open. Who took it?", people.map(p => [...CAST[p].n, () => { accuse(p) }]))])
@@ -231,7 +85,7 @@ GAMES.case = ({view, ctl, beep, award, opt, L, chime, save, load}) => {
   }
   const meet = p => {
     who = p
-    talkAt = 0
+    seen = null
     const list = C.people[p].say
     setTimeout(() => done || say.say([...list.map((s, i) => [p, s[0], s[1]]), F("أي كلام فيه كذب؟", "Which statement is a lie?", [...list.map((s, i) => [(broke[p + i] ? "✓ " : "") + s[0], (broke[p + i] ? "✓ " : "") + s[1], () => { pick_(p, i) }]), ["أكلّم غيره", "Talk to someone else", () => { setTimeout(board) }]])]))
   }
@@ -289,29 +143,41 @@ GAMES.case = ({view, ctl, beep, award, opt, L, chime, save, load}) => {
       g.result = {title: L("القضية تعقدت", "The trail went cold"), text: L("ركّز على الكلام اللي يعارض الدليل", "Look for words the evidence contradicts"), win: false}
     })
   }
+  const reach = q => Math.hypot(q.at[0] - me.x, q.at[2] - me.z)
   const spot = () => {
-    for (const [k, q] of hidden) if (!found[k] && Math.hypot(q.at[0] - x, q.at[1] - y) < 46) return ["clue", k]
-    for (const d of C.duds) if (Math.hypot(d[0] - x, d[1] - y) < 46) return ["dud", d]
+    const near = spots.filter(q => !found[q.k] && reach(q) < (q.at[1] < .3 ? 1.05 : 1.5)).sort((a, b) => reach(a) - reach(b))
+    return near[0]
   }
   const poke = () => {
-    const s = spot()
-    if (!s) return beep(200, .05)
-    if (s[0] === "clue") collect(s[1])
-    else say.say([F(s[1][2], s[1][3])])
+    const q = spot()
+    goal = null
+    if (!q) return beep(200, .05)
+    seen = q
+    me.walk = 0
+    q.d ? say.say([F(q.d[2], q.d[3])]) : collect(q.k)
   }
-  g.act = () => say.act() || mode === "look" && poke()
+  const floorAt = (a, b) => {
+    const M = M4.inv(VP), f = z => {
+      const x = a / view.W * 2 - 1, y = 1 - b / view.H * 2, w = M[3] * x + M[7] * y + M[11] * z + M[15]
+      return [0, 1, 2].map(i => (M[i] * x + M[4 + i] * y + M[8 + i] * z + M[12 + i]) / w)
+    }, p = f(-1), q = f(1), k = p[1] / (p[1] - q[1])
+    return k > 0 ? [p[0] + (q[0] - p[0]) * k, p[2] + (q[2] - p[2]) * k] : null
+  }
+  g.act = () => say.act() || mode === "look" && !done && poke()
   g.dir = (a, b) => say.dir(a, b)
   g.tap = (a, b) => {
-    if (say.tap(a, b)) return
-    if (mode !== "look") return
-    x = clamp((a - X) / S, 0, 960)
-    y = clamp((b - Y) / S, 0, 600)
-    poke()
+    if (say.tap(a, b) || mode !== "look" || !VP || done) return
+    const q = spots.filter(q => !found[q.k]).map(q => [q, onScreen(VP, q.at, view.W, view.H)]).filter(([, p]) => p && Math.hypot(p[0] - a, p[1] - b) < 64).sort((m, n) => Math.hypot(m[1][0] - a, m[1][1] - b) - Math.hypot(n[1][0] - a, n[1][1] - b))[0]
+    if (q && q[0] === spot()) return poke()
+    const p = q ? [q[0].at[0], q[0].at[2] + .7] : floorAt(a, b)
+    if (p) goal = {x: clamp(p[0], -4.7, 4.7), z: clamp(p[1], -3.1, 3.2), q: q?.[0], t: 0}
   }
   g.step = dt => {
     now += dt
     age += dt
-    talkAt += dt
+    E.pace(dt)
+    fade = Math.min(1, fade + dt * 2.2)
+    if (!say.busy) seen = null
     say.step(dt)
     if (done) {
       done += dt
@@ -320,65 +186,99 @@ GAMES.case = ({view, ctl, beep, award, opt, L, chime, save, load}) => {
     }
     if (say.busy || mode !== "look") return
     const o = ctl(0, 1)
-    x = clamp(x + o.x * 330 * dt, 20, 940)
-    y = clamp(y + o.y * 330 * dt, 80, 580)
+    let dx = o.x, dz = o.y
+    if (Math.hypot(dx, dz) > .2) goal = null
+    else if (goal) {
+      dx = goal.x - me.x
+      dz = goal.z - me.z
+      goal.t += dt
+      if (goal.q && spot() === goal.q) return poke()
+      if (Math.hypot(dx, dz) < .12 || goal.t > 6) goal = null
+    }
+    const l = Math.hypot(dx, dz)
+    if (l < .12) return me.walk = 0
+    const v = 2.7 * Math.min(1, goal ? 1 : l) * dt
+    let x = clamp(me.x + dx / l * v, -4.75, 4.75), z = clamp(me.z + dz / l * v, -3.15, 3.2)
+    for (const [a, b, r] of [...K.solid, [2.6, .9, .3]]) {
+      const d = Math.hypot(x - a, z - b), m = r + .28
+      if (d >= m) continue
+      x = a + (x - a) / d * m
+      z = b + (z - b) / d * m
+    }
+    me.x = x
+    me.z = z
+    me.walk += dt * 9.5
+    me.ry = angle(me.ry + angle(Math.atan2(dx, dz) - me.ry) * Math.min(1, dt * 11))
+    if (Math.floor(me.walk / Math.PI) === steps) return
+    steps = Math.floor(me.walk / Math.PI)
+    if (conf.sfx) note(86 + Math.random() * 14, .05, .02, "sine")
+  }
+  const frameOf = tall => {
+    const busy = say.busy, spk = say.who || (busy && who ? who : ""), side = L(1, -1)
+    if (seen && busy) {
+      const [x, y, z] = seen.at, low = y < .3
+      return ["seen" + seen.at, {eye: [x * .9 + (x > 0 ? -.45 : .45), y + (low ? 1 : .42), z + (low ? .95 : 1.25)], at: [x, y - (low ? .12 : .2), z], fov: .72, focus: seen.at}]
+    }
+    if (busy && spk || mode === "ask") {
+      const at = spk === "faisal" ? [me.x, me.z] : spk && stand(spk) || (who && mode === "ask" ? stand(who) : null)
+      if (at) {
+        const h = CAST[spk || who]?.h || 1, f = spk === "faisal", eye = f ? [at[0] + .7, 1.66, at[1] - 2] : [at[0] + .75, 1.28 * h + .38, at[1] + 2.15], p = [at[0], 1.2 * h + (h < .8 ? .05 : 0), at[1]]
+        return [(spk || who) + mode, {eye, at: beside(eye, p, tall ? 0 : side * (say.asks ? .3 : .1)), fov: tall ? .95 : .68, focus: [p[0], 1, p[2]]}]
+      }
+      const eye = [.2 + Math.sin(now * .2) * .3, 1.7, tall ? 6.2 : 4.6]
+      return ["wide" + mode, {eye, at: [tall ? 0 : side * .8, tall ? .7 : .78, -.5], fov: tall ? 1 : .74, focus: [0, 0, 0]}]
+    }
+    return ["look", {eye: [me.x * (tall ? .85 : .6), 3.25, me.z * .4 + (tall ? 5.6 : 4.9)], at: [me.x * (tall ? .95 : .78), .85, me.z * .55 - 1.1], fov: tall ? 1 : .78, focus: [me.x, 0, me.z - .8]}]
   }
   g.draw = (c, t) => {
-    const {W, H} = view, big = Math.max(W / 960, H / 600), tall = H > W
-    S = tall ? W / 960 * 1.9 : big
-    X = tall ? clamp(W / 2 - x * S, W - 960 * S, 0) : (W - 960 * S) / 2
-    Y = tall ? H * .16 : (H - 600 * S) / 2
-    c.fillStyle = "#120e16"
-    c.fillRect(0, 0, W, H)
-    c.save()
-    c.translate(X, Y)
-    c.scale(S, S)
-    c.drawImage(room, 0, 0, 960, 600)
-    if (mode === "look") {
-      for (const [k, q] of hidden) if (found[k]) {
-        c.strokeStyle = "#f3c14e"
-        c.lineWidth = 3
-        c.beginPath()
-        c.arc(q.at[0], q.at[1], 34, 0, TAU)
-        c.stroke()
+    const {W, H} = view, tall = H > W, near = mode === "look" && !say.busy ? spot() : null, [name, to] = frameOf(tall)
+    s.clear()
+    s.t = now
+    s.fade = Math.min(fade, done ? Math.max(0, 1 - done * 1.4) : 1)
+    if (!cam || shot !== name && (shot !== "look" || !name.startsWith("seen")) && !(shot.startsWith("seen") && name === "look")) cam = {...to}
+    shot = name
+    for (const k of ["eye", "at"]) cam[k] = lerp3(cam[k], to[k], .07)
+    cam.fov += (to.fov - cam.fov) * .07
+    cam.focus = to.focus
+    TAHQEEQ.dress(R, now)
+    const lens = seen && say.busy
+    if (!lens && !name.startsWith("wide")) TAHQEEQ.detective(s, me, now, {act: near ? "lens" : say.who === "faisal" ? "talk" : "stand", talk: say.who === "faisal" ? .9 : 0, nod: near ? .15 : 0, look: mode === "ask" ? 0 : near ? 0 : Math.sin(now * .4) * .25})
+    for (const w of row) {
+      const p = stand(w)
+      if (!p) continue
+      const on = say.who === w, sly = w === C.culprit && caught(), idle = ["fold", "hip", "think", "stand"][(row.indexOf(w) + Math.floor(now / 7)) % 4]
+      folk(s, w, pose(p[0], 0, p[1], mode === "look" ? Math.atan2(me.x - p[0], me.z - p[1]) : p[2]), {t: now, seed: row.indexOf(w), act: on ? "talk" : sly ? "sad" : idle, talk: on ? .9 : 0, mood: sly || mode === "look" ? -1 : .2, look: on || who === w ? 0 : Math.sin(now * .5 + row.indexOf(w) * 2) * .35})
+    }
+    if (mode === "look") for (const q of spots) {
+      if (found[q.k]) continue
+      const k = Math.max(0, Math.sin(now * 1.7 + q.at[0] * 3)) ** 6, [x, y, z] = q.at
+      s.puff(x, y + .06, z + .12, .1 + k * .12, [2.6, 2, 1], .25 + k * .7, 1)
+      if (q === near) for (let i = 0; i < 20; i++) s.puff(x + Math.sin(i * .314 + now * 2) * .24, y + .05 + Math.cos(i * .314 + now * 2) * .24, z + .14, .035, [3, 2.1, .8], .9, 1)
+    }
+    VP = E.show(c, s, cam, W, H)
+    if (near) {
+      const p = onScreen(VP, [near.at[0], near.at[1] + .42, near.at[2]], W, H)
+      if (p) {
+        const a = near.k ? L(...C.clues[near.k].n) : L("افحص", "Examine")
+        c.font = "700 18px Plex,sans-serif"
+        const w = c.measureText(a).width + 40, x = clamp(p[0], w / 2 + 8, W - w / 2 - 8)
+        box(c, x - w / 2, p[1] - 18, w, 36, 18, "rgba(18,14,22,.86)")
+        words(c, a, x, p[1] + 1, 18, "#f3c14e", 700)
       }
-      c.save()
-      c.beginPath()
-      c.rect(-1000, -1000, 4000, 4000)
-      c.arc(x, y, 62, 0, TAU, true)
-      c.fillStyle = "rgba(12,8,18,.28)"
-      c.fill()
-      c.restore()
-      const s = spot()
-      c.strokeStyle = s ? "#f3c14e" : "#f3e4c3"
-      c.lineWidth = s ? 8 : 6
-      c.beginPath()
-      c.arc(x, y, 62 + (s ? Math.sin(t * 8) * 2 : 0), 0, TAU)
-      c.stroke()
-      limb(c, "#2a1a1c", 15, x + 46, y + 46, x + 96, y + 96)
-      limb(c, "#93302a", 8, x + 52, y + 52, x + 94, y + 94)
     }
-    c.restore()
-    if (mode === "ask") {
-      c.fillStyle = "rgba(18,14,22,.72)"
-      c.fillRect(0, 0, W, H)
-      const list = Object.keys(C.people), s = Math.min(H * .62, W * .62)
-      list.forEach((p, i) => {
-        if (who && p !== who) return
-        const a = who ? tall ? W / 2 : L(W * .2, W * .8) : W * (i + 1) / 4, b = H * (who ? tall ? .48 : .9 : tall ? .42 : .335)
-        person(c, a, b, who ? s * 1.05 : Math.min(H * (tall ? .3 : .23), W * .34), p, {t, face: L(1, -1), talk: say.who === p, smile: 0})
-        if (!who) words(c, L(...CAST[p].n), a, b + 22, Math.min(19, W / 26), "#f3e4c3", 700)
-      })
+    if (mode === "ask" && !who && say.asks) for (const p of guests) {
+      const q = onScreen(VP, [stand(p)[0], (CAST[p].h || 1) * 1.72 + .16, stand(p)[1]], W, H)
+      if (q) words(c, L(...CAST[p].n), q[0], q[1], Math.min(19, W / 26), "#f3e4c3", 700)
     }
-    const y0 = tall ? 88 : 30
-    if (age > 3 || mode === "ask") {
+    const y0 = (tall ? 88 : 30) + (say.busy ? 30 : 0)
+    if (age > 4.2 || mode === "ask") {
       const n = all.filter(([k]) => found[k]).length
       box(c, W / 2 - 150, y0 - 19, 300, 38, 19, "rgba(18,14,22,.82)")
       words(c, L(`الأدلة ${n} من ${all.length}`, `Clues ${n} of ${all.length}`), W / 2 + L(72, -72), y0 + 1, 17, "#f3e4c3", 700)
       for (let i = 0; i < 5; i++) disc(c, W / 2 + L(-124 + i * 24, 28 + i * 24), y0, 7, i < trust ? "#d5392c" : "rgba(243,228,195,.2)")
     }
     if (mode === "look" && !say.busy) {
-      const s = L("حرّك العدسة واضغط على أي شي يلفت نظرك", "Move the lens and press on anything that catches your eye")
+      const s = touchy() ? L("اضغط على أي شي يلفت نظرك وفيصل يروح له", "Tap anything that catches your eye") : L("امش بالأسهم أو WASD، وافحص بمسطرة المسافة", "Walk with the arrows or WASD, examine with Space")
       c.font = "700 18px Plex,sans-serif"
       const w = Math.min(W - 16, c.measureText(s).width + 40), px = Math.min(18, W / 25)
       box(c, W / 2 - w / 2, H - 58, w, 38, 19, "rgba(18,14,22,.82)")
@@ -388,10 +288,15 @@ GAMES.case = ({view, ctl, beep, award, opt, L, chime, save, load}) => {
     say.draw(c)
   }
   say.say(C.open)
-  g.peek = () => ({say, C, found, broke, collect, board, prove, accuse, lies, mode, trust, at: (a, b) => { x = a; y = b }})
+  g.peek = () => ({say, C, found, broke, collect, board, prove, accuse, lies, mode, trust, at: k => { const q = spots.find(q => q.k === k); me.x = q.at[0]; me.z = q.at[2] + .8 }, me, spots, spot})
   return g
 }
-MENU.case = (_, {load}) => {
-  const s = load("solved") || {}
-  return {text: ["دوّر الأدلة، واكشف مين يكذب، وحل القضية", "Find the clues, catch the lies and close the case"], grid: 3, now: Math.min(Object.keys(s).length, CASES.length - 1), picks: CASES.map((q, i) => ({label: String(i + 1), sub: q.name, off: i > 0 && !s[i - 1], opt: {n: i}, stars: s[i] || 0}))}
+MENU.case = (path, o) => {
+  const s = o.load("solved") || {}
+  return menuOf("case", path, o, {
+    text: ["دوّر الأدلة، واكشف مين يكذب، وحل القضية", "Find the clues, catch the lies and close the case"],
+    now: Math.min(Object.keys(s).length, CASES.length - 1),
+    picks: CASES.map((q, i) => ({label: q.name, sub: i > 0 && !s[i - 1] ? ["مقفولة", "Locked"] : s[i] ? s[i] === 3 ? ["محلولة بدون غلطة", "Solved without a mistake"] : ["محلولة", "Solved"] : [`القضية ${i + 1}`, `Case ${i + 1}`], off: i > 0 && !s[i - 1], opt: {n: i}})),
+    how: [["المشي", "Walk", "الأسهم أو WASD", "Arrows or WASD"], ["الفحص", "Examine", "مسطرة المسافة أو Enter", "Space or Enter"], ["الاستجواب", "Question", "اختر الكلام اللي فيه كذب", "Pick the statement that is a lie"], ["الإثبات", "Prove it", "اختر الدليل اللي يكشفه", "Pick the clue that breaks it"], ["الثقة", "Trust", "خمس غلطات وتخسر القضية", "Five mistakes and you lose the case"]]
+  })
 }

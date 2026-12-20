@@ -129,22 +129,15 @@ function dish(c, k, x, y, s, adds) {
   } else adds?.forEach((a, i) => food(c, a, (i - (adds.length - 1) / 2) * 13, 1, 21))
   c.restore()
 }
-function hung(c, x, y, s) {
-  limb(c, "#2a1220", s * .06, x, 0, x, y)
-  glow(c, x, y + s * .5, s * 3.4, "#ffb55e", .65)
-  box(c, x - s * .36, y, s * .72, s, s * .26, "#ffdf9a")
-  for (const d of [-.1, .9]) box(c, x - s * .46, y + s * d, s * .92, s * .2, s * .1, "#c98a3a")
-}
-
 GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
-  const g = {score: ""}, n = opt.n, day = DAYS[opt.day], say = talker({view, L, beep}), fx = sparks(), today = day.dishes.map(k => ({k, ...DISHES[k]})), goods = [...new Set(today.flatMap(d => [...d.pot || [], ...d.add]).map(x => x.replace("+", "")))], few = [1, 1.45, 1.75, 2][n - 1], marks = [1, 1.5, 2.1].map(v => Math.round(day.goal * few * v / 5) * 5), goal = marks[0], stock = [...goods], shade = document.createElement("canvas")
-  let left = 150, coins = 0, served = 0, lost = 0, stage = "pre", ready = 3.4, wait = 1, orders = [], age = 0, now = 0, shown = 0, turn = 0, pops = [], S = 60, X = 0, Y = 0
+  const g = {score: ""}, n = opt.n, day = DAYS[opt.day], say = talker({view, L, beep, deep: 1}), E = land(), R = MATBAKH.room(E, opt.day === undefined ? 0 : day.map), s = R.s, fx = [], today = day.dishes.map(k => ({k, ...DISHES[k]})), goods = [...new Set(today.flatMap(d => [...d.pot || [], ...d.add]).map(x => x.replace("+", "")))], few = [1, 1.45, 1.75, 2][n - 1], marks = [1, 1.5, 2.1].map(v => Math.round(day.goal * few * v / 5) * 5), goal = marks[0], stock = [...goods]
+  let left = 150, coins = 0, served = 0, lost = 0, stage = "pre", ready = 3.4, wait = 1, orders = [], age = 0, now = 0, shown = 0, turn = 0, pops = [], people = [], cam = null
   const cells = KITCHENS[day.map].map((r, y) => [...r].map((q, x) => {
     if (q === "?") q = stock.shift() || "#"
     return {q, x, y, solid: q !== ".", item: null, pot: q === "F" ? [] : null, t: 0}
   }))
   const solid = (x, y) => cells[y]?.[x]?.solid ?? true
-  const chefs = Array.from({length: n}, (_, i) => ({i, who: CREW[i], x: [2, 8, 3, 7][i] + .5, y: [4, 4, 5, 5][i] + .5, fx: 0, fy: 1, face: 1, walk: 0, item: null, a: 1}))
+  const chefs = Array.from({length: n}, (_, i) => ({i, who: CREW[i], x: [2, 8, 3, 7][i] + .5, y: [4, 4, 5, 5][i] + .5, fx: 0, fy: 1, ry: 0, walk: 0, item: null, a: 1}))
   const recipe = pot => today.find(d => d.pot && bag(d.pot) === bag(pot))
   const fits = pot => new Set(pot).size === pot.length && today.some(d => d.pot && pot.every(x => d.pot.includes(x)))
   const garnish = (plate, f) => {
@@ -165,6 +158,42 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
     }
     return best
   }
+  const spark = (x, y, n, c) => {
+    const [a, b] = MATBAKH.at(x, y)
+    for (let i = 0; i < n; i++) fx.push({p: [a, 1.2, b], v: [(Math.random() - .5) * 2.4, 1.6 + Math.random() * 2, (Math.random() - .5) * 2.4], t: 0, c})
+  }
+  const leave = (o, fed) => {
+    const p = people.find(p => p.o === o)
+    if (!p) return
+    p.o = null
+    p.fed = fed
+    p.seat = fed ? MATBAKH.seats.findIndex((_, i) => !people.some(q => q.seat === i)) : -1
+    p.dish = o.d.k
+    p.t = 0
+  }
+  const crowd = dt => {
+    for (const o of orders) if (!people.some(p => p.o === o)) {
+      people = people.filter(p => p.who !== o.who)
+      people.push({o, who: o.who, x: 9.5, z: -5.2, ry: -1.5, walk: 0, seat: -1, t: 0})
+    }
+    const line = people.filter(p => p.o)
+    for (const p of people) {
+      p.t += dt
+      const i = line.indexOf(p), chair = p.seat >= 0 && p.t < 24 ? MATBAKH.seats[p.seat] : null, mid = (R.gap[0] + R.gap[1]) / 2, [tx, tz] = p.o ? [mid + (i - (line.length - 1) / 2) * .82, -3.95] : chair ? [chair[0], p.x > chair[0] - .2 && p.x < chair[0] + .2 ? chair[1] : -5] : [10.5, -5.2], dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz)
+      p.sit = chair && d < .08
+      if (d > .08) {
+        const v = Math.min(d, dt * 2.6)
+        p.x += dx / d * v
+        p.z += dz / d * v
+        p.walk += dt * 9
+        p.ry += angle(Math.atan2(dx, dz) - p.ry) * Math.min(1, dt * 8)
+      } else {
+        p.walk = 0
+        p.ry += angle((p.sit ? chair[2] > 0 ? Math.PI / 2 : -Math.PI / 2 : 0) - p.ry) * Math.min(1, dt * 7)
+      }
+    }
+    people = people.filter(p => p.o || p.x < 10.2)
+  }
   const serve = (u, q) => {
     const d = made(u.item), o = d && orders.filter(o => o.d.k === d.k).sort((a, b) => a.t - b.t)[0]
     if (!o) {
@@ -177,7 +206,8 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
     orders = orders.filter(x => x !== o)
     u.item = null
     pop(q.x + .5, q.y, "+" + pay, "#ffe07a")
-    fx.add(X + (q.x + .5) * S, Y + q.y * S, 16, "#ffd45a", 170, .8)
+    spark(q.x + .5, q.y + .5, 18, [4, 2.6, .7])
+    leave(o, 1)
     beep(780, .1)
     setTimeout(() => beep(1040, .16), 90)
     if (!orders.length) wait = Math.min(wait, 1.5)
@@ -277,12 +307,14 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
       o.in = Math.min(1, o.in + dt * 4)
       if (o.t > 0) continue
       lost++
+      leave(o, 0)
       coins = Math.max(0, coins - 10)
       beep(150, .35)
       pop(5.5, 1, L("زبون راح زعلان", "A guest left upset"), "#ff8a7a")
     }
     orders = orders.filter(o => o.t > 0)
     for (const q of cells.flat()) {
+      q.busy = 0
       const d = q.q === "F" && !q.burnt && recipe(q.pot), was = q.t
       if (!d) continue
       q.t += dt / 7
@@ -305,7 +337,6 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
       const vx = k.x / Math.max(1, m), vy = k.y / Math.max(1, m), a = u.x + vx * 4 * dt, b = u.y + vy * 4 * dt, slip = v => clamp(Math.floor(v) + .5 - v, -dt * 2, dt * 2)
       u.fx = k.x / m
       u.fy = k.y / m
-      if (Math.abs(vx) > .2) u.face = Math.sign(vx)
       u.walk += dt * 13
       if (clear(a, u.y)) u.x = a
       else if (!vy) u.y += slip(u.y)
@@ -316,9 +347,15 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
     u.a = k.a
     const q = aim(u), was = q?.t
     u.cut = k.a && !u.item && q?.q === "B" && CUTS.includes(q.item)
+    const want = u.cut ? Math.atan2(q.x + .5 - u.x, q.y + .5 - u.y) : Math.atan2(u.fx, u.fy)
+    u.ry = angle(u.ry + angle(want - u.ry) * Math.min(1, dt * 14))
     if (!u.cut) return
+    q.busy = 1
     q.t += dt / 1.1
-    if (Math.floor(q.t * 6) > Math.floor(was * 6)) beep(260 + Math.random() * 60, .03)
+    if (Math.floor(q.t * 6) > Math.floor(was * 6)) {
+      beep(260 + Math.random() * 60, .03)
+      spark(q.x + .5, q.y + .5, 2, {tomato: [.8, .12, .08], cucumber: [.3, .7, .2], onion: [.8, .5, .7], chicken: [.9, .55, .42]}[q.item])
+    }
     if (q.t < 1) return
     q.item += "+"
     beep(760, .1)
@@ -327,7 +364,14 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
     now += dt
     age += dt
     say.step(dt)
-    fx.step(dt)
+    E.pace(dt)
+    for (const f of fx) {
+      f.t += dt
+      f.v[1] -= 7 * dt
+      for (let i = 0; i < 3; i++) f.p[i] += f.v[i] * dt
+    }
+    for (let i = fx.length; i--;) if (fx[i].t > .8) fx.splice(i, 1)
+    crowd(dt)
     pops = pops.filter(p => (p.t += dt) < 1.3)
     if (stage !== "play") return
     if (ready <= 0) return tick(dt)
@@ -335,93 +379,15 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
     ready -= dt
     if (Math.ceil(ready) < was) beep(ready > .5 ? 440 : 880, .12)
   }
-  const carried = (c, it, x, y, s) => it.plate ? dish(c, it.pot || "", x, y, s * 1.15, it.add) : food(c, it, x, y, s)
   const bar = (c, x, y, w, v, color) => {
     box(c, x - w / 2, y, w, 7, 4, "rgba(10,12,24,.75)")
     if (v > .02) box(c, x - w / 2 + 1, y + 1, (w - 2) * clamp(v, 0, 1), 5, 3, color)
-  }
-  const station = (c, q, t) => {
-    const x = X + q.x * S, y = Y + q.y * S, m = x + S / 2, cy = y + S * .24, o = S / 60, front = q.y === 6 || !solid(q.x, q.y + 1)
-    box(c, x, y - S * .18, S, S * 1.18, S * .08, "#8a5230")
-    if (front) {
-      box(c, x, y + S * .72, S, S * .28, S * .05, "#24636b")
-      for (let i = 0; i < 4; i++) stitch(c, x + i * S / 4, y + S * .735, S / 4, "#f2c14e", "#24636b")
-    }
-    box(c, x, y - S * .2, S, S * .92, S * .08, "#f0cf9f")
-    box(c, x + S * .05, y - S * .16, S * .9, S * .8, S * .07, "#e6bf88")
-    if (goods.includes(q.q)) {
-      box(c, x + S * .09, y - S * .12, S * .82, S * .72, S * .1, "#9c6236")
-      box(c, x + S * .15, y - S * .06, S * .7, S * .6, S * .07, "#6a3d20")
-      for (const [a, b] of [[-.15, .02], [.16, 0], [0, .17]]) food(c, q.q, m + a * S, y + S * (b + .14), S * .4)
-    } else if (q.q === "B") {
-      box(c, x + S * .1, y - S * .06, S * .8, S * .6, S * .1, "#fbe9c6")
-      box(c, x + S * .1, y + S * .48, S * .8, S * .08, S * .04, "#caa06a")
-      limb(c, "#cfd6e2", 5 * o, x + S * .78, y + S * .05, x + S * .78, y + S * .28)
-      limb(c, "#3a2a24", 5 * o, x + S * .78, y + S * .34, x + S * .78, y + S * .44)
-    } else if (q.q === "F") {
-      box(c, x + S * .06, y - S * .12, S * .88, S * .74, S * .1, "#3a3d4c")
-      if (q.pot.length) for (let i = 0; i < 5; i++) glow(c, x + S * (.22 + i * .14), y + S * (.5 + Math.sin(t * 14 + i * 2) * .02), S * .15, "#ff8a2d", .9)
-      oval(c, m, y + S * .28, S * .36, S * .25, "#8b93a7")
-      box(c, m - S * .36, y + S * .06, S * .72, S * .22, 0, "#8b93a7")
-      oval(c, m, y + S * .07, S * .36, S * .21, "#c3cad8")
-      oval(c, m, y + S * .08, S * .3, S * .165, q.burnt ? "#17120f" : q.done ? q.done.top : q.pot.length ? "#9a6234" : "#4a4f60")
-      for (const d of [-1, 1]) limb(c, "#c3cad8", 5 * o, m + S * .37 * d, y + S * .12, m + S * .46 * d, y + S * .12)
-      if (!q.done && !q.burnt) q.pot.forEach((f, i) => food(c, f, m + (i - (q.pot.length - 1) / 2) * S * .2, y + S * .06, S * .28))
-      if (q.t || q.burnt) for (let i = 0; i < 3; i++) {
-        const p = (t * .7 + i / 3) % 1
-        disc(c, m + Math.sin(t * 2 + i * 2) * S * .12, y - p * S * .7, S * (.07 + p * .1), q.burnt || q.t > 2 ? `rgba(40,36,40,${.5 * (1 - p)})` : `rgba(255,255,255,${.3 * (1 - p)})`)
-      }
-    } else if (q.q === "P") for (let i = 0; i < 4; i++) {
-      oval(c, m, cy + S * (.1 - i * .065), S * .33, S * .2, "#aab6ca")
-      oval(c, m, cy + S * (.08 - i * .065), S * .33, S * .2, "#fff")
-    } else if (q.q === "W") {
-      box(c, x, y - S * .2, S, S * .92, 0, "#d8434e")
-      for (let i = 0; i < 3; i++) box(c, x + S * (i / 3 + .02), y - S * .2, S * .14, S * .92, 0, "#fff3e0")
-      oval(c, m, cy, S * .22, S * .15, "#e0b050")
-      disc(c, m, cy - S * .09, S * .05, "#fff3c4")
-    } else if (q.q === "X") {
-      oval(c, m, cy, S * .32, S * .24, "#565c70")
-      oval(c, m, cy, S * .25, S * .17, "#1d202c")
-    }
-    if (q.item) carried(c, q.item, m, cy, S * .56)
-  }
-  const chef = (c, u) => {
-    const x = X + u.x * S, b = Y + (u.y + .3) * S, kid = CAST[u.who].h < .8
-    if (n > 1) {
-      c.strokeStyle = TEAM[u.i]
-      c.lineWidth = 3
-      c.beginPath()
-      c.ellipse(x, b, S * .34, S * .13, 0, 0, TAU)
-      c.stroke()
-    }
-    person(c, x, b, S * (kid ? 1.8 : 1.5), u.who, {face: u.face, walk: u.walk, t: now, hold: !!u.item || u.cut})
-    if (u.item) carried(c, u.item, x + u.face * S * .12, b - S * (kid ? .5 : .68), S * .5)
-  }
-  const night = (c, W, H) => {
-    shade.width = Math.ceil(W / 2)
-    shade.height = Math.ceil(H / 2)
-    const d = shade.getContext("2d")
-    d.scale(.5, .5)
-    d.fillStyle = "rgba(6,5,20,.86)"
-    d.fillRect(0, 0, W, H)
-    d.globalCompositeOperation = "destination-out"
-    const lamp = (x, y, r) => {
-      const q = d.createRadialGradient(x, y, 0, x, y, r)
-      q.addColorStop(0, "#000")
-      q.addColorStop(.5, "rgba(0,0,0,.8)")
-      q.addColorStop(1, "rgba(0,0,0,0)")
-      d.fillStyle = q
-      d.fillRect(x - r, y - r, r * 2, r * 2)
-    }
-    for (const u of chefs) lamp(X + u.x * S, Y + u.y * S, S * (2.5 + Math.sin(now * 7 + u.i) * .05))
-    for (const q of cells.flat()) if ("FW".includes(q.q)) lamp(X + (q.x + .5) * S, Y + (q.y + .3) * S, S * 1.6)
-    c.drawImage(shade, 0, 0, W, H)
   }
   const hud = (c, W, small) => {
     shown += (coins - shown) * .12
     const top = small ? 74 : 8, w = small ? Math.min(108, (W - 20) / 4 - 4) : 118, hh = small ? 112 : 106, secs = Math.ceil(Math.max(0, left)), total = orders.length * (w + 8) - 8
     orders.forEach((o, i) => {
-      const x = W / 2 - total / 2 + i * (w + 8), y = top - (1 - o.in) * 130, low = o.t / o.max, tall = CAST[o.who].h || 1, need = [...o.d.pot || [], ...o.d.add], q = Math.min(26, (w - 12) / need.length)
+      const x = W / 2 - total / 2 + i * (w + 8), y = top - (1 - o.in) * 130, low = o.t / o.max, need = [...o.d.pot || [], ...o.d.add], q = Math.min(26, (w - 12) / need.length)
       box(c, x, y, w, hh, 14, low < .25 ? "#ffd9d0" : "#fff6e6")
       c.save()
       c.beginPath()
@@ -429,14 +395,14 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
       c.fillStyle = CAST[o.who].color
       c.fill()
       c.clip()
-      person(c, x + 25, y + 52 + 44 * tall, 46 / tall * (tall + 1), o.who, {t: now, floor: 0, smile: low < .3 ? -1 : 1})
+      c.drawImage(mug(o.who, low < .3 ? 2 : 0), x + 3, y + 3, 50, 50)
       c.restore()
       dish(c, o.d.k, x + w - 34, y + 28, 46)
       need.forEach((f, j) => food(c, f, x + w / 2 + (j - (need.length - 1) / 2) * q, y + 69, 25))
       if (o.d.pot) box(c, x + w / 2 - need.length * q / 2, y + 83, o.d.pot.length * q, 3, 2, "#ff8a2d")
       bar(c, x + w / 2, y + hh - 14, w - 16, low, low < .25 ? "#ff4d3d" : low < .5 ? "#ffb52e" : "#4fc46a")
     })
-    const a = small ? W / 2 - 74 : 78, b = small ? W / 2 + 74 : 78, y = small ? 210 : 34, v = small ? y : 78
+    const a = small ? W / 2 - 74 : L(78, W - 78), b = small ? W / 2 + 74 : L(78, W - 78), y = small ? 210 : 34, v = small ? y : 78
     box(c, a - 62, y - 18, 124, 36, 18, left < 15 ? "#d8434e" : "rgba(12,8,20,.72)")
     words(c, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, a, y + 1, 21, "#fff", 700)
     box(c, b - 62, v - 18, 124, 36, 18, "rgba(12,8,20,.72)")
@@ -444,40 +410,64 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
     disc(c, b - 46, v, 8, "#ffc53d")
     for (let i = 0; i < 3; i++) disc(c, b + (i - 1) * 16, v + 28, 5, coins >= marks[i] ? "#ffc53d" : "rgba(0,0,0,.4)")
   }
+  const talk = new Set((day.pre || []).concat(day.post || []).map(l => l[0]).filter(w => w && !chefs.some(u => u.who === w)))
+  const spots = [[3.9, 4.3], [5, 4.6], [6.1, 4.3], [7.2, 4.6], [8.2, 4.3], [4.5, 3.6]].filter(([x, y]) => !solid(Math.floor(x), Math.floor(y))).slice(0, talk.size)
   g.draw = (c, t) => {
-    const {W, H} = view, small = W < 700, head = small ? 250 : 150
-    S = Math.min((W - 20) / 11, (H - head - 16) / 7.2)
-    X = (W - S * 11) / 2
-    Y = head + (H - head - S * 7) * (small ? .25 : .5)
-    sky(c, W, H, "#3a1a2e", "#7a3340", "#b2603f")
-    for (let i = 0; i < W / 30 + 1; i++) stitch(c, i * 30, Y - S * .3 - 34, 30, "#f2c14e", "#7a1f2e")
-    if (!small) for (const x of [X * .5, W - X * .5]) hung(c, x, H * .5, 46)
-    box(c, X - 10, Y - S * .3, S * 11 + 20, S * 7.5 + 12, 18, "rgba(20,8,18,.45)")
-    for (const q of cells.flat()) if (!q.solid) {
-      c.fillStyle = (q.x + q.y) % 2 ? "#d9b58e" : "#e6c9a3"
-      c.fillRect(X + q.x * S, Y + q.y * S, S + .6, S + .6)
+    const {W, H} = view, small = W < 700, tall = H > W, scene = stage !== "play", dark = day.dark && stage !== "pre"
+    s.clear()
+    s.t = now
+    s.fade = 1
+    s.mood = dark ? MATBAKH.dark : MATBAKH.evening
+    MATBAKH.glow(R, now, dark)
+    for (const q of cells.flat()) if (q.solid) MATBAKH.station(s, q, now, goods)
+    if (scene) [...talk].forEach((who, i) => {
+      const p = spots[i]
+      if (p) MATBAKH.chef(s, {i: i + 5, who, x: p[0], y: p[1], ry: say.who === who ? .1 : -.45}, now, {act: say.who === who ? "talk" : i % 2 ? "hip" : "stand", talk: say.who === who ? .9 : 0, look: say.who === who ? -.2 : -.35})
+    })
+    for (const u of chefs) {
+      const on = say.who === u.who
+      MATBAKH.chef(s, u, now, scene ? {act: on ? "talk" : "stand", talk: on ? .9 : 0, look: u.i ? 0 : .5} : {})
+      const [x, z] = MATBAKH.at(u.x, u.y)
+      if (n > 1) for (let i = 0; i < 18; i++) s.puff(x + Math.sin(i * .349) * .36, .04, z + Math.cos(i * .349) * .36, .07, rgb3(TEAM[u.i]).map(v => v * v * 2.4), .7, 1)
+      if (!dark) continue
+      const a = [x + Math.sin(u.ry + 1.3) * .34, .95, z + Math.cos(u.ry + 1.3) * .34]
+      s.put(SCENERY.lantern(), pose(a[0], a[1] - .4, a[2], u.ry, 0, Math.sin(now * 3) * .08, .62), [1, 1, 1], .4)
+      s.lamp([x, 1.9, z + .35], 5, [3.4, 2.1, 1])
     }
-    const hot = stage === "play" ? chefs.map(u => [u, aim(u)]) : []
-    for (let y = 0; y < 7; y++) {
-      for (const q of cells[y]) if (q.solid) station(c, q, t)
-      for (const [u, q] of hot) if (q?.y === y) {
-        c.strokeStyle = n > 1 ? TEAM[u.i] : "#fff"
-        c.lineWidth = 3
-        c.beginPath()
-        c.roundRect(X + q.x * S + 1.5, Y + (q.y - .2) * S + 1.5, S - 3, S * .92 - 3, S * .1)
-        c.stroke()
-      }
-      for (const u of chefs) if (Math.floor(u.y) === y) chef(c, u)
+    for (const p of people) {
+      const low = p.o ? p.o.t / p.o.max : 1, i = people.indexOf(p)
+      folk(s, p.who, pose(p.x, 0, p.z, p.ry, 0, 0, .92), {t: now, seed: i, walk: p.walk, sit: p.sit ? 1 : 0, act: p.sit ? Math.sin(now * 1.4 + i) > .2 ? "hold" : "talk" : p.walk ? "stand" : low < .3 ? "hip" : ["stand", "fold", "talk"][GUESTS.indexOf(p.who) % 3], mood: p.o ? low < .3 ? -1 : 1 : p.fed ? 1 : -1, look: p.o ? Math.sin(now * .5 + i * 2) * .3 : 0})
+      if (p.sit) MATBAKH.food(s, p.dish, pose(p.x + MATBAKH.seats[p.seat][2] * .95 / .5 * .5, .455, p.z + .1, i, 0, 0, 1.2))
     }
-    for (const q of cells.flat()) {
-      const x = X + (q.x + .5) * S, y = Y + (q.y - .42) * S
-      if (q.q === "F" && !q.burnt && q.t > 0) q.t < 1 ? bar(c, x, y, S * .8, q.t, "#7be08a") : words(c, q.t > 2 ? "!" : "✓", x, y + Math.sin(t * 9) * 3, S * .42, q.t > 2 ? "#ff5a4d" : "#8dff9d", 700)
+    if (!scene) for (const u of chefs) {
+      const q = aim(u)
+      if (!q) continue
+      const [x, z] = MATBAKH.at(q.x + .5, q.y + .5)
+      s.put(MATBAKH.bits().ring, pose(x, 0, z), n > 1 ? rgb3(TEAM[u.i]) : [1, .92, .7], .12)
+    }
+    for (const f of fx) s.puff(...f.p, .07 * (1 - f.t), f.c, 1 - f.t, f.c[0] > 1 ? 1 : 0)
+    const fov = .62, k = Math.tan(fov / 2), far = Math.max(6.4 / (k * W / H), (tall ? 6 : 4.55) / k), mid = chefs.reduce((a, u) => a + u.x - 5.5, 0) / n, want = scene ? {eye: [.4 + Math.sin(now * .12) * .4, 2.5, tall ? 8.6 : 6.1], at: [-.1, tall ? .4 : .85, .9], fov: .72} : {eye: [.5 + mid * .12, far * .74 + .4, far * .67 + .2], at: [.5 + mid * .06, 0, tall ? -2.2 : -.75], fov}
+    cam ||= {...want}
+    for (const j of ["eye", "at"]) cam[j] = lerp3(cam[j], want[j], .05)
+    cam.fov += (want.fov - cam.fov) * .05
+    const VP = E.show(c, s, {...cam, focus: [.5, 0, 0]}, W, H), on = (x, y, h) => {
+      const [a, b] = MATBAKH.at(x, y)
+      return onScreen(VP, [a, h, b], W, H) || [-99, -99]
+    }, S = clamp((W / 2 - on(5, 3, 0)[0]) * 2, 24, 90)
+    if (!scene) for (const q of cells.flat()) {
+      const [x, y] = on(q.x + .5, q.y + .5, q.q === "F" ? 1.62 : 1.35)
+      if (q.q === "F" && !q.burnt && q.t > 0) q.t < 1 ? bar(c, x, y, S * .8, q.t, "#7be08a") : words(c, q.t > 2 ? "!" : "✓", x, y + Math.sin(t * 9) * 3, S * .5, q.t > 2 ? "#ff5a4d" : "#8dff9d", 700)
       if (q.q === "B" && CUTS.includes(q.item) && q.t > 0) bar(c, x, y, S * .8, q.t, "#ffd45a")
     }
-    if (day.dark && stage !== "pre") night(c, W, H)
-    fx.draw(c)
-    for (const p of pops) words(c, p.text, clamp(X + p.x * S, 80, W - 80), Y + p.y * S - 20 - p.t * 34, p.text[0] === "+" ? 26 : 17, p.color, 700)
-    hud(c, W, small)
+    c.save()
+    c.shadowColor = "#000b"
+    c.shadowBlur = 8
+    for (const p of pops) {
+      const [x, y] = on(p.x, p.y + .5, 1.5 + p.t * .7)
+      words(c, p.text, clamp(x, 90, W - 90), y, p.text[0] === "+" ? 30 : 19, p.color, 700)
+    }
+    c.restore()
+    if (!scene || stage === "post" && !say.busy) hud(c, W, small)
     if (stage === "play" && ready > 0) words(c, ready > .5 ? String(Math.ceil(ready - .4)) : L("يلا", "Go"), W / 2, H * .55, 110, "#fff", 700)
     if (stage === "pre") title(c, view, L, age, L(`اليوم ${opt.day + 1}`, `Day ${opt.day + 1}`), L(...day.name), "")
     say.draw(c)
@@ -486,8 +476,12 @@ GAMES.kitchen = ({view, ctl, beep, award, opt, load, save, L, chime}) => {
   say.say(day.pre, () => stage = "play")
   return g
 }
-MENU.kitchen = ([n], {load, pads}) => {
-  const all = load("stars") || {}, done = Object.keys(all).length
-  return n ? {text: ["ستة أيام عشان ينجو مطعم الجدة حصة", "Six days to save Grandma Hessa's restaurant"], grid: 2, now: Math.min(done, 5), picks: DAYS.map((d, i) => ({label: String(i + 1), sub: d.name, off: i > done, opt: {n, day: i}, stars: all[i] || 0}))}
-    : {text: ["كم طبّاخ اليوم؟", "How many cooks today?"], picks: players(pads).map((p, i) => i ? p : {...p, sub: ["المطبخ كله عليك", "The whole kitchen is yours"]})}
+MENU.kitchen = (path, o) => {
+  if (path[0] !== "go") return menuOf("kitchen", path, o, {
+    text: ["ستة أيام عشان ينجو مطعم الجدة حصة", "Six days to save Grandma Hessa's restaurant"],
+    picks: players(o.pads).map((p, i) => ({...p, go: ["go", ...p.go], sub: i ? p.sub : ["المطبخ كله عليك", "The whole kitchen is yours"]})),
+    how: [["الحركة", "Move", "الأسهم أو WASD", "Arrows or WASD"], ["خذ أو حط", "Pick up or put down", "مسطرة المسافة أو Enter", "Space or Enter"], ["التقطيع", "Chop", "اضغط مطوّل عند اللوح", "Hold at the board"], ["الطبخ", "Cook", "حط المقادير في القدر وانتظر الصح", "Fill the pot and wait for the tick"], ["التقديم", "Serve", "صحن للشباك الأحمر", "Take a plate to the red counter"]]
+  })
+  const all = o.load("stars") || {}, done = Object.keys(all).length, n = path[1]
+  return {look: "main", text: ["اختر اليوم", "Pick a day"], now: Math.min(done, 5), picks: [...DAYS.map((d, i) => ({label: d.name, sub: i > done ? ["مقفول", "Locked"] : all[i] ? [`${all[i]} من 3 نجوم`, `${all[i]} of 3 stars`] : [`اليوم ${i + 1}`, `Day ${i + 1}`], off: i > done, opt: {n, day: i}})), {label: ["رجوع", "Back"], go: ["m"]}]}
 }

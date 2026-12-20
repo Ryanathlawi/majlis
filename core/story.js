@@ -184,7 +184,7 @@ function rows(c, text, px, max) {
   }
   return out
 }
-function talker({view, L, beep}) {
+function talker({view, L, beep, deep}) {
   let q = [], cur = null, shown = 0, at = 0, done, hits = [], open = 0, said = 0, now = 0, line = null
   const full = () => L(cur[1], cur[2]).length
   const next = () => {
@@ -289,7 +289,8 @@ function talker({view, L, beep}) {
         c.fillStyle = bg
         c.fill()
         c.clip()
-        person(c, a - (rtl ? -4 : 4), v + r + pic * 1.02 * (who.h || 1), pic * 2.25 / (who.h || 1) * (who.h ? (who.h + 1) / 2 : 1), cur[0], {face: rtl ? -1 : 1, t: now, talk: shown < full(), floor: 0, smile: cur[4] ?? 1})
+        if (deep) c.drawImage(mug(cur[0], shown < full() ? Math.sin(now * 19) > -.2 ? 1 : 0 : cur[4] < 0 ? 2 : 0), a - r - 13, v - r - 26, pic + 26, pic + 26)
+        else person(c, a - (rtl ? -4 : 4), v + r + pic * 1.02 * (who.h || 1), pic * 2.25 / (who.h || 1) * (who.h ? (who.h + 1) / 2 : 1), cur[0], {face: rtl ? -1 : 1, t: now, talk: shown < full(), floor: 0, smile: cur[4] ?? 1})
         c.restore()
         c.textAlign = rtl ? "right" : "left"
         c.font = `700 ${px - 2}px Plex, sans-serif`
@@ -311,13 +312,13 @@ function talker({view, L, beep}) {
           c.font = "600 18px Plex, sans-serif"
           const need = Math.max(...cur[3].map(q => c.measureText(L(q[0], q[1])).width)), w = Math.min(pw, Math.max(460, need + 56)), fs = Math.min(small ? 16 : 18, 18 * (w - 36) / need)
           cur[3].forEach(([ar, en], i) => {
-            const a = W / 2 - w / 2, b = top + i * (hh + 8), on = i === at
+            const a = deep && W > H ? L(W - w - 40, 40) : W / 2 - w / 2, b = top + i * (hh + 8), on = i === at
             hits.push([a, b, w, hh])
             box(c, a, b, w, hh, hh / 2, on ? "#fff" : "rgba(16,18,38,.92)")
             c.textAlign = "center"
             c.fillStyle = on ? "#10122a" : "#fff"
             c.font = `600 ${fs}px Plex, sans-serif`
-            c.fillText(L(ar, en), W / 2, b + hh / 2 + 1)
+            c.fillText(L(ar, en), a + w / 2, b + hh / 2 + 1)
           })
         } else {
           const a = rtl ? x + 24 : x + pw - 24, b = y + ph - 20 + Math.sin(now * 5) * 2.5
