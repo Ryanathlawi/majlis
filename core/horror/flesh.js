@@ -319,10 +319,128 @@ ACTS.nayef = {
     p.morph = .3 + b * .1
   }
 }
+ACTS.gharib = {
+  stand(p, t, f) {
+    const b = Math.sin(t * 1.3), q = Math.sin(t * .31 + f.seed)
+    BODY.bend(p, .02 + b * .008, q * .025)
+    BODY.arms(p, [.03, .05, -.4], [.02, .05, -.36])
+    BODY.claw(p, .34)
+    BODY.legs(p, .5 + q * .3, .035, 0)
+    p.tilt = q * .05
+    p.jaw = [p.talk * .2, 0, 0]
+    p.morph = f.mood || 0
+    p.soft = !f.mood
+  },
+  counter(p, t, f) {
+    ACTS.gharib.stand(p, t, f)
+    BODY.bend(p, .2 + Math.sin(t * 1.3) * .01, .03)
+    BODY.arms(p, [.55, .12, .05], [.55, .12, .05])
+    for (const s of "LR") p["wrist." + s] = [-.9, 0, 0]
+    BODY.claw(p, .1)
+  },
+  wave(p, t, f) {
+    const k = smooth01(f.since / .7)
+    ACTS.gharib.stand(p, t, f)
+    BODY.arms(p, [.03, .05, -.4], [.9 * k, .5 * k, 1.75 * k])
+    p["lowerarm01.R"] = [-1.6 * k, 0, Math.sin(t * 6) * .22 * k]
+    BODY.claw(p, .34, 0, "L")
+    BODY.claw(p, .08, 0, "R")
+  },
+  walk(p, t, f) {
+    const g = f.gait * 3.9, a = Math.sin(g)
+    BODY.bend(p, .05 + Math.sin(g * 2) * .012, a * .03, -a * .07)
+    BODY.legs(p, g, .36, .42)
+    BODY.arms(p, [-a * .3, .04, -.26 + Math.max(0, -a) * .2], [a * .3, .04, -.26 + Math.max(0, a) * .2])
+    BODY.claw(p, .4)
+    p.morph = f.mood || 0
+    p.soft = !f.mood
+  },
+  run(p, t, f) {
+    const g = f.gait * 2.5, a = Math.sin(g)
+    BODY.bend(p, .28 + Math.sin(g * 2) * .03, a * .05, -a * .15)
+    BODY.legs(p, g, .72, .9)
+    BODY.arms(p, [-a * .85, .07, 1.35], [a * .85, .07, 1.35])
+    BODY.claw(p, 1.1)
+    p.jaw = [.12, 0, 0]
+    p.morph = 1
+  },
+  search(p, t, f) {
+    const k = smooth01(f.since / 1.1), q = Math.sin(t * .8)
+    BODY.bend(p, .34 * k, .05 * q, .32 * q * k)
+    BODY.arms(p, [.08, .05, -.3], [.62 * k, .12, .3 * k])
+    BODY.claw(p, .4)
+    BODY.legs(p, .7, .12 * k, 0)
+    p.shake = q * .5 * k
+    p.tilt = q * .12
+    p.morph = f.mood || 0
+  },
+  listen(p, t, f) {
+    const k = smooth01(f.since / .9), q = Math.sin(t * .6)
+    ACTS.gharib.stand(p, t * .4, f)
+    BODY.bend(p, .07 * k, .04 * k)
+    p.shake = q * .35 * k
+    p.tilt = .2 * k
+    p.morph = f.mood || 0
+  },
+  lunge(p, t, f) {
+    const k = smooth01(f.since * 4.5), q = Math.sin(t * 19) * .025
+    BODY.bend(p, .24 * k + q, q)
+    BODY.arms(p, [1.42 * k, .12, .42 + q], [1.5 * k, .12, .36 - q])
+    BODY.claw(p, .5 * k)
+    BODY.legs(p, .6, .2, 0)
+    p.jaw = [.05 + k * .12, 0, 0]
+    p.morph = 1.15
+  },
+  pound(p, t, f) {
+    const q = Math.max(0, Math.sin(t * 5.4))
+    BODY.bend(p, .16 + q * .05)
+    BODY.arms(p, [1.1, .1, .9], [1.5, .06, .55 + (1 - q) * .8])
+    BODY.claw(p, .1, 0, "L")
+    BODY.claw(p, 1.3, 0, "R")
+    BODY.legs(p, .6, .12, 0)
+    p.morph = 1
+  }
+}
+ACTS.salem = {
+  stand(p, t, f) {
+    const b = Math.sin(t * 1.7)
+    BODY.bend(p, .2 + b * .014, -.03)
+    BODY.arms(p, [.06, .05, -.2], [.1, .05, -.1])
+    BODY.claw(p, .45)
+    BODY.legs(p, .5, .05, 0)
+    p.nod = .03
+    p.jaw = [p.talk * .2, 0, 0]
+    p.morph = f.mood || 0
+    p.soft = true
+  },
+  walk(p, t, f) {
+    const g = f.gait * 5, a = Math.sin(g)
+    BODY.bend(p, .24 + Math.sin(g * 2) * .015, a * .06, -a * .05)
+    BODY.legs(p, g, .26, .34, .5)
+    BODY.arms(p, [-a * .2, .05, -.2], [a * .14, .05, -.12])
+    BODY.claw(p, .45)
+    p.morph = f.mood || 0
+  },
+  sit(p, t, f) {
+    const b = Math.sin(t * 1.6)
+    BODY.bend(p, .22 + b * .015, .04)
+    BODY.arms(p, [.62, .05, .55], [.55, .08, .6])
+    BODY.claw(p, .4)
+    for (const [s, a, c] of [["L", -2.05, 1.95], ["R", -1.75, 1.3]]) {
+      p["upperleg01." + s] = [a, 0, 0]
+      p["lowerleg01." + s] = [c, 0, 0]
+    }
+    p.nod = -.04
+    p.jaw = [p.talk * .2, 0, 0]
+    p.morph = f.mood || 0
+    p.soft = true
+  }
+}
 function puppet(E, kind) {
   const d = HUMAN[kind], B = d.bones, ix = Object.fromEntries(B.map((b, i) => [b[0], i])), part = E.human(d), G = B.map(() => M4.id()), cur = {}
   part.pose = new Float32Array(183 * 4)
   part.on = false
+  part.alive = d.alive = /^(gharib|salem)$/.test(kind)
   const w0 = B[ix["wrist.L"]], u0 = B[ix["upperarm01.L"]], hang = Math.atan2(w0[2] - u0[2], u0[3] - w0[3]), hip = B[ix["upperleg01.L"]][3]
   const at = (n, o = [0, 0, 0]) => {
     const b = B[ix[n]], m = G[ix[n]], q = [b[2] + o[0], b[3] + o[1], b[4] + o[2]]
@@ -341,6 +459,11 @@ function puppet(E, kind) {
       const p = {hang, tilt: 0, talk: f.talk || 0, shake: 0, nod: 0, morph: 0, back: 0}
       ACTS[kind][act](p, t, f)
       const [yaw, pitch] = look, most = p.soft ? .55 : act === "crawl" ? 1 : 1.9, y = clamp(yaw, -most, most), rx = -clamp(pitch, -.5, .7)
+      if (d.alive) for (const [n, q] of [["upperarm01.L", 1], ["upperarm01.R", -1]]) p[n] = [...p[n].slice(0, 3), -.022 * q, -.014, 0]
+      if (d.alive) for (const [n, q] of [["L", 1], ["R", -1]]) for (const [b, k] of [["upperleg01.", -.085], ["foot.", .085]]) {
+        const v = p[b + n] || [0, 0, 0]
+        p[b + n] = [v[0], v[1] || 0, (v[2] || 0) + k * q, ...v.slice(3)]
+      }
       const sp = ["spine04", "spine03", "spine02", "spine01"].reduce((s, n) => s + (p[n]?.[0] || 0), 0) + (p.root?.[0] || 0) + (p.neck01?.[0] || 0) + (p.neck02?.[0] || 0)
       for (const [n, k] of [["neck01", .2], ["neck02", .2], ["neck03", .2], ["head", .4]]) {
         const q = p[n] || [0, 0, 0]

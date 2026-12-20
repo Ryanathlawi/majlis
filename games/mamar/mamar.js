@@ -360,7 +360,7 @@ const MAMAR = {
     const foot = Math.floor(it.gait * (big ? 2.55 : 4) / Math.PI)
     if (foot !== it.foot) {
       it.foot = foot
-      S.play("bare" + (1 + foot % 3), {p: [it.p[0], .05, it.p[2]], vol: big ? 1.7 : 1.25, rate: .78})
+      S.play((it.shoe || "bare") + (1 + foot % 3), {p: [it.p[0], .05, it.p[2]], vol: big ? 1.7 : 1.25, rate: .78})
     }
     for (const d of w.allDoors) if (!d.to && !d.locked && Math.hypot(d.mid[0] - it.p[0], d.mid[2] - it.p[2]) < .95) d.open(true, big ? 1.4 : .5)
     return s

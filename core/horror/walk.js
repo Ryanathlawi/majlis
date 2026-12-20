@@ -900,7 +900,7 @@ function walker(api, LEVEL) {
   const hud_ = (c, W, H) => {
     const s = Math.min(1, W / 720), rtl = L(true, false), ink = "#e9e2d2"
     c.save()
-    if (w.only) {
+    if (w.only && !w.only.bare) {
       const n = 9, h = H / n
       for (let i = 0; i < n; i++) {
         const q = c.createLinearGradient(0, i * h, 0, i * h + h)

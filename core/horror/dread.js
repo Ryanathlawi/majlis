@@ -110,7 +110,7 @@ s*=mix(.22,1.,ao);
 #endif
 #ifndef FLESH
 if(MIR<.5&&wet>0.){vec2 z=gl_FragCoord.xy/RES+N.xz*vec2(.06,.10)*(1.-pud*.6);float fr=.04+.96*pow(1.-max(dot(N,V),0.),5.);s+=textureLod(RF,z,clamp(ro*6.5,0.,5.)).rgb*fr*mix(.55,1.,pud)*(1.-ro*.7);}
-if(X.y>0.){float q=X.w>0.5?LI[int(X.w+.5)-1]:1.;s+=C*X.y*q*(.75+.25*a.r);}
+if(X.y>0.){float q=X.w>0.5?LI[int(X.w+.5)-1]:1.;s+=C*X.y*q*(l>15.5?a.rgb:vec3(.75+.25*a.r));}
 #endif
 float D0=length(EYE-P);float fg=1.-exp(-D0*DENS);s=mix(s,FOG,fg);
 o=vec4(s,1);}`
@@ -485,7 +485,7 @@ function engine() {
       if (!shadow) {
         gl.uniform1f(f.u.SHINE, o.shine || 0)
         gl.uniform1f(f.u.WETF, o.wet || 0)
-        gl.uniform1f(f.u.PALE, Math.min(.72, o.morph || 0))
+        gl.uniform1f(f.u.PALE, o.alive ? 0 : Math.min(.72, o.morph || 0))
         bind(7, T2, o.skin)
         gl.uniform1i(f.u.SK, 7)
       }
