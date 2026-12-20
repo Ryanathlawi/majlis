@@ -25,12 +25,27 @@ const wide = it => it.coverImg ||= Object.assign(new Image, {onload: () => {
   behind.sign = ""
   wake()
 }, src: `assets/c/${it.key}.webp`})
+const footage = Object.assign(document.createElement("video"), {muted: true, loop: true, playsInline: true, preload: "auto"})
+const moves = it => !!it && it.group !== "project"
+function film(it) {
+  if (footage.it !== it) {
+    footage.it = it
+    clearTimeout(footage.late)
+    footage.removeAttribute("src")
+    footage.load()
+    footage.late = setTimeout(() => {
+      footage.src = `assets/c/${it.key}.mp4`
+      footage.play().catch(() => {})
+    }, 250)
+  } else if (footage.paused && footage.readyState > 1) footage.play().catch(() => {})
+  return footage.readyState > 1 ? footage : wide(it)
+}
 function paint(it, c, w, h, t) {
   if (it.group === "project") return projectArt(it, c, w, h, t)
   if (it.live) return it.live(c, w, h, t, w > h * 1.2 ? w * side(.32) : w / 2)
   c.fillStyle = it.c[0]
   c.fillRect(0, 0, w, h)
-  cover(wide(it), c, w, h, t)
+  cover(t === 1 ? wide(it) : film(it), c, w, h, t)
 }
 function picture(it) {
   if (it.art) return h("img", {src: it.art, alt: "", className: "pic", draggable: false})
@@ -837,7 +852,7 @@ function frame(now) {
   else if (pads().length) pending = setTimeout(wake, 40)
   scene(now / 1000, live && playing() ? dt : 0)
 }
-const alive = () => !conf.still && (game ? phase === "menu" && !!game.item.live : conf.live || !!layers[layer]?.item?.live)
+const alive = () => !conf.still && (game ? phase === "menu" && moves(game.item) : conf.live || moves(layers[layer]?.item))
 function scene(now, dt) {
   const w = innerWidth, hh = innerHeight, moving = alive()
   if (dt) {
@@ -849,6 +864,7 @@ function scene(now, dt) {
   if (!dt && !moving && sign === drawn) return
   drawn = sign
   const t = moving ? now : 1
+  if (!moving) footage.pause()
   if (game) {
     const c = size(stage, it.id === "rahaf" ? 8.3e6 : 3.7e6)
     if (phase === "menu") {

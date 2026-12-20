@@ -106,8 +106,9 @@ function skyline(c, w, h, t) {
   ridge(c, w, h, .93, .05, 6, 4 + t * .14, "#1c525f")
 }
 function cover(img, c, w, h, t, at = .32) {
-  if (!img.complete || !img.naturalWidth) return
-  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (t === 1 ? 1 : 1.03 + Math.sin(t * .12) * .02), W = img.naturalWidth * k, H = img.naturalHeight * k, f = w > h * 1.2 ? w * side(at) : w / 2
+  const iw = img.videoWidth || img.naturalWidth, ih = img.videoHeight || img.naturalHeight
+  if (!iw) return
+  const k = Math.max(w / iw, h / ih) * (t === 1 ? 1 : 1.03 + Math.sin(t * .12) * .02), W = iw * k, H = ih * k, f = w > h * 1.2 ? w * side(at) : w / 2
   c.drawImage(img, Math.max(w - W, Math.min(0, f - W / 2)), (h - H) / 2, W, H)
 }
 
