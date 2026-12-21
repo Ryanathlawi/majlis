@@ -1,11 +1,9 @@
 {
-  "v": "1.10",
+  "v": "1.11",
   "ar": [
-    "لعبة جديدة: خردة، ناجي واحد ضد مدينة صحت أغراضها كلها",
-    "24 شخصية و48 سلاح و74 غرض، وتلعبها لحالك أو مع ثلاثة من أصحابك"
+    "خردة: كاميرا ثابتة تعرض لك الماب كامل، شغّلها من إعدادات اللعبة أو من الوقفة"
   ],
   "en": [
-    "New game: Scrap, one survivor against a city whose junk woke up",
-    "24 characters, 48 weapons and 74 items, alone or with three friends"
+    "Scrap: a fixed camera that shows the whole map, turn it on in the game settings or the pause menu"
   ]
 }

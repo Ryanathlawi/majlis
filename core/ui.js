@@ -7,7 +7,7 @@ const store = {
   size(p) { try { return Object.keys(localStorage).filter(k => k.startsWith("mj:" + p)).reduce((n, k) => n + k.length + localStorage.getItem(k).length, 0) } catch { return 0 } }
 }
 const SUPPORT = "https://www.paypal.com/paypalme/RayanAthlawi"
-const conf = Object.assign({lang: "ar", sfx: true, music: true, vol: 6, mus: 10, fx: 10, voice: 10, light: 5, sens: 5, text: 5, gfx: 0, invert: false, live: false, still: matchMedia("(prefers-reduced-motion:reduce)").matches}, store.get("conf", {}))
+const conf = Object.assign({lang: "ar", sfx: true, music: true, vol: 6, mus: 10, fx: 10, voice: 10, light: 5, sens: 5, text: 5, gfx: 0, invert: false, map: false, live: false, still: matchMedia("(prefers-reduced-motion:reduce)").matches}, store.get("conf", {}))
 const L = (ar, en) => conf.lang === "ar" ? ar : en
 const pick = pair => Array.isArray(pair) ? L(...pair) : pair
 

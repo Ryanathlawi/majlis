@@ -382,16 +382,36 @@ GAMES.scrap = ({view, ctl, award, opt, load, save}) => {
     const live = A.ps.filter(e => !e.dead), all = live.length ? live : A.ps, mx = all.reduce((q, e) => q + e.x, 0) / all.length, mz = all.reduce((q, e) => q + e.z, 0) / all.length, wide = all.length > 1 ? Math.max(...all.map(e => Math.max(Math.abs(e.x - mx) / Math.max(1, W / H), Math.abs(e.z - mz)))) : 0
     const K = SCRAP.K, land_ = SCRAP.ground(SCRAP.zones[laid].id), GW = land_.W / land_.P, GH = land_.H / land_.P
     zoom += ((H > W ? 1 : 1) / (1 + Math.max(0, wide - 4.5) * .13) - zoom) * .1
-    const U = Math.max(Math.min(H / 12, W / 9.5) * zoom, W / GW, H / GH), rx = Math.max(0, GW / 2 - W / 2 / U), rz = Math.max(0, GH / 2 - H / 2 / U)
-    const want = [clamp(mx, -rx, rx), clamp(mz * K, -rz, rz)]
+    const map = conf.map, U = map ? Math.min(W / (SCRAP.HX * 2 + 1.4), H / (SCRAP.HZ * 2 * K + 2.6)) : Math.max(Math.min(H / 12, W / 9.5) * zoom, W / GW, H / GH), rx = Math.max(0, GW / 2 - W / 2 / U), rz = Math.max(0, GH / 2 - H / 2 / U)
+    const want = map ? [0, -.5] : [clamp(mx, -rx, rx), clamp(mz * K, -rz, rz)]
+    if (map) {
+      cam = want
+      zoom = 1
+    }
     cam ||= [...want]
-    cam = cam.map((v, i) => clamp(v + (want[i] - v) * .11, i ? -rz : -rx, i ? rz : rx))
-    const ox = W / 2 - cam[0] * U + (shake ? Math.sin(t * 71) * shake * 7 : 0), oy = H / 2 - cam[1] * U + (shake ? Math.cos(t * 83) * shake * 6 : 0), X = x => ox + x * U, Y = z => oy + z * K * U, a = U / 62
-    c.drawImage(land_.c, ox - GW / 2 * U, oy - GH / 2 * U, GW * U, GH * U)
+    if (!map) cam = cam.map((v, i) => clamp(v + (want[i] - v) * .11, i ? -rz : -rx, i ? rz : rx))
+    const quake = map ? 0 : shake, ox = W / 2 - cam[0] * U + (quake ? Math.sin(t * 71) * quake * 7 : 0), oy = H / 2 - cam[1] * U + (quake ? Math.cos(t * 83) * quake * 6 : 0), X = x => ox + x * U, Y = z => oy + z * K * U, a = U / 62
+    for (const i of [-1, 1, 0]) for (const j of [-1, 1, 0]) {
+      const x = ox + i * GW * U, y = oy + j * GH * U
+      if (Math.abs(x - W / 2) > (GW * U + W) / 2 || Math.abs(y - H / 2) > (GH * U + H) / 2) continue
+      c.save()
+      c.translate(x, y)
+      c.scale(i ? -1 : 1, j ? -1 : 1)
+      c.drawImage(land_.c, -GW / 2 * U, -GH / 2 * U, GW * U, GH * U)
+      c.restore()
+    }
+    if (map) {
+      const x0 = X(-SCRAP.HX - .7), x1 = X(SCRAP.HX + .7), y0 = Y(-SCRAP.HZ) - 1.6 * U, y1 = Y(SCRAP.HZ) + .8 * U
+      c.fillStyle = "#2c241f90"
+      c.beginPath()
+      c.rect(0, 0, W, H)
+      c.rect(x0, y0, x1 - x0, y1 - y0)
+      c.fill("evenodd")
+    }
     const seen_ = (x, z, r = 2.5) => X(x + r) > 0 && X(x - r) < W && Y(z + r) > -U && Y(z - r) < H + U, item_ = (id, x, y, k, r, fx, fy, dye) => SCRAP.stamp(c, SCRAP.bit(id), x, y, k * a, r, fx, fy, dye), shade = (x, z, r, y = 0) => D.shade(c, X(x), Y(z), r * U * (1 - Math.min(.4, y * .2)))
     for (const q of A.pits) D.ring(c, X(q.x), Y(q.z), q.r * U, q.zap ? "#5d7f8c" : "#a4553b", 1, 1 - q.t / q.all)
     for (const m of A.marks) item_("cross", X(m.x), Y(m.z), (m.big ? 1.3 : .55) * (.9 + Math.sin(clock * 16) * .12), 0, 1, K, m.k === "cart" ? "#5d7f8cff" : "")
-    if (n > 1) for (const e of live) D.ring(c, X(e.x), Y(e.z), U * .62, TEAM[e.i], 1)
+    if (n > 1 || map) for (const e of live) D.ring(c, X(e.x), Y(e.z), U * .62, TEAM[e.i], 1)
     for (const q of zaps) if (q.ring) D.ring(c, X(q.x), Y(q.z), q.r * U * (1 - (1 - q.t / q.m) ** 2 * .6), q.c, 1 - q.t / q.m)
     for (const e of A.ps) shade(e.x, e.z, .5)
     if (stage !== "won") for (const f of A.foes) if (seen_(f.x, f.z)) shade(f.x, f.z, f.r * 1.05, (f.y || 0) + (f.d.fly ? .7 : 0))
@@ -424,7 +444,7 @@ GAMES.scrap = ({view, ctl, award, opt, load, save}) => {
     if (stage !== "won") for (const f of A.foes) if (seen_(f.x, f.z, 3)) list.push([f.z, () => {
       D.foe(c, f, X(f.x), Y(f.z), U, clock)
       if (f.bt > 0) item_("flame", X(f.x) + Math.sin(clock * 9 + f.walk) * .1 * U, Y(f.z) - f.r * U * .4, .5 + f.r * .5, 0, Math.sin(clock * 17 + f.x) > 0 ? 1 : -1, .9 + Math.sin(clock * 21) * .12)
-      if (f.hp < f.max && f.max > 40 && !f.d.big) D.bar(c, X(f.x) - 22, Y(f.z) + SCRAP.beast(f.k).y * f.r * 2.5 * U / SCRAP.size[f.k] - (f.d.fly ? .75 : 0) * U - 10, 44, 8, f.hp / f.max, "#a85443")
+      if (f.hp < f.max && f.max > 40 && !f.d.big) D.bar(c, X(f.x) - (map ? 14 : 22), Y(f.z) + SCRAP.beast(f.k).y * f.r * 2.5 * U / SCRAP.size[f.k] - (f.d.fly ? .75 : 0) * U - (map ? 7 : 10), map ? 28 : 44, map ? 6 : 8, f.hp / f.max, "#a85443")
     }])
     for (const e of A.ps) list.push([e.z, () => {
       const id = e.p.char, k = U * .0064, x = X(e.x), y = Y(e.z)
@@ -467,7 +487,7 @@ GAMES.scrap = ({view, ctl, award, opt, load, save}) => {
     }
     for (const p of pops) {
       c.globalAlpha = Math.min(1, (p.life - p.t) * 4)
-      D.text(c, p.text, X(p.x), Y(p.z) - (p.y + p.t * 1.3) * U, p.size * (1 + Math.max(0, .12 - p.t) * 3), p.c)
+      D.text(c, p.text, X(p.x), Y(p.z) - (p.y + p.t * 1.3) * U, p.size * (map ? .68 : 1) * (1 + Math.max(0, .12 - p.t) * 3), p.c)
     }
     c.globalAlpha = 1
     const dim = Math.max(0, 1 - (3.3 - title) * 3)
@@ -475,7 +495,10 @@ GAMES.scrap = ({view, ctl, award, opt, load, save}) => {
       c.fillStyle = `rgba(217,204,176,${dim})`
       c.fillRect(0, 0, W, H)
     }
-    const ar = conf.lang === "ar", small = W < 700, w = small ? 150 : n > 2 ? Math.min(200, W / 6.6) : 250, left = Math.max(0, A.left)
+    const ar = conf.lang === "ar", small = W < 700, w = small ? 150 : n > 2 ? Math.min(200, W / 6.6) : 250, left = Math.max(0, A.left), cx = small ? ar ? W - 62 : 62 : W / 2, cy = small ? 52 : 0
+    const under = (e, x0, x1, y1) => X(e.x) > x0 - 20 && X(e.x) < x1 + 20 && Y(e.z) - U * 1.5 < y1
+    const rows = Math.ceil(n / (small ? 1 : 2)) * (small ? 84 : 104) + 16, wide_ = (small || n < 2 ? w : w * 2 + 14) + 16
+    if (map && live.some(e => under(e, ar ? 0 : W - wide_, ar ? wide_ : W, rows) || under(e, cx - 84, cx + 84, 106 + cy))) c.globalAlpha = .3
     A.ps.forEach((e, i) => {
       const col = small ? 0 : i % 2 * (w + 14), x = ar ? 16 + col : W - 16 - w - col, y = 16 + (small ? i * 84 : (i >> 1) * 104), p = e.p, nx = ar ? x + 16 : x + w - 16, s = ar ? 1 : -1
       D.bar(c, x, y, w, small ? 27 : 34, e.hp / e.s.hp, n > 1 ? TEAM[i] : "#a85443", `\u2066${Math.ceil(e.hp)} / ${e.s.hp}\u2069`)
@@ -484,10 +507,10 @@ GAMES.scrap = ({view, ctl, award, opt, load, save}) => {
       D.text(c, String(p.cash), nx + s * (small ? 15 : 22), y + (small ? 64 : 82), small ? 22 : 30, "#f3ead2", ar ? "left" : "right")
       if (p.bag > 0) D.text(c, `\u2066+${p.bag}\u2069`, nx + s * ((small ? 24 : 34) + String(p.cash).length * (small ? 13 : 18)), y + (small ? 65 : 83), small ? 15 : 19, "#e2b04a", ar ? "left" : "right")
     })
-    const cx = small ? ar ? W - 62 : 62 : W / 2, cy = small ? 52 : 0
     D.strip(c, cx - (small ? 50 : 84), 14 + cy, small ? 100 : 168, small ? 68 : 92, "#eadfc7")
     words(c, L(`الموجة ${A.w}`, `Wave ${A.w}`), cx, small ? 31 + cy : 38, small ? 16 : 22, "#2c241f", 700)
     words(c, String(Math.ceil(left)), cx, small ? 59 + cy : 75, small ? 30 : 43, left < 5.5 ? "#a4452f" : "#2c241f", 700)
+    c.globalAlpha = 1
     const big = A.foes.filter(f => f.d.big)
     if (stage === "wave") big.slice(0, 3).forEach((f, i) => {
       const bw = Math.min(480, W * .66)

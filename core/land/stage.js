@@ -37,11 +37,12 @@ function menuOf(id, path, {load}, {text, picks, how, now = 0, title = text}) {
   if (path[0] === "set") {
     if (path[1] === "gfx") conf.gfx = (conf.gfx + 1) % 4
     if (path[1] === "music") conf.music = !conf.music
+    if (path[1] === "map") conf.map = !conf.map
     if (path[1]) {
       save_()
       tune(id)
     }
-    return {look: "main", text: ["الإعدادات", "Settings"], now: +(path[1] === "music" && !flat), picks: [...flat ? [] : [{label: ["الجرافيكس", "Graphics"], sub: G[conf.gfx], go: ["set", "gfx"]}], {label: ["الموسيقى", "Music"], sub: conf.music ? ["شغالة", "On"] : ["طافية", "Off"], go: ["set", "music"]}, {label: ["كيف تلعب", "How to play"], go: ["how"]}, back]}
+    return {look: "main", text: ["الإعدادات", "Settings"], now: path[1] === "map" || path[1] === "music" && !flat ? 1 : 0, picks: [...flat ? [] : [{label: ["الجرافيكس", "Graphics"], sub: G[conf.gfx], go: ["set", "gfx"]}], {label: ["الموسيقى", "Music"], sub: conf.music ? ["شغالة", "On"] : ["طافية", "Off"], go: ["set", "music"]}, ...id === "scrap" ? [{label: ["الكاميرا", "Camera"], sub: conf.map ? ["ثابتة على الماب كامل", "Fixed on the whole map"] : ["تلحق الشخصية", "Follows the survivor"], go: ["set", "map"]}] : [], {label: ["كيف تلعب", "How to play"], go: ["how"]}, back]}
   }
   if (!path[0]) return {look: "title", text: title, picks: [{label: ["ابدأ", "Start"], go: ["m"]}]}
   return {look: "main", text, now, picks: [...picks, {label: ["كيف تلعب", "How to play"], go: ["how"]}, {label: ["الإعدادات", "Settings"], go: ["set"]}]}
