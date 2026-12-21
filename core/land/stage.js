@@ -32,7 +32,7 @@ function theatre(id, make) {
   }
 }
 function menuOf(id, path, {load}, {text, picks, how, now = 0, title = text}) {
-  const back = {label: ["رجوع", "Back"], go: ["m"]}, G = [["تلقائي", "Auto"], ["خفيف", "Low"], ["متوسط", "Medium"], ["عالي", "High"]]
+  const flat = SHOWS[id]?.flat, back = {label: ["رجوع", "Back"], go: ["m"]}, G = [["تلقائي", "Auto"], ["خفيف", "Low"], ["متوسط", "Medium"], ["عالي", "High"]]
   if (path[0] === "how") return {look: "main", text: ["كيف تلعب", "How to play"], picks: [...how.map(([a, e, x, y]) => ({label: [a, e], sub: [x, y], go: ["how"]})), back]}
   if (path[0] === "set") {
     if (path[1] === "gfx") conf.gfx = (conf.gfx + 1) % 4
@@ -41,7 +41,7 @@ function menuOf(id, path, {load}, {text, picks, how, now = 0, title = text}) {
       save_()
       tune(id)
     }
-    return {look: "main", text: ["الإعدادات", "Settings"], now: {gfx: 0, music: 1}[path[1]] || 0, picks: [{label: ["الجرافيكس", "Graphics"], sub: G[conf.gfx], go: ["set", "gfx"]}, {label: ["الموسيقى", "Music"], sub: conf.music ? ["شغالة", "On"] : ["طافية", "Off"], go: ["set", "music"]}, {label: ["كيف تلعب", "How to play"], go: ["how"]}, back]}
+    return {look: "main", text: ["الإعدادات", "Settings"], now: +(path[1] === "music" && !flat), picks: [...flat ? [] : [{label: ["الجرافيكس", "Graphics"], sub: G[conf.gfx], go: ["set", "gfx"]}], {label: ["الموسيقى", "Music"], sub: conf.music ? ["شغالة", "On"] : ["طافية", "Off"], go: ["set", "music"]}, {label: ["كيف تلعب", "How to play"], go: ["how"]}, back]}
   }
   if (!path[0]) return {look: "title", text: title, picks: [{label: ["ابدأ", "Start"], go: ["m"]}]}
   return {look: "main", text, now, picks: [...picks, {label: ["كيف تلعب", "How to play"], go: ["how"]}, {label: ["الإعدادات", "Settings"], go: ["set"]}]}

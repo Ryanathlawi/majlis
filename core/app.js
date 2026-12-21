@@ -175,8 +175,19 @@ function shut() {
   if (game) leave()
   while (stack.length > 1) pop(true)
 }
+let asked = 0
+const giving = () => SUPPORT || location.protocol === "file:"
+function support() {
+  const stay = h("button", {className: "stay", onclick: () => pop()}, L("ادخل إيوان", "Go to Iwan")), say = L("ادعمني", "Support me")
+  $("#pop").replaceChildren(h("div", {className: "give", role: "dialog", "aria-label": L("ادعم المطور", "Support the developer")}, h("img", {src: "assets/c/rahaf.webp", alt: ""}), h("h2", null, L("ادعم المطور", "Support the developer")),
+    h("p", null, L("أنا ريان، وكل لعبة في إيوان مجانية. إذا انبسطت فيها، دعمك يساعدني أسوي ألعاب أكثر وأحسن", "I am Ryan, and every game in Iwan is free. If you enjoy them, your support helps me make more and better ones")),
+    h("div", {className: "acts"}, SUPPORT ? h("a", {href: SUPPORT, target: "_blank", rel: "noopener noreferrer", onclick: () => { sfx.ok() }}, say) : h("button", {className: "to", onclick: () => toast(icon("info"), L("الرابط ما انحط للحين", "No link yet"), L("يشتغل الزر بعد ما ينضاف رابط الدعم", "The button works once the support link is added"))}, say), stay)))
+  $("#pop").onclick = e => { if (e.target === $("#pop")) pop() }
+  push($("#pop"), stay)
+}
 function restart() {
   shut()
+  asked = 0
   const b = $("#boot")
   b.classList.remove("go")
   b.hidden = false
@@ -225,6 +236,7 @@ function users(edit) {
       build()
       $(".tile").focus()
       if (!store.get(mine("acts"))) toast(icon("pad"), L("حيّاك في إيوان", "Welcome to Iwan"), matchMedia("(hover:none)").matches ? L("الخط اللي تحت يفتح مركز التحكم", "Tap the bar below for the Control Center") : L("اضغط P لمركز التحكم", "Press P for the Control Center"))
+      if (giving() && !asked++) support()
     }, conf.still ? 700 : 1900)
   }
   const name = h("input", {id: "name", type: "text", maxLength: 18, autocomplete: "off", value: me().name || "", placeholder: L("اكتب اسمك", "Type your name"), "aria-label": L("اسمك", "Your name"), oninput: () => greet(), onkeydown: e => {
@@ -359,7 +371,7 @@ function settings(at = section, focus) {
       armed = !armed
       settings(5, 1)
     })]],
-    ["info", L("حول", "About"), () => [act(L("تحديث النظام", "System Update"), ver ? L(`الإصدار ${ver}`, `Version ${ver}`) : "", () => news(true)), install && act(L("ثبّت إيوان على الكمبيوتر", "Install Iwan on this computer"), "", () => install.prompt().then(() => install = null)), text(L("إيوان، من تصميم وبرمجة ريان الأثلاوي", "Iwan, designed and built by Ryan Alathlawi")), text(L("واجهة استعراضية غير تجارية مستوحاة من PS5، وما لها علاقة بشركة Sony", "A non-commercial showcase inspired by the PS5 interface, not affiliated with Sony")), text(L("كل الألعاب هنا من صنعنا، وتشتغل بدون تحميل", "Every game here is our own and plays without installing anything")), text(L("موسيقى الألعاب من OpenGameArt برخصة CC0، من Emma_MA وCleytonKauffman وRandomMind وAdiutorium وcynicmusic وTsorthan Grove وSubspaceAudio وyd", "Game music from OpenGameArt under CC0, by Emma_MA, CleytonKauffman, RandomMind, Adiutorium, cynicmusic, Tsorthan Grove, SubspaceAudio and yd")), text(L("الأجسام من MakeHuman برخصة CC0، والأصوات العربية من Habibi-TTS برخصة CC BY-NC-SA 4.0، والإنقليزية من Kokoro برخصة Apache 2.0", "Bodies from MakeHuman under CC0, Arabic voices from Habibi-TTS under CC BY-NC-SA 4.0, English voices from Kokoro under Apache 2.0")), act(L("حساب ريان في GitHub", "Ryan on GitHub"), "", () => window.open("https://github.com/Ryanathlawi", "_blank", "noopener"))]]
+    ["info", L("حول", "About"), () => [giving() && act(L("ادعم المطور", "Support the developer"), "", support), act(L("تحديث النظام", "System Update"), ver ? L(`الإصدار ${ver}`, `Version ${ver}`) : "", () => news(true)), install && act(L("ثبّت إيوان على الكمبيوتر", "Install Iwan on this computer"), "", () => install.prompt().then(() => install = null)), text(L("إيوان، من تصميم وبرمجة ريان الأثلاوي", "Iwan, designed and built by Ryan Alathlawi")), text(L("واجهة استعراضية غير تجارية مستوحاة من PS5، وما لها علاقة بشركة Sony", "A non-commercial showcase inspired by the PS5 interface, not affiliated with Sony")), text(L("كل الألعاب هنا من صنعنا، وتشتغل بدون تحميل", "Every game here is our own and plays without installing anything")), text(L("موسيقى الألعاب من OpenGameArt برخصة CC0، من Emma_MA وCleytonKauffman وRandomMind وAdiutorium وcynicmusic وTsorthan Grove وSubspaceAudio وyd", "Game music from OpenGameArt under CC0, by Emma_MA, CleytonKauffman, RandomMind, Adiutorium, cynicmusic, Tsorthan Grove, SubspaceAudio and yd")), text(L("الأجسام من MakeHuman برخصة CC0، والأصوات العربية من Habibi-TTS برخصة CC BY-NC-SA 4.0، والإنقليزية من Kokoro برخصة Apache 2.0", "Bodies from MakeHuman under CC0, Arabic voices from Habibi-TTS under CC BY-NC-SA 4.0, English voices from Kokoro under Apache 2.0")), act(L("حساب ريان في GitHub", "Ryan on GitHub"), "", () => window.open("https://github.com/Ryanathlawi", "_blank", "noopener"))]]
   ]
   if (at !== 5) armed = false
   const left = h("div", {className: "list"}, S.map(([ic, t], i) => {
@@ -426,7 +438,7 @@ function track(it = game.item) {
   a[it.key] = x
   store.set(mine("acts"), a)
 }
-const HEAVY = it => it.kind === "horror" || !!SHOWS[it.id]
+const HEAVY = it => it.kind === "horror" || !!SHOWS[it.id] && !SHOWS[it.id].flat
 function hardware() {
   const gl = h("canvas").getContext("webgl2", {failIfMajorPerformanceCaveat: true})
   if (!gl) return false
@@ -476,6 +488,7 @@ function launch() {
   began = Date.now()
   voice.load(it.id)
   push($("#play"))
+  $("#play").dataset.game = it.id
   tune(it.id)
   if (MENU[it.id]) return menuCard()
   reset()
@@ -672,6 +685,7 @@ function goBack() {
   if (patching) return
   const t = top_()?.el.id
   if (t === "draw") return pop()
+  if (t === "lair") return top_().el.back?.()
   if (t === "play") {
     sfx.back()
     if (phase === "menu" && at.length) menuCard([])

@@ -104,4 +104,39 @@ assert.deepStrictEqual(closet.wear.earn([blank]), [])
 for (const i of closet.wear.flat) assert(i.n.every(Boolean) && (!i.need || i.need.every(Boolean) && i.got(blank) === 0), i.key)
 for (const i of closet.wear.items.m.move) assert(closet.idle.len[i.id] && closet.idle.pops[i.id], i.id)
 assert(!closet.wear.has("n.head.shmagh") && closet.wear.earn([{...blank, kin: {z: 10}}]).some(i => i.id === "shmagh") && closet.wear.has("n.head.shmagh"))
+const trash = new Function(["data", "run"].map(f => fs.readFileSync(__dirname + `/games/scrap/${f}.js`, "utf8")).join("\n") + ";return SCRAP")()
+const drawn = ["arms", "wear", "folk", "beasts", "things", "scrap"].map(f => fs.readFileSync(__dirname + `/games/scrap/${f}.js`, "utf8")).join("\n")
+for (const i of trash.items) {
+  assert(new RegExp(`\\n  ${i.id}(\\(|:)`).test(drawn), "item art " + i.id)
+  for (const k in i.m) assert(trash.stats[k] || trash.fx[k], i.id + " " + k)
+}
+for (const id of [...Object.keys(trash.weapons), ...fs.readFileSync(__dirname + "/games/scrap/run.js", "utf8").match(/(?<=look: ")\w+/g), ...Object.values(trash.weapons).map(w => w.look).filter(Boolean), ...Object.keys(trash.foes), ...Object.keys(trash.chars)]) assert(new RegExp(`\\n  ${id}(\\(|:)`).test(drawn), "art " + id)
+for (const c of Object.values(trash.chars)) {
+  assert(c.start.every(k => (trash.weapons[k].from || 0) <= (c.tier || 0)) && (!c.open || trash.goals[c.open[0]]), c.id)
+  for (const k in c.m) assert(trash.stats[k] || trash.fx[k], c.id + " " + k)
+  const run = trash.fresh([[c.id, c.start[0]]], 0), p = run.players[0]
+  const A = trash.begin(run)
+  for (let i = 0; i < 1500 && !A.over; i++) {
+    A.ps[0].hp = A.ps[0].s.hp
+    trash.step(A, 1 / 30, [{x: Math.sin(i / 20), y: Math.cos(i / 20)}])
+  }
+  assert.strictEqual(A.over, "win", c.id)
+  trash.done(run, A)
+  trash.open(run, p)
+  for (let i = 0; i < 40; i++) {
+    run.wave = i
+    trash.stock(run, p)
+    assert.strictEqual(new Set(p.shop.map(o => o.id)).size, 4, "repeat " + c.id)
+    assert(p.shop.every(o => !o.w || (trash.weapons[o.id].from || 0) <= o.t))
+  }
+  assert(p.shop.length === 4 && p.shop.every(o => o.price > 0) && Number.isFinite(p.cash), "shop " + c.id)
+}
+const forge = trash.fresh([["naji", "pistol"]], 0), smith = forge.players[0]
+smith.weapons = [{k: "machete", t: 0}, {k: "machete", t: 0}]
+trash.merge(forge, smith, 0)
+assert.deepStrictEqual(smith.weapons.map(w => [w.k, w.t]), [["machete", 1]])
+forge.wave = 199
+const far = trash.begin(forge)
+for (let i = 0; i < 300 && !far.over; i++) trash.step(far, 1 / 30, [{x: 0, y: 0}])
+assert(far.foes.every(f => Number.isFinite(f.hp) && Number.isFinite(f.x)))
 console.log("ok")

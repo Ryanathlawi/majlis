@@ -115,6 +115,7 @@ svg {
 #cc,
 #pop,
 #hold,
+#lair,
 #users,
 #boot,
 #rest,
@@ -1149,6 +1150,59 @@ html[dir="ltr"] #card.side {
   box-shadow: 0 1rem 3rem #000a;
   animation: rise 0.3s var(--ease);
 }
+#pop > .give {
+  inset: 0;
+  width: min(31rem, calc(100vw - 2rem));
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0 0 1.7rem;
+  text-align: center;
+}
+#pop .give img {
+  display: block;
+  width: 100%;
+  height: min(13rem, 28vh);
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+#pop .give h2 {
+  margin: 1.2rem 1.6rem 0.4rem;
+  font-size: 1.9rem;
+}
+#pop .give p {
+  margin: 0 1.8rem 1.4rem;
+  color: #d5d8e0;
+  font-size: 1.12rem;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+#pop .give .acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  padding-inline: 1.6rem;
+}
+#pop .give :is(a, button) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 1 11rem;
+  min-height: 3.2rem;
+  padding: 0.4rem 1.4rem;
+  border-radius: 2rem;
+  background: #ffffff1c;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+#pop .give :is(a, .to) {
+  background: #e8b64c;
+  color: #1d160a;
+}
 #pop .line {
   min-height: 3.3rem;
   font-size: 1.15rem;
@@ -2137,4 +2191,745 @@ html[dir="ltr"] #card.side {
   --r: 3.7rem;
   --x: 1.6rem;
   --y: 12rem;
+}
+
+#lair {
+  --ink: #2c241f;
+  --soft: #6b5c4c;
+  --sheet: #efe5cd;
+  --good: #56662a;
+  --bad: #a03f2c;
+  --nut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M12 5l17 1 8 14-9 15-17-1L3 20z' fill='%23c2a661' stroke='%232c241f' stroke-width='3.4' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='20' r='6.5' fill='%236b5a3c' stroke='%232c241f' stroke-width='3'/%3E%3C/svg%3E");
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1rem, 3vh, 2rem) clamp(1.2rem, 4.4vw, 4.6rem) 2rem;
+  background:
+    linear-gradient(#b0695466, #b0695466) right clamp(0.7rem, 3vw, 3.2rem) top / 2px 100% no-repeat,
+    repeating-linear-gradient(#9fa89a00 0 2.3rem, #9fa89a55 2.3rem calc(2.3rem + 2px)),
+    var(--sheet);
+  color: var(--ink);
+  animation: fade 0.2s;
+}
+[dir="ltr"] #lair {
+  background-position:
+    left clamp(0.7rem, 3vw, 3.2rem) top,
+    0 0,
+    0 0;
+}
+#lair header {
+  display: flex;
+  padding: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  margin-bottom: 1.2rem;
+}
+#lair header > div {
+  margin-inline-end: auto;
+}
+#lair h2 {
+  font-size: 2.3rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+#lair header h2::after {
+  content: "";
+  display: block;
+  width: 78%;
+  height: 0.55rem;
+  margin-top: -0.1rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7c40-6 90 4 196-3-60 3-120 2-150 7' fill='none' stroke='%23a4553b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+#lair h3 {
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+#lair header p,
+#lair small,
+#lair .goal {
+  color: var(--soft);
+}
+#lair small {
+  font-size: 0.88rem;
+}
+#lair ul {
+  list-style: none;
+  padding: 0;
+}
+#lair li {
+  line-height: 1.5;
+}
+#lair .up {
+  color: var(--good);
+}
+#lair .down {
+  color: var(--bad);
+}
+#lair button {
+  position: relative;
+  color: inherit;
+}
+#lair button:focus-visible {
+  outline: 0.2rem solid #a4553b;
+  outline-offset: 0.2rem;
+}
+#lair .solid,
+#lair .ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.8rem;
+  padding: 0.35rem 1.2rem;
+  border: 0.17rem solid var(--ink);
+  border-radius: 1.4rem 0.4rem 1.1rem 0.35rem / 0.4rem 1.1rem 0.4rem 1.3rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  background: #e0d1ad;
+  color: var(--ink);
+}
+#lair .solid {
+  background: #c7973f;
+}
+#lair .go,
+#lair .foot .solid {
+  background: #7c7f4e;
+  color: #f8f0db;
+}
+#lair .go {
+  padding-inline: 1.8rem;
+  font-size: 1.2rem;
+}
+#lair :is(.solid, .ghost):not(:disabled):hover {
+  rotate: -0.8deg;
+  filter: brightness(1.07);
+}
+#lair button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#lair .coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#lair .coin i {
+  width: 1.35em;
+  height: 1.35em;
+  background: var(--nut) center / contain no-repeat;
+}
+#lair .blood i {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 35C6 26 3 17 6 11c3-6 11-5 14 2 3-7 11-8 14-2 3 7-1 15-14 24z' fill='%23a4553b' stroke='%232c241f' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#lair header > .coin {
+  font-size: 1.9rem;
+}
+#lair .seat {
+  padding: 0.3rem 1rem;
+  border: 0.17rem solid var(--ink);
+  border-radius: 0.9rem 0.3rem 0.8rem 0.3rem;
+  background: var(--c);
+  color: #1c1512;
+}
+#lair .duo {
+  display: grid;
+  grid-template-columns: 1fr 17rem;
+  gap: 1.6rem;
+  align-items: start;
+}
+#lair.pickers .duo {
+  grid-template-columns: 1fr 22rem;
+}
+#lair .pic {
+  display: block;
+}
+#lair .cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+  gap: 0.7rem;
+}
+#lair .cell {
+  padding: 0.35rem 0.35rem 0.45rem;
+  border: 0.15rem solid #8f816c;
+  border-radius: 0.9rem 0.3rem 1.1rem 0.4rem / 0.4rem 1rem 0.3rem 0.9rem;
+  background: #e6dabd;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+#lair .cell:nth-child(3n + 2) {
+  background: #dcd6b8;
+  border-radius: 0.3rem 1rem 0.4rem 0.9rem / 1rem 0.4rem 1.1rem 0.3rem;
+}
+#lair .cell .pic {
+  width: 100%;
+  margin-bottom: 0.3rem;
+}
+#lair .cell:focus {
+  border-color: var(--ink);
+  background: #dcb86d;
+}
+#lair .cell.off .pic,
+#lair .turn.dark {
+  filter: brightness(0) opacity(0.45);
+}
+#lair .cell.off {
+  color: #85765f;
+}
+#lair .view {
+  position: sticky;
+  top: 0;
+}
+#lair .turn canvas {
+  display: block;
+  width: 100%;
+}
+#lair .info {
+  padding: 0.6rem 0.3rem;
+}
+#lair .info h3 {
+  font-size: 1.6rem;
+}
+#lair .info li {
+  font-weight: 600;
+}
+#lair .gauge {
+  position: relative;
+  height: 1.7rem;
+  margin-top: 0.6rem;
+  border: 0.15rem solid var(--ink);
+  border-radius: 0.8rem 0.3rem 0.9rem 0.3rem;
+  background: #e6dabd;
+  overflow: hidden;
+  text-align: center;
+}
+#lair .gauge i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: #a3a56a;
+}
+#lair .gauge span {
+  position: relative;
+  direction: ltr;
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+}
+#lair .offers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+#lair.pickers .offers {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 17rem));
+}
+#lair .offer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  padding: 0.8rem 0.9rem 0.9rem;
+  position: relative;
+  isolation: isolate;
+  border: 0.24rem solid var(--e);
+  border-radius: 1.6rem 0.4rem 1.2rem 0.5rem / 0.5rem 1.5rem 0.4rem 1.4rem;
+  text-align: start;
+  font-size: 0.98rem;
+  background: color-mix(in srgb, var(--c) var(--wash, 0%), #f6eed9);
+  box-shadow:
+    inset 0 0 0 0.1rem var(--ink),
+    0.25rem 0.3rem 0 #4a3b3626;
+}
+#lair .offers,
+#lair .one {
+  padding-top: 0.9rem;
+}
+#lair .t1 {
+  --wash: 14%;
+}
+#lair .t2 {
+  --wash: 22%;
+}
+#lair .t3 {
+  --wash: 32%;
+}
+#lair .badge {
+  position: absolute;
+  top: -1rem;
+  inset-inline-start: 50%;
+  z-index: 2;
+  padding: 0.05rem 0.9rem 0.15rem;
+  border: 0.15rem solid var(--ink);
+  border-radius: 0.9rem 0.3rem 0.8rem 0.3rem / 0.4rem 0.9rem 0.3rem 0.8rem;
+  background: var(--e);
+  color: #fbf5e6;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  white-space: nowrap;
+  translate: 50% 0;
+  rotate: -1.5deg;
+}
+[dir="ltr"] #lair .badge {
+  translate: -50% 0;
+}
+#lair .stand {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 6.6rem;
+}
+#lair .stand > i {
+  position: absolute;
+  width: 9.6rem;
+  aspect-ratio: 1;
+  background: var(--e);
+  opacity: 0;
+}
+#lair .offer.t1::after,
+#lair .offer.t3::after {
+  content: "";
+  position: absolute;
+  inset: 0.1rem;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, #fff0 44%, #fffbe8 44.5%, #fffbe8 51%, #fff0 51.5%, #fff0 53%, #fffbe8 53.5%, #fffbe8 55%, #fff0 55.5%) 130% 0 / 260% 100% no-repeat;
+  animation: glint 5s steps(28) calc(var(--n, 0) * 0.5s) infinite;
+}
+#lair .offer.t3::after {
+  animation-duration: 3s;
+}
+#lair .t2 .stand > i {
+  opacity: 0.75;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M50 6c12 0 24 5 31 13M91 36c5 13 3 28-4 38M74 88c-13 8-29 8-40 3M18 79C9 69 5 55 7 42M14 27c4-7 11-13 19-17' stroke-width='3'/%3E%3Cpath d='M50 14c9 0 17 3 23 8M81 63c-4 9-10 15-18 18M33 80c-9-5-15-13-17-22' stroke-width='1.8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  animation: turn 9s steps(54) infinite;
+}
+#lair .t2 .pic,
+#lair .t2 .gain {
+  animation: hover 2.4s steps(14) infinite alternate;
+}
+#lair .t3 .stand > i {
+  width: 9.8rem;
+  opacity: 0.8;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath id='a' d='M-3-28L-1-49 4-28z'/%3E%3Cpath d='M9-27L22-42 16-23zM21-19L42-26 26-12zM28-5L49 1 28 5zM26 11L41 24 21 18zM17 23L23 42 9 27zM4 28L0 49-5 28zM-9 27L-24 41-17 22zM-21 18L-42 23-26 10zM-28 4L-49-1-28-6zM-26-12L-41-27-20-20zM-16-24L-21-43-8-27z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: turn 14s steps(84) infinite;
+}
+#lair .t3 .pic,
+#lair .t3 .gain {
+  animation: strut 1.6s steps(10) infinite alternate;
+}
+#lair .offer.t2 {
+  animation: throb 2.4s steps(12) infinite alternate;
+}
+#lair .offer.t3 {
+  animation: blaze 1.3s steps(8) infinite alternate;
+}
+#lair .offer.deal-in {
+  animation: dealt 0.42s cubic-bezier(0.2, 0.8, 0.3, 1.2) calc(var(--n, 0) * 90ms) backwards;
+}
+#lair .offer.t2.deal-in {
+  animation:
+    dealt 0.42s cubic-bezier(0.2, 0.8, 0.3, 1.2) calc(var(--n, 0) * 90ms) backwards,
+    throb 2.4s steps(12) 0.8s infinite alternate;
+}
+#lair .offer.t3.deal-in {
+  animation:
+    dealt 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.3) calc(var(--n, 0) * 90ms) backwards,
+    blaze 1.3s steps(8) 0.9s infinite alternate;
+}
+@keyframes glint {
+  0%,
+  55% {
+    background-position-x: 130%;
+  }
+  85%,
+  100% {
+    background-position-x: -30%;
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes hover {
+  from {
+    translate: 0 0.14rem;
+  }
+  to {
+    translate: 0 -0.22rem;
+  }
+}
+@keyframes strut {
+  from {
+    rotate: -5deg;
+    scale: 1;
+  }
+  to {
+    rotate: 5deg;
+    scale: 1.09;
+  }
+}
+@keyframes throb {
+  to {
+    box-shadow:
+      inset 0 0 0 0.1rem var(--ink),
+      0 0 0 0.24rem var(--c);
+  }
+}
+@keyframes blaze {
+  to {
+    box-shadow:
+      inset 0 0 0 0.1rem var(--ink),
+      0 0 0 0.34rem var(--c),
+      0 0 0 0.46rem var(--e);
+  }
+}
+@keyframes dealt {
+  from {
+    opacity: 0;
+    translate: 0 -1.6rem;
+    scale: 1.1;
+  }
+}
+#lair .offer:nth-child(even) {
+  border-radius: 0.4rem 1.5rem 0.5rem 1.3rem / 1.4rem 0.4rem 1.2rem 0.5rem;
+}
+#lair .offer:nth-child(1) {
+  rotate: -0.35deg;
+}
+#lair .offer:nth-child(3) {
+  rotate: 0.4deg;
+}
+#lair button.offer:hover,
+#lair button.offer:focus {
+  background: #fbf5e6;
+  translate: 0 -0.2rem;
+}
+#lair .offer .pic {
+  position: relative;
+  width: 6.4rem;
+  align-self: center;
+  background: var(--c);
+  border-radius: 58% 42% 55% 45% / 46% 60% 40% 54%;
+}
+#lair .offer .body {
+  flex: 1;
+}
+#lair .offer em {
+  font-style: normal;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--good);
+}
+#lair .offer em.down {
+  color: var(--bad);
+}
+#lair .offer .acts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+#lair .offer .acts .solid {
+  font-size: 1.25rem;
+}
+#lair .offer .acts .ghost {
+  padding-inline: 0.8rem;
+  font-size: 0.95rem;
+}
+#lair .offer.held .ghost {
+  background: #a4553b;
+  color: #f8f0db;
+}
+#lair .offer.gone {
+  animation: none;
+  display: grid;
+  place-items: center;
+  min-height: 14rem;
+  border: 0.15rem dashed #a39478;
+  background: none;
+  box-shadow: none;
+  color: #85765f;
+}
+#lair .offer .gain {
+  position: relative;
+  font-size: 2.8rem;
+  line-height: 1.2;
+  align-self: center;
+  padding: 0.4rem 1.3rem;
+  background: var(--c);
+  color: var(--ink);
+  border-radius: 58% 42% 55% 45% / 46% 60% 40% 54%;
+}
+#lair .offer.up {
+  color: inherit;
+}
+#lair.ups .offers {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#lair .one {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+#lair .one .offer {
+  width: min(20rem, 100%);
+}
+#lair .foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+#lair dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  line-height: 1.55;
+}
+#lair dt {
+  color: var(--soft);
+  white-space: nowrap;
+}
+#lair dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: end;
+}
+#lair .ledger {
+  position: relative;
+  padding: 1.3rem 1.1rem 1rem;
+  border: 0.17rem solid var(--ink);
+  border-radius: 0.3rem 0.5rem 1.4rem 0.4rem / 0.4rem 0.3rem 0.6rem 0.5rem;
+  background: #e2d3ae;
+  font-size: 1rem;
+}
+#lair .ledger::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -0.7rem;
+  inset-inline-start: 38%;
+  width: 4.6rem;
+  height: 1.3rem;
+  background: #cdbf9acc;
+  rotate: -3deg;
+}
+#lair .ledger h3 {
+  margin-bottom: 0.4rem;
+}
+#lair .ledger dd {
+  font-variant-numeric: tabular-nums;
+}
+#lair .ledger .up dd {
+  color: var(--good);
+}
+#lair .ledger .down dd {
+  color: var(--bad);
+}
+#lair .ledger .up {
+  color: inherit;
+}
+#lair .sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+#lair .sets span {
+  padding: 0.1rem 0.7rem;
+  border: 0.12rem solid var(--ink);
+  border-radius: 0.8rem 0.3rem 0.7rem 0.3rem;
+  background: #b9bb8a;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+#lair .gear {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem;
+  margin-top: 1.4rem;
+}
+#lair .gear h3 {
+  margin-bottom: 0.5rem;
+}
+#lair .gear > section > p {
+  color: #85765f;
+}
+#lair .slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#lair .slot {
+  position: relative;
+  width: 4.1rem;
+  height: 4.1rem;
+  border: 0.13rem dashed #a39478;
+  border-radius: 0.8rem 0.3rem 0.9rem 0.3rem / 0.3rem 0.8rem 0.4rem 0.9rem;
+}
+#lair button.slot {
+  border: 0.2rem solid var(--e);
+  box-shadow: inset 0 0 0 0.09rem var(--ink);
+  background: var(--c);
+  padding: 0.14rem;
+}
+#lair .slot.t3 .pic {
+  animation: hover 1.6s steps(10) infinite alternate;
+}
+#lair button.slot:nth-child(even) {
+  rotate: 1.4deg;
+}
+#lair .slot .pic {
+  width: 100%;
+}
+#lair .slot.on {
+  outline: 0.22rem solid #a4553b;
+  outline-offset: 0.12rem;
+}
+#lair .slot b {
+  position: absolute;
+  inset-block-end: -0.35rem;
+  inset-inline-end: -0.35rem;
+  min-width: 1.4rem;
+  padding: 0 0.3rem;
+  border: 0.12rem solid var(--ink);
+  border-radius: 0.6rem;
+  background: var(--sheet);
+  font-size: 0.85rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+#lair .slot > i {
+  position: absolute;
+  inset-block-start: -0.35rem;
+  inset-inline-end: -0.35rem;
+  width: 1rem;
+  height: 1rem;
+  border: 0.13rem solid var(--ink);
+  border-radius: 50%;
+  background: #8a8d54;
+}
+#lair .deal {
+  grid-column: 1 / -1;
+  scroll-margin: 1rem;
+  padding: 0.9rem 1rem;
+  border: 0.22rem solid var(--e);
+  border-radius: 0.5rem 1.4rem 0.5rem 1.2rem / 1.2rem 0.4rem 1.2rem 0.5rem;
+  background: #f6eed9;
+}
+#lair .deal dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0 2rem;
+}
+#lair .deal .foot {
+  justify-content: start;
+  margin-top: 0.7rem;
+}
+#lair .dangers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+#lair .danger {
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+  padding: 1.3rem;
+  border: 0.19rem solid var(--ink);
+  border-radius: 1.6rem 0.4rem 1.2rem 0.5rem / 0.5rem 1.5rem 0.4rem 1.4rem;
+  text-align: start;
+  background: var(--c);
+  font-size: 1rem;
+}
+#lair .danger:nth-child(even) {
+  rotate: 0.6deg;
+  border-radius: 0.4rem 1.5rem 0.5rem 1.3rem / 1.4rem 0.4rem 1.2rem 0.5rem;
+}
+#lair .danger b {
+  font-size: 3rem;
+  line-height: 1;
+}
+#play[data-game="scrap"] #card.main {
+  background: linear-gradient(to var(--to), #efe5cdf7 0, #efe5cdeb min(30rem, 34%), #efe5cd00 58%);
+}
+#play[data-game="scrap"] #card:is(.main, .title) > * {
+  animation: none;
+}
+#play[data-game="scrap"] #card.main h2 {
+  color: #2c241f;
+  text-shadow: none;
+}
+#play[data-game="scrap"] #card.main p {
+  color: #8c4430;
+  font-weight: 600;
+}
+#play[data-game="scrap"] #card.main #picks button {
+  color: #54483c;
+  font-weight: 600;
+}
+#play[data-game="scrap"] #card.main #picks button::before {
+  background: #a4553b;
+  box-shadow: none;
+}
+#play[data-game="scrap"] #card.main #picks button:is(:focus, :hover):not(:disabled) {
+  background: linear-gradient(to var(--to), #c7973f80, #c7973f00 85%);
+  color: #2c241f;
+}
+@media (max-width: 1000px) {
+  #lair .duo,
+  #lair.pickers .duo {
+    grid-template-columns: 1fr;
+  }
+  #lair .offers,
+  #lair.ups .offers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #lair .gear {
+    grid-template-columns: 1fr;
+  }
+  #lair .ledger dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1.6rem;
+  }
+  #lair.pickers .view {
+    order: -1;
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 1rem;
+    z-index: 2;
+    padding-block: 0.4rem;
+    background: var(--sheet);
+    border-block-end: 0.17rem solid var(--ink);
+  }
+  #lair.pickers .offers {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  #play[data-game="scrap"] #card.main:not(.stage) {
+    background: linear-gradient(#efe5cd00 30%, #efe5cdf2 52%);
+  }
+}
+@media (max-height: 520px) {
+  #lair .offers,
+  #lair.ups .offers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lair,
+  #lair .offer,
+  #lair .offer *,
+  #lair .offer::after,
+  #lair .slot .pic {
+    animation: none !important;
+  }
 }
