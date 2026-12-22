@@ -28,10 +28,10 @@ SCRAP.facts = (k, t, p) => {
   ].filter(Boolean)
   return [h("dl", null, rows.map(([a, b]) => h("div", null, h("dt", null, pick(a)), h("dd", null, b)))), more.length ? h("ul", null, more.map(x => h("li", {className: "up"}, pick(x)))) : null]
 }
-SCRAP.tname = t => t < 4 ? pick(SCRAP.tiers[t]) : `${pick(SCRAP.tiers[3])} \u2066+${t - 3}\u2069`
-SCRAP.tint = t => SCRAP.tiers[Math.min(3, t)][2]
-SCRAP.hues = t => `--c:${SCRAP.tint(t)};--e:${SCRAP.tiers[Math.min(3, t)][3]}`
-SCRAP.rank = t => "t" + Math.min(3, t)
+SCRAP.tname = t => t < 5 ? pick(SCRAP.tiers[t]) : `${pick(SCRAP.tiers[4])} \u2066+${t - 4}\u2069`
+SCRAP.tint = t => SCRAP.tiers[Math.min(4, t)][2]
+SCRAP.hues = t => `--c:${SCRAP.tint(t)};--e:${SCRAP.tiers[Math.min(4, t)][3]}`
+SCRAP.rank = t => "t" + Math.min(4, t)
 SCRAP.badge = t => h("b", {className: "badge"}, SCRAP.tname(t))
 SCRAP.frame = (...k) => h("div", {className: "stand"}, h("i"), ...k)
 SCRAP.pic = (kind, id) => {
@@ -46,20 +46,93 @@ SCRAP.panel = p => {
     sets.length ? h("p", {className: "sets"}, sets.map(([k, n]) => h("span", null, `${pick(SCRAP.sets[k])} ${n}`))) : null)
 }
 SCRAP.lair = (run, api) => {
-  const el = $("#lair")
-  let chosen = null, stop = 0
+  const el = $("#lair"), tone = SCRAP.ear.tone
+  let over
+  el.onpointerover = e => {
+    const b = e.pointerType === "mouse" && e.target.closest("button:not(:disabled)")
+    if (b && b !== over) tone("hover", .3)
+    over = b
+  }
+  const hint = (b, make) => {
+    const show = () => {
+      $(".tip", el)?.remove()
+      if ($(".deal", el)) return
+      const t = h("div", {className: "tip" + (b.classList.contains("t4") ? " t4" : "")}, make()), r = b.getBoundingClientRect()
+      el.append(t)
+      const w = t.offsetWidth, q = t.offsetHeight
+      t.style.left = clamp(r.x + r.width / 2 - w / 2, 12, innerWidth - w - 12) + "px"
+      t.style.top = (r.top - q - 14 > 8 ? r.top - q - 14 : Math.min(innerHeight - q - 8, r.bottom + 14)) + "px"
+    }, hide = () => $(".tip", el)?.remove()
+    b.addEventListener("pointerenter", e => e.pointerType === "mouse" && show())
+    b.addEventListener("pointerleave", hide)
+    b.addEventListener("focus", () => (b.matches(":focus-visible") || root.dataset.hand === "pad") && (b.scrollIntoView({block: "nearest"}), show()))
+    b.addEventListener("blur", hide)
+    return b
+  }
+  let chosen = null, stop = 0, busy = 0
+  const place = () => {
+    const d = $(".deal", el), on = $(".slot.on", el)
+    if (!d || !on) return
+    const r = on.getBoundingClientRect(), w = d.offsetWidth, q = d.offsetHeight, gap = 18, mid = r.x + r.width / 2, under = r.bottom + gap + q <= innerHeight - 8, over = r.top - gap - q >= 8, side = !under && !over
+    const x = side ? r.left - gap - w >= 8 ? r.left - gap - w : r.right + gap : mid - w / 2, left = clamp(x, 10, Math.max(10, innerWidth - w - 10))
+    d.dataset.at = side ? "side" : under ? "under" : "over"
+    d.style.left = left + "px"
+    d.style.top = (under ? r.bottom + gap : over ? r.top - gap - q : clamp(r.y + r.height / 2 - q / 2, 8, Math.max(8, innerHeight - q - 8))) + "px"
+    d.style.setProperty("--x", clamp(mid - left, 24, w - 24) + "px")
+  }
+  let snug = 1, kept = ""
+  const fit = () => {
+    const duo = $(".duo", el), key = [run.wave, innerWidth, innerHeight, $$(".arms > *", el).length].join()
+    if (!duo || el.className !== "shop") return
+    if (innerWidth <= 1000 || innerHeight <= 520) return duo.style.zoom = ""
+    if (key !== kept) snug = 1
+    kept = key
+    const parts = $$(".offers, .gear, .gear > section > :not(.bag), .flank > *", duo), out = () => Math.max(...parts.map(q => q.getBoundingClientRect().bottom)) > innerHeight - 10
+    duo.style.zoom = snug
+    while (out() && snug > .5) duo.style.zoom = snug = +(snug - .025).toFixed(3)
+    const bag = $(".bag", el)
+    for (let z = 1; bag && z > .3; z -= .04) {
+      bag.style.zoom = z
+      if (bag.scrollHeight <= bag.clientHeight + 1) break
+    }
+  }
+  const size = () => {
+    fit()
+    place()
+  }
+  const fold = back => {
+    const d = $(".deal", el), on = $(".slot.on", el)
+    chosen = null
+    d?.remove()
+    on?.classList.remove("on")
+    if (back) on?.focus({preventScroll: true})
+    return !!d
+  }
+  const leave = e => {
+    const d = $(".deal", el)
+    if (d && !busy && !d.contains(e.target) && !e.target.closest(".slot.on") && !(e.type === "pointerdown" && e.target.closest("button.slot"))) fold()
+  }
   const shut = () => {
     stop = 1
+    el.onpointerdown = null
+    el.removeEventListener("focusin", leave)
+    el.removeEventListener("scroll", place, true)
+    removeEventListener("resize", size)
     if (top_()?.el === el) pop(true)
   }
   const paint = (focus, ...kids) => {
     const at = [...$$("button", el)].indexOf(document.activeElement)
     el.replaceChildren(...kids.filter(Boolean))
+    el.onpointerdown = leave
+    el.addEventListener("focusin", leave)
+    el.addEventListener("scroll", place, true)
+    addEventListener("resize", size)
     el.scrollTop = el.hidden ? 0 : el.scrollTop
     if (top_()?.el !== el) push(el)
+    fit()
     const all = focusable()
     ;(focus && $(focus, el) || all[Math.min(Math.max(0, at), all.length - 1)] || all[0])?.focus({preventScroll: true})
-    if (!el.hidden) $(".deal", el)?.scrollIntoView({block: "nearest"})
+    place()
   }
   const seat = i => run.players.length > 1 ? h("b", {className: "seat", style: `--c:${TEAM[i]}`}, L(`اللاعب ${i + 1}`, `Player ${i + 1}`)) : null
   const head = (title, sub, ...tail) => h("header", null, h("div", null, h("h2", null, title), sub && h("p", null, sub)), ...tail)
@@ -125,20 +198,20 @@ SCRAP.lair = (run, api) => {
       el.back = api.quit
       el.className = "ups"
       paint(".offer", head(L("ارتفع مستواك", "Level up"), p.ups > 1 ? L(`باقي لك ${p.ups} ترقيات`, `${p.ups} upgrades to pick`) : L("اختر ترقية وحدة", "Pick one upgrade"), seat(i), SCRAP.coin(p.cash)), h("div", {className: "duo"}, h("div", null, h("div", {className: "offers"}, p.pick.map(o => h("button", {className: "offer up " + SCRAP.rank(o.t), style: SCRAP.hues(o.t), onclick: () => {
-        sfx.ok()
+        tone("reward") || sfx.ok()
         p.up[o.k] = (p.up[o.k] || 0) + o.v
         p.ups--
         p.pick = null
         p.uprolls = 0
         done()
-      }}, SCRAP.badge(o.t), SCRAP.frame(h("b", {className: "gain"}, SCRAP.num(o.v, SCRAP.stats[o.k][2]))), h("h3", null, pick(SCRAP.stats[o.k]))))), h("div", {className: "foot"}, h("button", {className: "ghost", disabled: p.cash < cost, onclick: () => {
+      }}, SCRAP.badge(o.t), SCRAP.frame(h("b", {className: "gain"}, SCRAP.num(o.v, SCRAP.stats[o.k][2]))), h("h3", null, pick(SCRAP.stats[o.k]))))), h("div", {className: "foot"}, h("button", {className: "ghost reroll", disabled: p.cash < cost, onclick: () => {
         sfx.move()
         SCRAP.spend(run, p, cost)
         p.uprolls = (p.uprolls || 0) + 1
         p.pick = null
         api.keep()
         me.ups(p, i, done)
-      }}, L("غيّر الخيارات", "Reroll"), SCRAP.coin(cost)))), SCRAP.panel(p)))
+      }}, SCRAP.hands.chip("roll"), L("غيّر الخيارات", "Reroll"), SCRAP.coin(cost)))), SCRAP.panel(p)))
     },
     gift(p, i, done) {
       const o = SCRAP.item[p.gifts[0]], worth = SCRAP.scrap(run, p, o.price), next = take => {
@@ -155,58 +228,83 @@ SCRAP.lair = (run, api) => {
     shop(p, i, last, done) {
       const s = SCRAP.sheet(p), cost = SCRAP.rollcost(run, p), blood = SCRAP.chars[p.char].blood, purse = SCRAP.purse(p, s), again = f => {
         api.keep()
+        busy = 1
         me.shop(p, i, last, done)
         if (f) $(f, el)?.focus({preventScroll: true})
+        busy = 0
+        if (f) leave({target: document.activeElement})
       }
-      if (chosen !== null && !p.weapons[chosen]) chosen = null
+      if (typeof chosen === "string" ? !p.items[chosen] : chosen !== null && !p.weapons[chosen]) chosen = null
       const dealt = p.dealt, top = Math.max(...p.shop.map(o => o.sold || o.lock ? 0 : o.t))
       p.dealt = 0
-      if (dealt && top > 1 && conf.sfx) (top > 2 ? [0, 4, 7, 12, 16] : [0, 3, 7]).forEach((v, k) => note(392 * 2 ** (v / 12), .5, .022, "triangle", .006, .25 + k * .08))
+      if (dealt && top > 1 && conf.sfx) (top > 3 ? [-12, 0, 3, 7, 12, 15, 19] : top > 2 ? [0, 4, 7, 12, 16] : [0, 3, 7]).forEach((v, k) => note(392 * 2 ** (v / 12), .5, .022, "triangle", .006, .25 + k * .08))
       const cards = p.shop.map((o, j) => {
         const it = o.w ? SCRAP.weapons[o.id] : SCRAP.item[o.id], n = SCRAP.bill(p, o), full = o.w && !SCRAP.room(p, o, s), have = !o.w && p.items[o.id], up = o.w && p.weapons.some(w => w.k === o.id && w.t === o.t)
         if (o.sold) return h("div", {className: "offer gone"}, h("p", null, L("انباع", "Sold")))
         return h("div", {className: `offer ${SCRAP.rank(o.t)}${o.lock ? " held" : dealt ? " deal-in" : ""}`, style: `${SCRAP.hues(o.t)};--n:${j}`}, SCRAP.badge(o.t), SCRAP.frame(SCRAP.pic(o.w ? "w" : "i", o.id)), h("h3", null, pick(it.n)), h("small", null, `${o.w ? it.set.map(x => pick(SCRAP.sets[x])).join(L("، ", ", ")) : it.max === 1 ? L("واحد فقط", "One only") : it.max ? L(`حدّه ${it.max}`, `Limit ${it.max}`) : L("غرض", "Item")}${have ? L(`، معك ${have}`, `, you have ${have}`) : ""}`),
           h("div", {className: "body"}, o.w ? SCRAP.facts(o.id, o.t, p) : h("ul", null, SCRAP.lines(it.m))), up ? h("em", null, p.weapons.length < s.slots ? L("معك مثله وتقدر تدمجهم", "You hold one to merge it with") : L("يندمج مع اللي معك", "Merges with yours")) : full ? h("em", {className: "down"}, L("خانات السلاح مليانة", "No free weapon slot")) : null,
           h("div", {className: "acts"}, h("button", {className: "solid buy" + j, disabled: purse < n || full, onclick: () => {
-            SCRAP.buy(run, p, j) ? sfx.ok() : sfx.back()
+            SCRAP.buy(run, p, j) ? tone("purchase") || sfx.ok() : tone("blocked") || sfx.back()
             again(`.buy${j},.buy${(j + 1) % 4},.buy${(j + 2) % 4},.buy${(j + 3) % 4},.go`)
           }}, blood ? h("span", {className: "coin blood"}, h("i"), String(n)) : SCRAP.coin(n)), h("button", {className: "ghost lock" + j, title: L("احجزه للموجة الجاية", "Keep it for the next wave"), onclick: () => {
             o.lock = o.lock ? 0 : 1
-            sfx.move()
+            tone(o.lock ? "lock" : "unlock") || sfx.move()
             again(".lock" + j)
-          }}, o.lock ? L("محجوز", "Held") : L("احجز", "Hold"))))
+          }}, o.lock ? L("محجوز", "Held") : L("احجز", "Hold"), SCRAP.hands.chip("lock"))))
       })
       const arms = Array.from({length: Math.max(s.slots, p.weapons.length)}, (_, j) => {
         const w = p.weapons[j]
-        return w ? h("button", {className: `slot arm${j} ${SCRAP.rank(w.t)}${chosen === j ? " on" : ""}`, style: SCRAP.hues(w.t), title: pick(SCRAP.weapons[w.k].n), onclick: () => {
+        return w ? hint(h("button", {className: `slot arm${j} ${SCRAP.rank(w.t)}${chosen === j ? " on" : ""}`, style: SCRAP.hues(w.t), "aria-label": pick(SCRAP.weapons[w.k].n), onclick: () => {
           chosen = chosen === j ? null : j
-          sfx.move()
-          again(chosen === null ? ".arm" + j : ".deal button")
-        }}, SCRAP.pic("w", w.k, w.t), w.t > 3 && h("b", null, "+" + (w.t - 3)), SCRAP.twin(p, j) >= 0 && h("i")) : h("span", {className: "slot"})
+          sfx.ok()
+          again(chosen === j && inside() || ".arm" + j)
+        }}, SCRAP.pic("w", w.k, w.t), w.t > 4 && h("b", null, `\u2066+${w.t - 4}\u2069`), SCRAP.twin(p, j) >= 0 && h("i")), () => [h("h3", null, `${pick(SCRAP.weapons[w.k].n)} ${SCRAP.tname(w.t)}`), ...SCRAP.facts(w.k, w.t, p).filter(Boolean)]) : h("span", {className: "slot"})
       })
-      const w = chosen !== null && p.weapons[chosen], bag = Object.entries(p.items).map(([id, n]) => [SCRAP.item[id], n]).sort((a, b) => b[0].tier - a[0].tier)
-      const deal = w && h("div", {className: "deal", style: SCRAP.hues(w.t)}, h("div", null, h("h3", null, `${pick(SCRAP.weapons[w.k].n)} ${SCRAP.tname(w.t)}`), SCRAP.facts(w.k, w.t, p)), h("div", {className: "foot"}, h("button", {className: "solid", disabled: SCRAP.twin(p, chosen) < 0, onclick: () => {
+      const w = typeof chosen === "number" && p.weapons[chosen], own = typeof chosen === "string" && SCRAP.item[chosen], bag = Object.entries(p.items).map(([id, n]) => [SCRAP.item[id], n]).sort((a, b) => b[0].tier - a[0].tier), lift = w && SCRAP.forgecost(run, p, chosen)
+      const cost_ = n => blood ? h("span", {className: "coin blood"}, h("i"), String(n)) : SCRAP.coin(n)
+      const inside = () => /pad|key/.test(root.dataset.hand) ? ".deal button:not(:disabled)" : ""
+      const deal = w ? h("div", {className: "deal " + SCRAP.rank(w.t), style: SCRAP.hues(w.t)}, h("h3", null, `${pick(SCRAP.weapons[w.k].n)} ${SCRAP.tname(w.t)}`), SCRAP.facts(w.k, w.t, p), h("div", {className: "foot"}, SCRAP.twin(p, chosen) >= 0 && h("button", {className: "solid", onclick: () => {
         SCRAP.merge(run, p, chosen)
-        ;[0, 5, 12].forEach((v, k) => conf.sfx && note(440 * 2 ** (v / 12), .4, .03, "triangle", .004, k * .07))
+        tone("achievement") || sfx.ok()
         chosen = p.weapons.findIndex(x => x === w)
-        again(".deal button:not(:disabled)")
-      }}, SCRAP.twin(p, chosen) < 0 ? L("تحتاج سلاح مثله عشان تدمج", "Needs a matching weapon") : L("ادمجهم", "Merge")), h("button", {className: "ghost", disabled: p.weapons.length < 2, onclick: () => {
+        again(".arm" + chosen)
+      }}, L("ادمجهم", "Merge")), h("button", {className: "ghost forge", disabled: purse < lift, onclick: () => {
+        SCRAP.forge(run, p, chosen) ? tone("achievement") || sfx.ok() : sfx.back()
+        again(".forge:not(:disabled),.arm" + chosen)
+      }}, L("طوّره", "Upgrade"), cost_(lift)), h("button", {className: "ghost", disabled: p.weapons.length < 2, onclick: () => {
         SCRAP.sell(run, p, chosen)
         chosen = null
-        sfx.back()
+        tone("drop") || sfx.back()
         again(".arm0")
       }}, L("فكّكه", "Recycle"), SCRAP.coin(SCRAP.scrap(run, p, SCRAP.wtprice(w.k, w.t))))))
-      el.back = api.quit
+        : own ? h("div", {className: "deal " + SCRAP.rank(own.tier), style: SCRAP.hues(own.tier)}, h("h3", null, pick(own.n)), h("ul", null, SCRAP.lines(own.m)), h("div", {className: "foot"}, h("button", {className: "ghost toss", onclick: () => {
+          SCRAP.toss(run, p, own.id)
+          tone("drop") || sfx.back()
+          again(p.items[own.id] ? ".toss" : ".go")
+        }}, p.items[own.id] > 1 ? L("فكّك واحد", "Recycle one") : L("فكّكه", "Recycle"), SCRAP.coin(SCRAP.scrap(run, p, own.price))))) : null
+      const bets = last && h("div", {className: "bets"}, h("h3", null, L("رهان الموجة الجاية", "A bet on the next wave")), h("p", null, L("اختياري، تصعّبها على نفسك وتاخذ أكثر", "Optional, make it harder and earn more")), Object.entries(SCRAP.bets).map(([k, b]) => h("button", {className: `bet bet-${k}${run.bet === k ? " on" : ""}`, "aria-pressed": String(run.bet === k), onclick: () => {
+          run.bet = run.bet === k ? null : k
+          tone(run.bet ? "lock" : "unlock") || sfx.move()
+          again(".bet-" + k)
+        }}, h("b", null, pick(b.n)), h("span", {className: "down"}, pick(b.say)), h("span", {className: "up"}, pick(b.win)))))
+      el.back = () => fold(1) ? sfx.back() : api.quit()
       el.className = "shop"
-      paint(".buy0,.go", head(L("المتجر", "Shop"), L(`خلصت الموجة ${run.wave}`, `Wave ${run.wave} cleared`), seat(i), blood ? h("span", {className: "coin blood"}, h("i"), String(purse)) : SCRAP.coin(p.cash), h("button", {className: "ghost reroll", disabled: p.cash < cost, onclick: () => {
-        SCRAP.roll(run, p) ? sfx.move() : sfx.back()
+      paint(".buy0,.go", head(L("المتجر", "Shop"), p.bag > 0 ? L(`خلصت الموجة ${run.wave}، وباقي لك ${p.bag} صامولة تجيك مع اللي تلقطه الموجة الجاية`, `Wave ${run.wave} cleared, ${p.bag} more nuts will come with the ones you pick up next wave`) : L(`خلصت الموجة ${run.wave}`, `Wave ${run.wave} cleared`), seat(i), blood ? h("span", {className: "coin blood"}, h("i"), String(purse)) : SCRAP.coin(p.cash), h("button", {className: "ghost reroll", disabled: p.cash < cost, onclick: () => {
+        SCRAP.roll(run, p) ? tone("swipe", .7) || sfx.move() : sfx.back()
         again(".reroll")
-      }}, L("غيّر العروض", "Reroll"), cost ? SCRAP.coin(cost) : h("span", null, L("مجانًا", "Free"))), h("button", {className: "solid go", onclick: () => {
-        sfx.ok()
+      }}, SCRAP.hands.chip("roll"), L("غيّر العروض", "Reroll"), cost ? SCRAP.coin(cost) : h("span", null, p.free > 1 ? L(`مجانًا ${p.free}`, `Free ${p.free}`) : L("مجانًا", "Free"))), h("button", {className: "solid go", onclick: () => {
+        tone("start") || sfx.ok()
         chosen = null
         done()
-      }}, last ? L(`ابدأ الموجة ${run.wave + 1}`, `Start wave ${run.wave + 1}`) : L("اللاعب التالي", "Next player"))),
-      h("div", {className: "duo"}, h("div", null, h("div", {className: "offers"}, cards), h("div", {className: "gear"}, h("section", null, h("h3", null, L(`الأسلحة ${p.weapons.length} من ${s.slots}`, `Weapons ${p.weapons.length} of ${s.slots}`)), h("div", {className: "slots"}, arms)), h("section", null, h("h3", null, L("الأغراض", "Items")), bag.length ? h("div", {className: "slots"}, bag.map(([it, n]) => h("button", {className: "slot " + SCRAP.rank(it.tier), style: SCRAP.hues(it.tier), onclick: e => menu(e.currentTarget, [["", pick(it.n), () => {}, SCRAP.lines(it.m).map(x => x.textContent).join(L("، ", ", "))]])}, SCRAP.pic("i", it.id, it.tier), n > 1 && h("b", null, String(n))))) : h("p", null, L("ما اشتريت شي للحين", "Nothing bought yet"))), deal)), SCRAP.panel(p)))
+      }}, SCRAP.hands.chip("go"), last ? L(`ابدأ الموجة ${run.wave + 1}`, `Start wave ${run.wave + 1}`) : L("اللاعب التالي", "Next player"))),
+      h("div", {className: "duo"}, h("div", {className: "stall"}, h("div", {className: "offers"}, cards), h("div", {className: "gear"}, h("section", null, h("h3", null, L(`الأسلحة ${p.weapons.length} من ${s.slots}`, `Weapons ${p.weapons.length} of ${s.slots}`)), h("div", {className: "slots arms" + (arms.length > 8 ? " many" : "")}, arms), bets), h("section", null, h("h3", null, L("الأغراض", "Items")), bag.length ? h("div", {className: "slots bag"}, bag.map(([it, n]) => hint(h("button", {className: `slot own-${it.id} ${SCRAP.rank(it.tier)}${chosen === it.id ? " on" : ""}`, style: SCRAP.hues(it.tier), "aria-label": pick(it.n), onclick: () => {
+        chosen = chosen === it.id ? null : it.id
+        sfx.ok()
+        again(chosen === it.id && inside() || ".own-" + it.id)
+      }}, SCRAP.pic("i", it.id, it.tier), n > 1 && h("b", null, String(n))), () => [h("h3", null, n > 1 ? `${pick(it.n)} \u2066×${n}\u2069` : pick(it.n)), h("ul", null, SCRAP.lines(it.m))]))) : h("p", null, L("ما اشتريت شي للحين", "Nothing bought yet"))))), h("div", {className: "flank"}, SCRAP.panel(p), h("button", {className: "ghost rig-open", onclick: () => {
+        sfx.ok()
+        SCRAP.hands.open(() => again(".rig-open"))
+      }}, SCRAP.hands.chip("pause"), L("التحكم", "Controls")))), deal)
     }
   }
   return me

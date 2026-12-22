@@ -129,22 +129,26 @@ SCRAP.art = (key, fn, frame = 0) => {
   SCRAP.cache.set(id, o)
   return o
 }
-SCRAP.dye = (o, color) => {
-  if (o.tint[color]) return o.tint[color]
-  const c = document.createElement("canvas"), x = c.getContext("2d")
-  c.width = o.w
-  c.height = o.h
-  x.drawImage(o.c, 0, 0)
-  x.globalCompositeOperation = "source-atop"
-  x.fillStyle = color
-  x.fillRect(0, 0, o.w, o.h)
-  return o.tint[color] = c
+SCRAP.cut = (o, half, color) => {
+  const key = half + (color || "")
+  if (o.tint[key]) return o.tint[key]
+  const c = document.createElement("canvas"), x = c.getContext("2d"), from = half ? SCRAP.cut(o, half - 1) : o.c
+  c.width = Math.max(1, Math.ceil(o.w / 2 ** half))
+  c.height = Math.max(1, Math.ceil(o.h / 2 ** half))
+  x.drawImage(from, 0, 0, c.width, c.height)
+  if (color) {
+    x.globalCompositeOperation = "source-atop"
+    x.fillStyle = color
+    x.fillRect(0, 0, c.width, c.height)
+  }
+  return o.tint[key] = c
 }
 SCRAP.stamp = (c, o, x, y, k, r = 0, fx = 1, fy = 1, dye) => {
   c.save()
   c.translate(x, y)
   if (r) c.rotate(r)
   c.scale(k * fx, k * fy)
-  c.drawImage(dye ? SCRAP.dye(o, dye) : o.c, o.x, o.y)
+  const m = c.getTransform(), s = Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)), half = s > .5 ? 0 : s > .25 ? 1 : s > .125 ? 2 : 3
+  c.drawImage(half || dye ? SCRAP.cut(o, half, dye) : o.c, o.x, o.y, o.w, o.h)
   c.restore()
 }

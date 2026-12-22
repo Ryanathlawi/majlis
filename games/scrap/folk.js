@@ -92,8 +92,7 @@ SCRAP.stand = (c, id, x, y, k, t, {walk = 0, pace = 0, flip = 1, hurt = 0, down 
   }
   c.scale(k * flip, k)
   const put = (o, x, y, r = 0, fx = 1, fy = 1) => {
-    SCRAP.stamp(c, o, x, y, 1, r, fx, fy)
-    if (hurt) SCRAP.stamp(c, o, x, y, 1, r, fx, fy, "#c0452fa0")
+    SCRAP.stamp(c, o, x, y, 1, r, fx, fy, hurt ? "#c0452fa0" : "")
   }
   for (const s of [-1, 1]) put(p.leg, s * 23 * p.wide, -60 * p.tall - Math.max(0, s * Math.cos(walk)) * 9 * pace, step * s * .2 * pace, s, p.tall)
   const arm = i => {

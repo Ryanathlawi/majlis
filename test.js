@@ -139,4 +139,38 @@ forge.wave = 199
 const far = trash.begin(forge)
 for (let i = 0; i < 300 && !far.over; i++) trash.step(far, 1 / 30, [{x: 0, y: 0}])
 assert(far.foes.every(f => Number.isFinite(f.hp) && Number.isFinite(f.x)))
+const places = fs.readFileSync(__dirname + "/games/scrap/place.js", "utf8")
+const odds = w => {
+  const n = [0, 0, 0, 0, 0]
+  for (let i = 0; i < 40000; i++) n[trash.tier(w, 100)]++
+  return n
+}
+const mid = odds(14), late = odds(34)
+assert(late[3] < mid[3] && late[4] > 0 && late[4] < late[3] && odds(9)[4] === 0, "odds " + mid + " " + late)
+for (const z of trash.zones) assert(new RegExp(`\\n  ${z.id}\\(W`).test(places), "zone " + z.id)
+forge.wave = 5
+smith.cash = 1e6
+const before = smith.weapons[0].t
+assert(trash.forge(forge, smith, 0) && smith.weapons[0].t === before + 1 && smith.cash < 1e6)
+smith.items = {jam: 2}
+const purse = smith.cash
+assert(trash.toss(forge, smith, "jam") && smith.items.jam === 1 && smith.cash > purse)
+assert(trash.toss(forge, smith, "jam") && !("jam" in smith.items) && !trash.toss(forge, smith, "jam"))
+smith.rolls = 9
+trash.open(forge, smith)
+assert.strictEqual(trash.rollcost(forge, smith), 0)
+for (const [k, b] of Object.entries(trash.bets)) {
+  const plain = trash.begin(trash.fresh([["naji", "pistol"]], 0)), run = trash.fresh([["naji", "pistol"]], 0)
+  run.bet = k
+  const A = trash.begin(run)
+  assert(run.bet === null && A.bet === k && ["count", "hp", "loot", "big"].some(q => (A.T[q] || 0) !== (plain.T[q] || 0)), "bet " + k)
+}
+for (let i = 0; i < 40; i++) {
+  const run = trash.fresh([["naji", "pistol"]], 0), p = run.players[0], A = trash.begin(run)
+  A.drops = Array.from({length: 11}, () => ({k: "nut", n: 1, x: 0, z: 0}))
+  const s = trash.sweep(A), cash = p.cash
+  assert(s === trash.sweep(A) && s.got === (s.all ? 11 : 6))
+  trash.done(run, A)
+  assert(p.cash >= cash + s.got && p.bag === 11 - s.got)
+}
 console.log("ok")

@@ -5,7 +5,7 @@ SCRAP.stats = {
   crit: ["الضربة الحرجة", "Critical chance", "%"], eng: ["الهندسة", "Engineering"], range: ["المدى", "Range"], armor: ["الدرع", "Armor"],
   dodge: ["المراوغة", "Dodge", "%"], move: ["سرعة الحركة", "Move speed", "%"], luck: ["الحظ", "Luck"], harvest: ["الحصاد", "Harvesting"]
 }
-SCRAP.tiers = [["عادي", "Common", "#c9b98f", "#75695a"], ["نادر", "Rare", "#9dbccb", "#2f6d92"], ["ملحمي", "Epic", "#bda3cc", "#74408f"], ["أسطوري", "Legendary", "#ecc05a", "#b8740f"]]
+SCRAP.tiers = [["عادي", "Common", "#c9b98f", "#75695a"], ["نادر", "Rare", "#9dbccb", "#2f6d92"], ["ملحمي", "Epic", "#bda3cc", "#74408f"], ["أسطوري", "Legendary", "#ecc05a", "#b8740f"], ["خرافي", "Mythic", "#d0455a", "#a10f2b"]]
 SCRAP.sets = {
   blade: ["شفرة", "Blade", {steal: 1}], heavy: ["ثقيل", "Heavy", {dmg: 4}], fist: ["سريع", "Swift", {rate: 4}], gun: ["ناري", "Gun", {range: 12}], sharp: ["دقيق", "Precise", {crit: 3}],
   spark: ["عناصر", "Elemental", {elem: 1}], bomb: ["متفجر", "Explosive", {dmg: 4}], tool: ["أداة", "Tool", {eng: 1}], wild: ["بدائي", "Primitive", {hp: 3}], care: ["علاجي", "Medical", {regen: 1}]
@@ -71,7 +71,8 @@ SCRAP.fx = {
   burn: ["%s ضرر الحرق", "%s burn damage"], boss: ["%s% ضرر على الزعماء", "%s% damage to bosses"], foehp: ["%s% صحة الأعداء", "%s% enemy health"], foedmg: ["%s% ضرر الأعداء", "%s% enemy damage"], still: ["%s درع وأنت واقف", "%s armor while standing still"], run: ["%s% ضرر وأنت تتحرك", "%s% damage while moving"],
   rage: ["%s% ضرر إذا نزلت صحتك عن النص", "%s% damage below half health"], killheal: ["%n% فرصة ترجع صحة مع كل قتلة", "%n% chance to heal on a kill"], freeze: ["%n% فرصة تجمّد العدو", "%n% chance to freeze an enemy"], magnet: ["تلقط كل الصواميل في نهاية الموجة", "Picks up every nut when a wave ends"],
   start: ["%s صامولة بداية كل موجة", "%s nuts at the start of a wave"], eatboom: ["كل علبة أكل تسوي انفجار %n", "Eating a food can explodes for %n"], dodgeheal: ["ترجع %n صحة إذا راوغت", "Heals %n when you dodge"], revive: ["ترجع للحياة مرة في كل موجة", "Come back to life once in every wave"],
-  zap: ["برق يضرب عدو كل ثانيتين بـ %n", "Lightning strikes an enemy every 2 seconds for %n"], slots: ["%s خانات سلاح", "%s weapon slots"], foespd: ["%s% سرعة الأعداء", "%s% enemy speed"], xshot: ["%n% فرصة طلقة زيادة", "%n% chance of an extra shot"]
+  zap: ["برق يضرب عدو كل ثانيتين بـ %n", "Lightning strikes an enemy every 2 seconds for %n"], slots: ["%s خانات سلاح", "%s weapon slots"], foespd: ["%s% سرعة الأعداء", "%s% enemy speed"], xshot: ["%n% فرصة طلقة زيادة", "%n% chance of an extra shot"],
+  night: ["%s% ضرر في الليل", "%s% damage at night"], sweep: ["%s% فرصة ترجع لك كل الصواميل المتروكة", "%s% chance to get every nut left behind"], time: ["%s ثواني في وقت الموجة", "%s seconds of wave time"]
 }
 SCRAP.items = [
   ["cap", "قبعة قش", "Straw hat", 0, 18, "hp+3 move-2"], ["sneak", "حذاء رياضي", "Running shoes", 0, 20, "move+5 armor-1"], ["bandage", "لصقة جروح", "Plaster", 0, 15, "regen+2 dmg-1"], ["whet", "حجر سن", "Whetstone", 0, 18, "melee+2 range-8"],
@@ -88,7 +89,14 @@ SCRAP.items = [
   ["cookie", "بسكوتة الحظ", "Fortune cookie", 2, 60, "luck+38 reroll+1 dmg-4", 3], ["vacuum", "مكنسة", "Vacuum", 2, 58, "magnet+1 pick+40 hp-2", 1], ["dynamite", "ديناميت", "Dynamite", 2, 66, "boom+22 boomdmg+22 dmg-4", 4], ["nurse", "روبوت ممرض", "Nurse bot", 2, 62, "medic+1 eng+2 rate-3"], ["mirror", "مراية", "Mirror", 2, 62, "dodge+9 dodgeheal+2 armor-2", 3], ["sponge", "إسفنجة", "Sponge", 2, 60, "steal+5 killheal+5 range-10"],
   ["crown", "تاج بلاستيك", "Plastic crown", 3, 108, "dmg+24 hp+6 more+8"], ["heart", "قلب زجاج", "Glass heart", 3, 100, "dmg+45 hp-14"], ["chute", "مظلة قفز", "Parachute", 3, 104, "move+16 dodge+10 hp-4"], ["robot", "روبوت حارس", "Guard bot", 3, 110, "turret+3 eng+6 dmg-5"], ["jerry", "جركل بنزين", "Jerrycan", 3, 110, "elem+12 burn+7 melee-4"],
   ["defib", "جهاز إنعاش", "Defibrillator", 3, 125, "revive+1 regen+3", 1], ["spool", "كيبل كهرباء", "Power cable", 3, 108, "zap+25 elem+4 dodge-4"], ["mitt", "قفاز لحام", "Welding glove", 3, 108, "melee+11 armor+4 rate-8"], ["lucky", "قطة الحظ", "Lucky cat", 3, 104, "twin+20 luck+30 dmg-6", 3], ["laser", "مؤشر ليزر", "Laser pointer", 3, 110, "ranged+8 pierce+2 crit+5 hp-4"],
-  ["clock", "ساعة رملية", "Hourglass", 3, 108, "slow+12 rate+12 harvest-8", 3], ["contract", "عقد غريب", "Strange deal", 3, 90, "price-15 more+15 foehp+5", 2], ["engine", "محرك", "Engine", 3, 112, "rate+34 regen-4"], ["cover", "غطا بالوعة", "Manhole cover", 3, 106, "armor+11 thorn+20 move-8"]
+  ["clock", "ساعة رملية", "Hourglass", 3, 108, "slow+12 rate+12 harvest-8", 3], ["contract", "عقد غريب", "Strange deal", 3, 90, "price-15 more+15 foehp+5", 2], ["engine", "محرك", "Engine", 3, 112, "rate+34 regen-4"], ["cover", "غطا بالوعة", "Manhole cover", 3, 106, "armor+11 thorn+20 move-8"],
+  ["rod", "سنارة", "Fishing rod", 0, 20, "sweep+8 pick+10 dmg-1"], ["headlamp", "كشاف راس", "Headlamp", 1, 38, "night+25 range+10 hp-1"], ["atlas", "خريطة", "Road map", 1, 36, "sweep+15 luck+10 rate-2"], ["safe", "خزنة", "Safe", 2, 62, "sweep+25 armor+4 move-5", 3],
+  ["watch", "ساعة يد", "Wristwatch", 2, 60, "time+5 harvest+6 dodge-3", 3], ["owl", "بومة خشب", "Wooden owl", 2, 64, "night+45 crit+6 hp-4"], ["vest", "سترة نجاة", "Life jacket", 3, 106, "hp+22 regen+5 dodge-6"],
+  ["eye", "عين المدينة", "Eye of the city", 4, 230, "dmg+32 crit+18 boss+25 armor-6"], ["core", "قلب الخردة", "Scrap heart", 4, 230, "hp+38 regen+9 killheal+4 move-8"], ["fang", "ناب الوحش", "Beast fang", 4, 225, "melee+20 steal+8 ranged-8"],
+  ["meteor", "نيزك", "Meteorite", 4, 235, "boom+60 boomdmg+50 boomsize+25 harvest-10"], ["redshot", "الرصاصة الحمرا", "Red bullet", 4, 235, "ranged+15 pierce+3 xshot+20 melee-8"], ["redmoon", "قمر أحمر", "Red moon", 4, 220, "night+80 luck+25 move+10 hp-8"],
+  ["brain", "العقل المدبّر", "Mastermind", 4, 240, "turret+4 tesla+2 medic+1 eng+12 dmg-12"], ["holster", "حزام السلاح السابع", "Seventh holster", 4, 260, "slots+1 rate-10", 1], ["ember", "جمرة ما تنطفي", "Undying ember", 4, 225, "elem+22 burn+14 regen-4"],
+  ["storm", "عاصفة في زجاجة", "Bottled storm", 4, 230, "zap+80 elem+10 move-5"], ["plate", "درع الزعيم", "Boss plate", 4, 230, "armor+20 thorn+40 dodge-12"], ["shade", "وشاح الظل", "Shadow scarf", 4, 225, "dodge+18 dodgeheal+5 move+12 armor-8"],
+  ["nutmine", "منجم الصواميل", "Nut mine", 4, 220, "harvest+45 sweep+40 price-10 dmg-15", 2], ["cogheart", "قلب الساعة", "Clockwork heart", 4, 235, "rate+50 slow+12 hp-10"], ["feather", "ريشة حمرا", "Crimson feather", 4, 240, "revive+1 hp+16 move+10 harvest-12", 1]
 ].map(([id, a, e, tier, price, m, max]) => {
   const o = {id, n: [a, e], tier, price, max: max || 0, m: {}}
   for (const w of m.split(" ")) {
@@ -98,7 +106,7 @@ SCRAP.items = [
   return o
 })
 SCRAP.item = Object.fromEntries(SCRAP.items.map(i => [i.id, i]))
-SCRAP.ups = {hp: [3, 6, 9, 12], regen: [2, 3, 4, 5], steal: [1, 2, 3, 4], dmg: [5, 8, 12, 16], melee: [2, 4, 6, 8], ranged: [1, 2, 3, 4], elem: [1, 2, 3, 4], rate: [5, 10, 15, 20], crit: [3, 5, 7, 9], eng: [2, 3, 4, 5], range: [15, 30, 45, 60], armor: [1, 2, 3, 4], dodge: [3, 6, 9, 12], move: [3, 6, 9, 12], luck: [5, 10, 15, 20], harvest: [5, 8, 10, 12]}
+SCRAP.ups = {hp: [3, 6, 9, 12, 19], regen: [2, 3, 4, 5, 8], steal: [1, 2, 3, 4, 6], dmg: [5, 8, 12, 16, 26], melee: [2, 4, 6, 8, 13], ranged: [1, 2, 3, 4, 6], elem: [1, 2, 3, 4, 6], rate: [5, 10, 15, 20, 32], crit: [3, 5, 7, 9, 14], eng: [2, 3, 4, 5, 8], range: [15, 30, 45, 60, 96], armor: [1, 2, 3, 4, 6], dodge: [3, 6, 9, 12, 19], move: [3, 6, 9, 12, 19], luck: [5, 10, 15, 20, 32], harvest: [5, 8, 10, 12, 19]}
 
 SCRAP.chars = {
   naji: {n: ["الناجي", "Survivor"], m: "hp+5 move+5 harvest+8", start: ["pistol", "knife", "bat", "smg", "molotov", "glove"], say: ["متوازن، مناسب للبداية", "Balanced, a good first pick"]},
@@ -153,6 +161,7 @@ SCRAP.foes = {
   tap: {n: ["حنفية حريق", "Fire hydrant"], hp: 16, up: 7.5, dmg: 1, du: .95, v: 1.2, r: .55, ai: "bloom", from: 12, w: 2.4, xp: 3, c: "#a4553b"},
   cam: {n: ["كاميرا مراقبة", "Security camera"], hp: 20, up: 8, dmg: 1, du: .8, v: 2.4, r: .5, ai: "buff", from: 14, w: 1.6, xp: 3, fly: 1, c: "#8b9088"},
   gas: {n: ["أسطوانة غاز", "Gas cylinder"], hp: 14, up: 6.5, dmg: 3, du: 1.1, v: 3.8, r: .45, ai: "burst", from: 16, w: 2.4, xp: 2, c: "#c7973f"},
+  tater: {n: ["بطاطس صغيرة", "Little potato"], hp: 6, up: 3.2, dmg: 1, du: .75, v: 3.1, r: .38, ai: "dash", roll: 1, from: 5, w: 4, xp: 1, pack: 3, c: "#bb8b4c"},
   cart: {n: ["عربة تسوق", "Shopping cart"], hp: 14, up: 11, dmg: 1, du: .3, v: 4.1, r: .42, ai: "flee", from: 4, w: 0, xp: 8, c: "#8b9088"},
   washer: {n: ["الغسالة", "The washer"], big: 1, hp: 240, up: 62, dmg: 2, du: 1, v: 2.5, r: 1.3, ai: "big", moves: ["dash", "dash", "ring"], xp: 30, c: "#c9c4b2"},
   lamp: {n: ["عمود الإنارة", "The street lamp"], big: 1, hp: 220, up: 58, dmg: 2, du: .95, v: 2.8, r: 1.25, ai: "big", moves: ["fan", "call", "fan"], call: "tv", xp: 30, c: "#6d756c"},
@@ -160,11 +169,18 @@ SCRAP.foes = {
   fan: {n: ["مروحة السقف", "The ceiling fan"], big: 1, hp: 210, up: 56, dmg: 2, du: .95, v: 3.4, r: 1.15, ai: "big", moves: ["spin", "dash", "fan"], fly: 1, xp: 30, c: "#a08a5e"},
   heap: {n: ["جبل الزبالة", "The trash heap"], big: 2, hp: 1500, up: 230, dmg: 4, du: 1.1, v: 2.4, r: 2.1, ai: "big", moves: ["leap", "ring", "call", "rain"], call: "bag", xp: 80, c: "#5a5660"},
   vend: {n: ["ماكينة المشروبات", "The vending machine"], big: 2, hp: 1600, up: 240, dmg: 4, du: 1.1, v: 2, r: 2, ai: "big", moves: ["rain", "spin", "fan", "ring"], xp: 80, c: "#a4553b"},
-  metro: {n: ["قطار المترو", "The metro train"], big: 2, hp: 1500, up: 235, dmg: 4, du: 1.15, v: 3, r: 1.9, ai: "big", moves: ["dash", "dash", "spin", "rain"], xp: 80, c: "#7f9086"}
+  metro: {n: ["قطار المترو", "The metro train"], big: 2, hp: 1500, up: 235, dmg: 4, du: 1.15, v: 3, r: 1.9, ai: "big", moves: ["dash", "dash", "spin", "rain"], xp: 80, c: "#7f9086"},
+  spud: {n: ["البطاطس العملاقة", "The giant potato"], big: 2, hp: 1550, up: 235, dmg: 4, du: 1.1, v: 2.3, r: 2, ai: "big", moves: ["roll", "fan", "call", "leap", "ring"], call: "tater", split: "tater", ammo: "fry", xp: 80, c: "#bb8b4c"}
 }
 SCRAP.zones = [
-  {n: ["الشارع", "The street"], id: "street"}, {n: ["محطة المترو", "The metro station"], id: "metro"}, {n: ["ساحة الخردة", "The scrapyard"], id: "yard"}, {n: ["الحديقة تحت الثلج", "The park under snow"], id: "park"}
+  {n: ["الشارع", "The street"], id: "street"}, {n: ["محطة المترو", "The metro station"], id: "metro"}, {n: ["ساحة الخردة", "The scrapyard"], id: "yard"}, {n: ["الحديقة تحت الثلج", "The park under snow"], id: "park"},
+  {n: ["مدينة الألعاب", "The fairground"], id: "fair"}, {n: ["سطح العمارة", "The rooftop"], id: "roof"}, {n: ["الشاطئ", "The beach"], id: "beach"}
 ]
+SCRAP.bets = {
+  horde: {n: ["زحمة أكثر", "Bigger crowd"], say: ["الأعداء أكثر بـ 30%", "30% more enemies"], win: ["الصواميل أكثر بـ 50%", "50% more nuts"], count: 1.3, loot: 1.5},
+  tough: {n: ["جلد قاسي", "Thick skin"], say: ["صحة الأعداء أكثر بـ 40%", "40% more enemy health"], win: ["صندوقين إذا خلصت الموجة", "Two crates when you clear the wave"], hp: 1.4},
+  chief: {n: ["ضيف ثقيل", "Heavy guest"], say: ["وحش كبير زيادة", "One extra elite"], win: ["يطيح منه صندوق الزعيم", "It drops a boss crate"], big: 1}
+}
 SCRAP.twists = {
   rush: {n: ["هجمة سريعة", "Stampede"], say: ["الأعداء أسرع والصواميل أكثر", "Faster enemies, more nuts"], spd: 1.25, loot: 1.35},
   giant: {n: ["عمالقة", "Giants"], say: ["أعداء أقل وأضخم", "Fewer, far bigger enemies"], hp: 2.4, size: 1.45, count: .5, loot: 2},

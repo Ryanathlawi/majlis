@@ -1,5 +1,6 @@
 Object.assign(SCRAP, {
-  HX: 17, HZ: 12.5, U: 1 / 72, CAP: 100,
+  HX: 17, HZ: 12.5, U: 1 / 72, CAP: 130,
+  sky: w => ["day", "day", "dusk", "night", "night", "dawn"][(w - 1) % 6],
   level: n => (n + 3) ** 2,
   wtier(k, t) {
     const w = SCRAP.weapons[k], v = (a, i = Math.min(3, t)) => Array.isArray(a) ? a[i] : a, up = 1.34 ** Math.max(0, t - 3)
@@ -51,7 +52,8 @@ Object.assign(SCRAP, {
   },
   tier(wave, luck, rnd = Math.random) {
     const k = Math.max(.2, 1 + luck / 100)
-    if (rnd() < Math.min(.08, Math.max(0, wave - 7) * .0023 * k)) return 3
+    if (rnd() < Math.min(.016, Math.max(0, wave - 11) * .0009 * k)) return 4
+    if (rnd() < Math.min(.07, Math.max(0, wave - 7) * .0023 * k) * Math.max(.35, 1 - Math.max(0, wave - 14) * .04)) return 3
     if (rnd() < Math.min(.25, Math.max(0, wave - 3) * .02 * k)) return 2
     if (rnd() < Math.min(.6, Math.max(0, wave - 1) * .06 * k)) return 1
     return 0
@@ -75,7 +77,7 @@ Object.assign(SCRAP, {
   },
   open(run, p) {
     p.rolls = 0
-    p.free = SCRAP.sheet(p).reroll
+    p.free = 1 + SCRAP.sheet(p).reroll
     SCRAP.stock(run, p)
   },
   rollcost(run, p) {
@@ -90,6 +92,24 @@ Object.assign(SCRAP, {
     else if (p.free > 0) p.free--
     SCRAP.spend(run, p, n)
     SCRAP.stock(run, p)
+    return true
+  },
+  pay(run, p, n) {
+    if (SCRAP.chars[p.char].blood) p.paid = (p.paid || 0) + n
+    else SCRAP.spend(run, p, n)
+  },
+  forgecost: (run, p, i) => SCRAP.bill(p, {price: SCRAP.price(run, p, SCRAP.wtprice(p.weapons[i].k, p.weapons[i].t) * 1.6)}),
+  forge(run, p, i) {
+    const n = SCRAP.forgecost(run, p, i)
+    if (SCRAP.purse(p) < n) return false
+    SCRAP.pay(run, p, n)
+    p.weapons[i].t++
+    return true
+  },
+  toss(run, p, id) {
+    if (!p.items[id]) return false
+    p.cash += SCRAP.scrap(run, p, SCRAP.item[id].price)
+    if (!--p.items[id]) delete p.items[id]
     return true
   },
   spend(run, p, n) {
@@ -108,8 +128,7 @@ Object.assign(SCRAP, {
   buy(run, p, i) {
     const o = p.shop[i], s = SCRAP.sheet(p), n = SCRAP.bill(p, o)
     if (o.sold || SCRAP.purse(p, s) < n || o.w && !SCRAP.room(p, o, s)) return false
-    if (SCRAP.chars[p.char].blood) p.paid = (p.paid || 0) + n
-    else SCRAP.spend(run, p, n)
+    SCRAP.pay(run, p, n)
     o.sold = 1
     o.lock = 0
     if (!o.w) return p.items[o.id] = (p.items[o.id] || 0) + 1
@@ -150,20 +169,27 @@ Object.assign(SCRAP, {
     const s = SCRAP.sheet(p), t = Math.max(0, SCRAP.tier(run.wave + 4, s.luck)), pool = SCRAP.items.filter(i => i.tier === t && !(i.max && (p.items[i.id] || 0) >= i.max))
     return (pool.length ? SCRAP.any(pool) : SCRAP.item.jam).id
   },
-  beyond: w => (1 + Math.min(19, w - 1) ** 2 * .0026) * 1.2 ** Math.max(0, w - 20),
+  beyond: (w, big) => (1 + Math.min(19, w - 1) ** 2 * .0065) * 1.28 ** Math.min(12, Math.max(0, w - 20)) * Math.max(1, w / 32) ** (big ? 2 : 3),
   begin(run) {
     run.wave++
-    const w = run.wave, D = SCRAP.dangers[run.danger], boss = w >= 20 && w % 10 === 0
+    const w = run.wave, D = SCRAP.dangers[run.danger], boss = w === 10 || w >= 20 && w % 5 === 0, sky = SCRAP.sky(w)
     if (w === 11) run.nights = [[11, 12], [14, 15], [17, 18]].map(SCRAP.any)
-    const elite = w < 20 ? (run.nights || []).slice(0, D.big || 0).includes(w) : !boss && w % 5 === 0, keys = Object.keys(SCRAP.twists)
+    const elite = w < 20 ? w === 15 || (run.nights || []).slice(0, D.big || 0).includes(w) : w % 5 === 3, keys = Object.keys(SCRAP.twists)
     let twist = null
     if (w > 20 && !boss) {
       const old = run.twists || []
       twist = SCRAP.any(keys.filter(k => !old.includes(k)))
       run.twists = [...old, twist].slice(-4)
     }
-    run.zone = Math.floor((w - 1) / 10) % SCRAP.zones.length
-    const A = {run, w, t: 0, D, boss, elite, twist, T: SCRAP.twists[twist] || {}, foes: [], shots: [], bad: [], drops: [], marks: [], pits: [], towers: [], trees: [], ev: [], next: .6, kills: 0, crates: 0, over: 0, left: boss ? 90 : Math.min(60, 15 + w * 5)}
+    run.zone = Math.floor((w - 1) / 5) % SCRAP.zones.length
+    const T = {...SCRAP.twists[twist]}, bet = SCRAP.bets[run.bet]
+    if (bet) {
+      for (const k of ["count", "loot", "hp"]) T[k] = (T[k] || 1) * (bet[k] || 1)
+      T.big = (T.big || 0) + (bet.big || 0)
+    }
+    const more = Math.max(0, ...run.players.map(p => SCRAP.sheet(p).time))
+    const A = {run, w, t: 0, D, boss, elite, twist, sky, bet: run.bet, T, foes: [], shots: [], bad: [], drops: [], marks: [], pits: [], towers: [], trees: [], ev: [], next: .6, kills: 0, crates: 0, over: 0, left: (boss ? 110 : Math.min(80, 20 + w * 6)) + more}
+    run.bet = null
     A.ps = run.players.map((p, i) => {
       const s = SCRAP.sheet(p), n = run.players.length, e = {p, i, s, x: n > 1 ? (i - (n - 1) / 2) * 2 : 0, z: 0, vx: 0, vz: 0, hp: s.hp, inv: 0, face: 0, walk: 0, drip: 0, zap: 2, still: 0, w: p.weapons.map(w => ({...SCRAP.wtier(w.k, w.t), wait: Math.random() * .4, a: 0, hit: null}))}
       p.cash += s.start + Math.min(150, Math.floor(p.cash * s.interest / 100))
@@ -174,9 +200,9 @@ Object.assign(SCRAP, {
       return e
     })
     for (let i = 0; i < 1 + (A.T.trees || 0) + (Math.random() < .5 ? 1 : 0); i++) SCRAP.bush(A)
-    const n = run.players.length, bosses = ["heap", "vend", "metro"], elites = ["washer", "lamp", "sofa", "fan"], call = (k, d) => A.marks.push({k, ...SCRAP.spot(A, 8), t: d, big: 1})
-    if (boss) for (let i = 0; i < 1 + (D.two || 0) + Math.floor((w - 20) / 40); i++) call(bosses[(w / 10 + i) % 3], 1.8 + i)
-    if (elite) for (let i = 0; i < 1 + Math.floor(Math.max(0, w - 20) / 25); i++) call(SCRAP.any(elites), 6 + i * 6)
+    const n = run.players.length, bosses = ["heap", "vend", "spud", "metro"], elites = ["washer", "lamp", "sofa", "fan"], call = (k, d) => A.marks.push({k, ...SCRAP.spot(A, 8), t: d, big: 1})
+    if (boss) for (let i = 0; i < 1 + (w < 20 ? 0 : (D.two || 0) + Math.floor((w - 20) / 20)); i++) call(bosses[(w / 5 + i) % 4], 1.8 + i)
+    if (elite) for (let i = 0; i < 1 + Math.floor(Math.max(0, w - 20) / 12); i++) call(SCRAP.any(elites), 6 + i * 6)
     for (let i = 0; i < (A.T.big || 0); i++) call(SCRAP.any(elites), 5 + i * 12)
     A.mult = 1 + (n - 1) * .65
     return A
@@ -191,9 +217,9 @@ Object.assign(SCRAP, {
     A.trees.push({...SCRAP.spot(A, 3), hp: 6 + A.w * 2, r: .55, tree: 1, shake: 0})
   },
   foe(A, k, x, z, o = {}) {
-    const d = SCRAP.foes[k], w = A.w - 1, R = A.run, T = A.T, S = A.ps.map(e => e.s), sum = q => S.reduce((n, s) => n + s[q], 0), hard = SCRAP.beyond(A.w), pain = 1.095 ** Math.max(0, A.w - 20), crowd = d.big ? 1 + (A.ps.length - 1) * .8 : 1
-    const hp = (d.hp + d.up * w) * A.D.hp * (d.big ? 1 : T.hp || 1) * (1 + sum("foehp") / 100) * hard * crowd
-    const f = {k, d, x, z, hp, max: hp, r: d.r * (d.big ? 1 : T.size || 1), v: d.v * (T.spd || 1) * (1 + sum("foespd") / 100) * (1 - Math.min(.5, sum("slow") / 100)) * (1 + Math.min(.35, w * .008)) * (.92 + Math.random() * .16), dmg: Math.max(1, Math.round((d.dmg + d.du * w) * A.D.dmg * (T.dmg || 1) * (1 + sum("foedmg") / 100) * pain)), a: 0, t: Math.random() * 2, cd: 1 + Math.random() * 1.5, flash: 0, kx: 0, kz: 0, slow: 0, ice: 0, burn: 0, bt: 0, tick: 0, age: 0, walk: Math.random() * 9, y: 0, ...o}
+    const d = SCRAP.foes[k], w = A.w - 1, R = A.run, T = A.T, S = A.ps.map(e => e.s), sum = q => S.reduce((n, s) => n + s[q], 0), hard = SCRAP.beyond(A.w, d.big), early = d.big > 1 && A.w < 20, night = A.sky === "night", pain = 1.13 ** Math.min(12, Math.max(0, A.w - 20)) * Math.max(1, A.w / 32) ** 3, crowd = d.big ? 1 + (A.ps.length - 1) * .8 : 1
+    const hp = (d.hp + d.up * w) * A.D.hp * (d.big ? 1 : T.hp || 1) * (1 + sum("foehp") / 100) * hard * crowd * (early ? .35 : 1)
+    const f = {k, d, x, z, hp, max: hp, r: d.r * (d.big ? 1 : T.size || 1), v: d.v * (T.spd || 1) * (night ? 1.08 : 1) * (1 + sum("foespd") / 100) * (1 - Math.min(.5, sum("slow") / 100)) * (1 + Math.min(.35, w * .008)) * (.92 + Math.random() * .16), dmg: Math.max(1, Math.round((d.dmg + d.du * w) * A.D.dmg * (T.dmg || 1) * (early ? .65 : 1) * (1 + sum("foedmg") / 100) * pain)), a: 0, t: Math.random() * 2, cd: 1 + Math.random() * 1.5, flash: 0, kx: 0, kz: 0, slow: 0, ice: 0, burn: 0, bt: 0, tick: 0, age: 0, walk: Math.random() * 9, y: 0, ...o}
     A.foes.push(f)
     return f
   },
@@ -223,7 +249,7 @@ Object.assign(SCRAP, {
     let n = w.d
     for (const k in w.sc) n += w.sc[k] * s[k]
     if (w.same) n += w.same * (e.w.filter(x => x.k === w.k).length - 1)
-    const pct = s.dmg + (s.run && e.moving ? s.run : 0) + (s.rage && e.hp < e.s.hp / 2 ? s.rage : 0)
+    const pct = s.dmg + (s.run && e.moving ? s.run : 0) + (s.rage && e.hp < e.s.hp / 2 ? s.rage : 0) + (A.sky === "night" ? s.night : 0)
     return Math.max(1, n * Math.max(.05, 1 + pct / 100) * (A.T.hit || 1) * (crit ? w.crit[1] : 1))
   },
   heal(A, e, n, why) {
@@ -261,6 +287,14 @@ Object.assign(SCRAP, {
     if (f.hp <= 0) SCRAP.slay(A, f, e)
   },
   drop(A, k, x, z, n = 1) {
+    if (k === "nut" && A.drops.length > 110) {
+      let best = null, low = 1e9
+      for (const d of A.drops) {
+        const q = d.k === "nut" && !d.go && !d.gone ? Math.hypot(d.x - x, d.z - z) : 1e9
+        if (q < low) [best, low] = [d, q]
+      }
+      if (best) return best.n += n
+    }
     const a = Math.random() * 6.3, q = .3 + Math.random() * .7
     A.drops.push({k, n, x, z, vx: Math.cos(a) * q * 4, vz: Math.sin(a) * q * 4, t: 0})
   },
@@ -277,7 +311,7 @@ Object.assign(SCRAP, {
     A.kills++
     SCRAP.tally(R, "kills")
     A.ev.push({k: "die", x: f.x, z: f.z, r: f.r, c: f.d.c, big: f.d.big})
-    const gain = f.d.xp * (A.T.loot || 1) * (1 + Math.max(0, A.w - 20) * .025) * (f.kid ? .3 : 1), n = Math.floor(gain) + (Math.random() < gain % 1 ? 1 : 0), lump = Math.max(1, Math.ceil(n / 12))
+    const gain = f.d.xp * (A.T.loot || 1) * (A.sky === "night" ? 1.25 : 1) * (1 + Math.max(0, A.w - 20) * .025) * (f.kid ? .3 : 1), n = Math.floor(gain) + (Math.random() < gain % 1 ? 1 : 0), lump = Math.max(1, Math.ceil(n / 12))
     for (let i = n; i > 0; i -= lump) SCRAP.drop(A, "nut", f.x, f.z, Math.min(i, lump))
     if (f.k === "cart" || f.d.big) SCRAP.drop(A, f.d.big ? "chest" : "crate", f.x, f.z)
     else if (Math.random() < .011 * luck * (1 + (e?.s.crate || 0) / 100) / (1 + A.crates)) {
@@ -365,7 +399,7 @@ Object.assign(SCRAP, {
     }
   },
   spit(A, f, a, v = 5.2, r = .24) {
-    if (A.bad.length < 260) A.bad.push({x: f.x, z: f.z, vx: Math.sin(a) * v, vz: Math.cos(a) * v, r, dmg: f.dmg * (f.d.big ? .8 : 1), life: 6, c: f.d.c})
+    if (A.bad.length < 260) A.bad.push({x: f.x, z: f.z, vx: Math.sin(a) * v, vz: Math.cos(a) * v, r, dmg: f.dmg * (f.d.big ? .8 : 1), life: 6, c: f.d.c, look: f.d.ammo})
   },
   step(A, dt, input) {
     if (A.over) return
@@ -434,7 +468,7 @@ Object.assign(SCRAP, {
     A.next -= dt
     if (A.next > 0 || A.left < 1.6) return
     A.next = 1.15 + Math.random() * .7
-    const pool = Object.entries(SCRAP.foes).filter(([k, d]) => d.w && A.w >= d.from - Math.min(2, A.run.danger)), rate = Math.min(3.6, 1 + A.w * .11) * (A.boss ? .5 : 1) * (A.T.count || 1) * A.mult * (1 + A.ps.reduce((n, e) => n + e.s.more, 0) / 100)
+    const pool = Object.entries(SCRAP.foes).filter(([k, d]) => d.w && A.w >= d.from - Math.min(2, A.run.danger)), rate = Math.min(3.6 + Math.max(0, A.w - 23) * .05, 1 + A.w * .115, 5) * (A.boss ? .5 : 1) * (A.T.count || 1) * A.mult * (1 + A.ps.reduce((n, e) => n + e.s.more, 0) / 100)
     let n = rate * A.next + (A.debt || 0)
     A.debt = n % 1
     n = Math.floor(n)
@@ -486,6 +520,8 @@ Object.assign(SCRAP, {
       if (w.act === "mine") {
         if (w.wait > 0) return
         w.wait = w.cd * fast
+        const own = A.towers.filter(t => t.own && t.e === e && !t.gone)
+        if (own.length > 27) own[0].gone = 1
         return A.towers.push({k: "mine", e, x: e.x, z: e.z, dmg: SCRAP.power(A, e, w), boom: w.boom, own: 1})
       }
       const f = SCRAP.aim(A, w.x, w.z, R)
@@ -506,7 +542,10 @@ Object.assign(SCRAP, {
         return
       }
       w.wait = w.cd * fast * (.93 + Math.random() * .14)
-      const dmg = SCRAP.power(A, e, w, crit), opt = {crit, kb: w.kb, burn: w.burn && w.burn + s.elem * .5 + s.burn, slow: w.slow, steal: w.steal || 0, arm: 1}
+      w.held = (w.held || 0) + 1
+      if (w.act === "shoot" && w.held < (A.shots.length > 240 ? 4 : A.shots.length > 140 ? 2 : 1)) return
+      const dmg = SCRAP.power(A, e, w, crit) * w.held, opt = {crit, kb: w.kb, burn: w.burn && w.burn + s.elem * .5 + s.burn, slow: w.slow, steal: w.steal || 0, arm: 1}
+      w.held = 0
       if (w.act === "zap") {
         const seen = new Set
         let at = f, from = w
@@ -689,20 +728,26 @@ Object.assign(SCRAP, {
       }
     }
   },
+  sweep(A) {
+    if (A.sweep) return A.sweep
+    const nuts = A.drops.filter(d => d.k === "nut"), left = nuts.reduce((n, d) => n + d.n, 0), S = A.ps.map(e => SCRAP.sheet(e.p)), mine = Math.floor(left / A.ps.length)
+    const all = S.some(s => s.magnet) || Math.random() * 100 < Math.min(85, 25 + Math.max(0, ...S.map(s => s.luck)) * .1 + S.reduce((n, s) => n + s.sweep, 0))
+    nuts.forEach((d, i) => d.got = all || i % 2 === 0)
+    return A.sweep = {all, mine, got: all ? mine : Math.ceil(mine / 2)}
+  },
   done(run, A) {
     const alive = A.foes.length, out = []
     SCRAP.peak(run, "wave", run.wave)
     SCRAP.peak(run, "calm", alive)
     if (run.wave === 20) run.won = 1
-    const left = A.drops.filter(d => d.k === "nut").reduce((n, d) => n + d.n, 0)
+    const {mine, got} = SCRAP.sweep(A)
     for (const e of A.ps) {
       const p = e.p, c = SCRAP.chars[p.char], s = SCRAP.sheet(p), h = s.harvest
       for (const d of A.drops) if (d.k === "crate" || d.k === "chest") if (e === A.ps[A.drops.indexOf(d) % A.ps.length]) p.crates.push(d.k)
-      const mine = Math.floor(left / A.ps.length)
-      if (s.magnet) {
-        p.cash += mine
-        SCRAP.learn(A, e, mine)
-      } else p.bag += mine
+      if (A.bet === "tough") p.crates.push("crate", "crate")
+      p.cash += got
+      SCRAP.learn(A, e, got)
+      p.bag += mine - got
       if (h) {
         p.cash = Math.max(0, p.cash + h)
         if (h > 0) {
@@ -715,14 +760,18 @@ Object.assign(SCRAP, {
         p.cash += n
         SCRAP.learn(A, e, n)
       }
-      out.push({h, left: s.magnet ? 0 : mine})
+      out.push({h, left: mine - got})
       const q = SCRAP.sheet(p)
       SCRAP.peak(run, "luck", q.luck)
       SCRAP.peak(run, "towers", q.turret + q.tesla + q.medic)
       SCRAP.peak(run, "speed", q.move)
       SCRAP.peak(run, "dodge", q.dodge)
       SCRAP.peak(run, "bank", p.cash)
-      p.gifts = p.crates.map(k => k === "chest" ? SCRAP.any(SCRAP.items.filter(i => i.tier === 3 && !(i.max && (p.items[i.id] || 0) >= i.max))).id : SCRAP.gift(run, p))
+      p.gifts = p.crates.map(k => {
+        if (k !== "chest") return SCRAP.gift(run, p)
+        const r = Math.random(), t = run.wave < 15 ? 3 : r < .08 ? 4 : r < .5 ? 3 : 2
+        return SCRAP.any(SCRAP.items.filter(i => i.tier === t && !(i.max && (p.items[i.id] || 0) >= i.max))).id
+      })
       p.crates = []
     }
     return out
@@ -766,6 +815,7 @@ SCRAP.minds = {
     if (f.rush > 0) {
       f.rush -= dt
       f.y = Math.sin(Math.max(0, f.rush) / .42 * Math.PI) * .5
+      if (f.d.roll) f.spin = f.rush > 0 ? (1 - f.rush / .42) * Math.PI * 2 * (Math.sin(f.a) < 0 ? -1 : 1) : 0
       f.mx = Math.sin(f.a) * v * 3.3
       f.mz = Math.cos(f.a) * v * 3.3
       return
@@ -843,14 +893,14 @@ SCRAP.minds = {
       if ((f.cd -= dt) > 0) return
       f.n = (f.n ?? -1) + 1
       f.do = f.d.moves[f.n % f.d.moves.length]
-      f.wind = {dash: .65, leap: .45, rain: .4}[f.do] || .5
+      f.wind = {roll: .7, dash: .65, leap: .45, rain: .4}[f.do] || .5
       f.a = face
       f.job = 0
       f.aim = [e.x, e.z]
       return
     }
     if (f.wind > 0) {
-      if (f.do === "dash") f.a = face
+      if (f.do === "dash" || f.do === "roll") f.a = face
       f.wind -= dt
       if (f.wind > 0) return
       f.wind = 0
@@ -873,6 +923,21 @@ SCRAP.minds = {
       f.mx = Math.sin(f.a) * v * 4
       f.mz = Math.cos(f.a) * v * 4
       if (f.job > .62) end()
+    } else if (f.do === "roll") {
+      const s = v * 3.6, px = f.x + Math.sin(f.a) * s * dt, pz = f.z + Math.cos(f.a) * s * dt, wx = Math.abs(px) > SCRAP.HX - f.r * .6, wz = Math.abs(pz) > SCRAP.HZ - f.r * .6
+      if (wx || wz) {
+        const dx = Math.sin(f.a) * (wx ? -Math.sign(px * Math.sin(f.a)) || 1 : 1), dz = Math.cos(f.a) * (wz ? -Math.sign(pz * Math.cos(f.a)) || 1 : 1)
+        f.a = Math.atan2(dx, dz)
+        A.ev.push({k: "thud", x: f.x, z: f.z})
+        if (A.foes.length + A.marks.length < SCRAP.CAP) A.marks.push({k: f.d.call, ...SCRAP.spot(A, 3), t: .9})
+      }
+      f.mx = Math.sin(f.a) * s
+      f.mz = Math.cos(f.a) * s
+      f.spin = (f.spin || 0) + (f.mx < 0 ? -1 : 1) * dt * 7
+      if (f.job > (mad ? 2.4 : 1.7)) {
+        f.spin = 0
+        end()
+      }
     } else if (f.do === "leap") {
       const u = Math.min(1, f.job / .75)
       f.x = f.from[0] + (f.aim[0] - f.from[0]) * u

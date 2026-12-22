@@ -1,9 +1,185 @@
 {
-  "v": "1.11",
+  "v": "1.12",
   "ar": [
-    "خردة: كاميرا ثابتة تعرض لك الماب كامل، شغّلها من إعدادات اللعبة أو من الوقفة"
+    "إضافات خردة: ثلاث خرائط، وليل ونهار، وزعيم البطاطس العملاقة",
+    "إضافات خردة: ندرة خرافي، و22 غرض جديد، وتطوير الأسلحة، ورهان قبل كل موجة",
+    "إضافات خردة: أصوات أسلحة حقيقية، ودعم كامل ليد سوني وإكس بوكس",
+    "تعديلات خردة: موجات عالية أصعب وأطول، ومتجر كامل يبان بدون نزول",
+    "إصلاحات خردة: اللعب أخف في الموجات البعيدة، وصحة الزعماء مضبوطة",
+    "بعد التحديث تطلع لك كل التفاصيل مع اللقطات"
   ],
   "en": [
-    "Scrap: a fixed camera that shows the whole map, turn it on in the game settings or the pause menu"
+    "Added to Scrap: three maps, day and night, and the giant potato boss",
+    "Added to Scrap: Mythic rarity, 22 new items, weapon upgrades and a bet before each wave",
+    "Added to Scrap: real weapon sounds and full Sony and Xbox controller support",
+    "Changed in Scrap: later waves are harder and longer, and the whole shop fits on screen",
+    "Fixed in Scrap: smoother play in far waves, and boss health that makes sense",
+    "Full details and screenshots appear after the update"
+  ],
+  "shots": [
+    {
+      "id": "fair",
+      "n": [
+        "ثلاث خرائط جديدة",
+        "Three new maps"
+      ],
+      "say": [
+        "مدينة الألعاب وسطح العمارة والشاطئ",
+        "The fairground, the rooftop and the beach"
+      ]
+    },
+    {
+      "id": "roof",
+      "n": [
+        "ليل ونهار",
+        "Day and night"
+      ],
+      "say": [
+        "الوقت يتغير مع الموجات",
+        "The time of day changes between waves"
+      ]
+    },
+    {
+      "id": "spud",
+      "n": [
+        "البطاطس العملاقة",
+        "The giant potato"
+      ],
+      "say": [
+        "زعيم يتدحرج ويرمي بطاطس مقلية",
+        "A boss that rolls around and throws fries"
+      ]
+    },
+    {
+      "id": "beach",
+      "n": [
+        "الشاطئ",
+        "The beach"
+      ],
+      "say": [
+        "خريطة جديدة بوقت الغروب",
+        "A new map at dusk"
+      ]
+    },
+    {
+      "id": "shop",
+      "n": [
+        "متجر مرتب",
+        "A tidier shop"
+      ],
+      "say": [
+        "كل شيء قدامك بدون نزول",
+        "Everything in view without scrolling"
+      ]
+    },
+    {
+      "id": "card",
+      "n": [
+        "ندرة خرافي وتطوير الأسلحة",
+        "Mythic rarity and upgrades"
+      ],
+      "say": [
+        "اختر سلاحك وطوّره أو فكّكه",
+        "Pick a weapon, then upgrade it or scrap it"
+      ]
+    },
+    {
+      "id": "crowd",
+      "n": [
+        "موجات أصعب",
+        "Harder waves"
+      ],
+      "say": [
+        "الموجات العالية أطول وزعماؤها أكثر",
+        "Later waves last longer and bring more bosses"
+      ]
+    },
+    {
+      "id": "rig",
+      "n": [
+        "تحكم كامل",
+        "Full controls"
+      ],
+      "say": [
+        "غيّر كل أزرار الكيبورد واليد",
+        "Remap every keyboard and controller button"
+      ]
+    }
+  ],
+  "log": [
+    {
+      "n": [
+        "إضافات خردة",
+        "Added to Scrap"
+      ],
+      "ar": [
+        "تمت إضافة ثلاث خرائط: مدينة الألعاب وسطح العمارة والشاطئ",
+        "تمت إضافة الليل والنهار، ويتغيرون مع الموجات",
+        "تمت إضافة زعيم البطاطس العملاقة ووحش البطاطس الصغيرة",
+        "تمت إضافة ندرة خرافي القرمزية، و22 غرض جديد",
+        "تمت إضافة تطوير الأسلحة وتفكيكها",
+        "تمت إضافة رهان اختياري قبل كل موجة",
+        "تمت إضافة تغيير مجاني للعروض في كل متجر",
+        "تمت إضافة أصوات حقيقية للأسلحة",
+        "تمت إضافة دعم كامل ليد سوني وإكس بوكس، مع تغيير كل الأزرار"
+      ],
+      "en": [
+        "Three maps: the fairground, the rooftop and the beach",
+        "Day and night, changing between waves",
+        "The giant potato boss and its little potato monsters",
+        "A crimson Mythic rarity and 22 new items",
+        "Weapon upgrades and weapon scrapping",
+        "An optional bet before each wave",
+        "One free reroll in every shop",
+        "Real weapon sounds",
+        "Full Sony and Xbox controller support, with every button remappable"
+      ]
+    },
+    {
+      "n": [
+        "تعديلات خردة",
+        "Changed in Scrap"
+      ],
+      "ar": [
+        "تم تعديل الموجات العالية، وصارت أصعب وأطول وزعماؤها أكثر",
+        "تم تعديل الحظ، والأسطوري صار أندر في الموجات العالية",
+        "تم تعديل الصواميل، واللي تتركه يرجع لك نصه أو كله",
+        "تم تعديل المتجر، وصار كله يبان قدامك بدون نزول",
+        "تم تصغير بار الزعيم، وصارت عليه النسبة"
+      ],
+      "en": [
+        "Later waves are harder, last longer and bring more bosses",
+        "Legendary finds are rarer in later waves",
+        "Half or all of the nuts you leave behind come back to you",
+        "The whole shop now fits on screen without scrolling",
+        "The boss bar is smaller and shows the percentage"
+      ]
+    },
+    {
+      "n": [
+        "إصلاحات خردة",
+        "Fixed in Scrap"
+      ],
+      "ar": [
+        "تم إصلاح تقطيع اللعب في الموجات البعيدة",
+        "تم إصلاح صحة الزعماء، وكانت تزيد لين ما ينقص البار"
+      ],
+      "en": [
+        "Stuttering in far waves",
+        "Boss health that grew until the bar stopped moving"
+      ]
+    },
+    {
+      "n": [
+        "إيوان",
+        "Iwan"
+      ],
+      "ar": [
+        "تم تعديل شاشة التحديث، وصارت تعرض اللقطات والتفاصيل"
+      ],
+      "en": [
+        "The update screen now shows screenshots and details"
+      ]
+    }
   ]
 }

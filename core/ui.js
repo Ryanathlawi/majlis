@@ -170,7 +170,7 @@ function pop(silent) {
   else focusable()[0]?.focus({preventScroll: true})
 }
 function focusable() {
-  const el = top_()?.el
+  const el = document.activeElement?.closest("#lair .deal") || top_()?.el
   return el ? $$("button,a,input", el).filter(e => e.offsetParent && !e.disabled) : []
 }
 function nearest(x, y) {

@@ -465,7 +465,7 @@ function pause() {
   $("#hold").replaceChildren(h("div", null, h("p", {className: "of"}, name(game.item)), h("h2", null, L("وقفة", "Paused")), h("div", {className: "list"},
     h("button", {className: "line", onclick: () => pop()}, svg("pad"), h("span", null, L("كمّل اللعب", "Resume"))),
     h("h3", null, L("الصوت", "Sound")), slider("vol", L("الصوت العام", "Master volume")), slider("mus", L("الموسيقى", "Music")), slider("fx", L("المؤثرات", "Effects")), slider("voice", L("الحوار", "Dialogue")),
-    game.item.id === "scrap" && [h("h3", null, L("الكاميرا", "Camera")), flip("map", L("كاميرا ثابتة", "Fixed camera"), L("تشوف الماب كامل قدامك والكاميرا ما تتحرك", "See the whole map while the camera stays still"))],
+    game.item.id === "scrap" && [h("h3", null, L("الكاميرا", "Camera")), flip("map", L("كاميرا ثابتة", "Fixed camera"), L("تشوف الماب كامل قدامك والكاميرا ما تتحرك", "See the whole map while the camera stays still")), h("button", {className: "line", onclick: () => { sfx.ok(); SCRAP.hands.open() }}, svg("pad"), h("span", null, L("التحكم", "Controls"), h("small", null, L("الكيبورد والماوس واليد", "Keyboard, mouse and controller"))))],
     heavy && [h("h3", null, L("الشاشة والتحكم", "Display and controls")), slider("light", L("الإضاءة", "Brightness"), L("زيدها إذا ما تشوف شي", "Raise it if you cannot see")), game.look && [slider("sens", L("سرعة الماوس", "Look speed")), flip("invert", L("اعكس فوق وتحت", "Invert up and down"))], slider("gfx", L("الجرافيكس", "Graphics"), L("وطّيها إذا اللعبة تقطّع", "Lower it if the game stutters"), [["تلقائي", "Auto"], ["خفيف", "Low"], ["متوسط", "Medium"], ["عالي", "High"]]), game.look && slider("text", L("حجم الترجمة", "Subtitle size"))],
     h("button", {className: "line", onclick: () => { const b = fit.big; pop(true); b ? menuCard(at) : leave() }}, svg("back"), h("span", null, fit.big ? L("ارجع للقائمة", "Back to the menu") : L("اطلع من اللعبة", "Leave the game")))), h("div", {className: "keys"}, [["Esc", L("كمّل", "Resume")], ["Enter", L("اختيار", "Select")], ["↑ ↓", L("تنقّل", "Move")]].map(([k, t]) => h("span", null, h("kbd", null, k), t)))))
   $("#hold").scrollTop = 0
@@ -510,6 +510,7 @@ function menuCard(path = []) {
   $("#score").textContent = $("#best").textContent = ""
   card(name(it), pick(m.text), m.picks.map(p => [pick(p.label), () => {
     sfx.ok()
+    if (p.run) return p.run()
     if (p.go) return menuCard(p.go)
     chosen = p.opt
     reset()
@@ -811,7 +812,7 @@ function gamepad(now) {
   const p = [...navigator.getGamepads?.() || []].find(Boolean)
   if (!p) return
   const b = i => p.buttons[i]?.pressed
-  const s = {ArrowLeft: b(14) || p.axes[0] < -.5, ArrowRight: b(15) || p.axes[0] > .5, ArrowUp: b(12) || p.axes[1] < -.5, ArrowDown: b(13) || p.axes[1] > .5, ok: b(0), back: b(1), prev: b(4), next: b(5), ps: b(16) || b(8), start: b(9)}
+  const s = game?.item?.id === "scrap" ? SCRAP.hands.pad() : {ArrowLeft: b(14) || p.axes[0] < -.5, ArrowRight: b(15) || p.axes[0] > .5, ArrowUp: b(12) || p.axes[1] < -.5, ArrowDown: b(13) || p.axes[1] > .5, ok: b(0), back: b(1), prev: b(4), next: b(5), ps: b(16) || b(8), start: b(9)}
   const running = game && phase === "run" && top_()?.el.id === "play"
   for (const k in s) {
     const was = held[k]
@@ -823,7 +824,8 @@ function gamepad(now) {
     if (was && !(DIR[k] && !running && now > was)) continue
     held[k] = now + (was ? 130 : 380)
     if (k === "ps") control()
-    else if (k === "start") pause()
+    else if (k === "start") top_()?.el.id === "hold" ? pop() : pause()
+    else if (["pause", "cam", "roll", "go", "lock"].includes(k)) SCRAP.hands.press(k)
     else if (running && fit.big && k === "back") continue
     else if (DIR[k]) {
       keys[k] = 1
@@ -881,7 +883,7 @@ function scene(now, dt) {
   const t = moving ? now : 1
   if (!moving) footage.pause()
   if (game) {
-    const c = size(stage, it.id === "rahaf" ? 8.3e6 : 3.7e6)
+    const c = size(stage, game.sharp || (it.id === "rahaf" ? 8.3e6 : 3.7e6))
     if (phase === "menu") {
       if (SHOWS[it.id]?.draw(c, w, hh, now)) return
       c.clearRect(0, 0, w, hh)
@@ -937,11 +939,36 @@ function apply() {
 }
 let ver = "", install = null, patching = false
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); install = e })
+const SHOTLONG = 2600
+function slides(r) {
+  const box = h("figure", {className: "reel"}), text = h("figcaption"), all = r.shots || []
+  let n = 0
+  const turn = async first => {
+    if (first !== 1 && !box.getClientRects().length) return
+    const s = all[n++ % all.length], img = h("img", {src: `assets/news/${s.id}-${L("ar", "en")}.webp`, alt: ""}), old = $$("img", box)
+    await img.decode().catch(() => {})
+    if (img.naturalWidth) {
+      text.replaceChildren(h("strong", null, pick(s.n)), h("span", null, pick(s.say)))
+      box.append(img, text)
+      setTimeout(() => old.forEach(x => x.remove()), 700)
+    }
+    setTimeout(turn, SHOTLONG)
+  }
+  if (all.length) turn(1)
+  return box
+}
+function briefing(r, title, lead, ...acts) {
+  const log = r.log || [{n: ["الجديد", "New"], ar: r.ar, en: r.en}]
+  openPage(title, [h("div", {className: "news"}, h("div", null, slides(r), h("p", null, lead), h("div", {className: "acts"}, acts)),
+    h("div", {className: "log"}, log.map(g => h("section", null, h("h3", null, pick(g.n)), h("ul", null, g[L("ar", "en")].map(t => h("li", null, t)))))))], ".news .line")
+}
+const choice = (ic, t, fn) => h("button", {className: "line", onclick: fn}, svg(ic), h("span", null, t))
 function upgrade(r) {
-  openPage(L("تحديث النظام", "System Update"), [h("div", {className: "note"}, L(`الإصدار ${r.v} جاهز، وفيه`, `Version ${r.v} is ready, with`)),
-    h("div", {className: "list"}, r[conf.lang === "ar" ? "ar" : "en"].map(t => h("div", {className: "note"}, t)),
-      h("button", {className: "line", onclick: () => patch(r)}, svg("loop"), h("span", null, L("حدّث الحين", "Update Now"))),
-      h("button", {className: "line", onclick: () => pop()}, svg("clock"), h("span", null, L("بعدين", "Later"))))], ".line")
+  briefing(r, L("تحديث النظام", "System Update"), L(`الإصدار ${r.v} جاهز`, `Version ${r.v} is ready`), choice("loop", L("حدّث الحين", "Update Now"), () => patch(r)), choice("clock", L("بعدين", "Later"), () => pop()))
+}
+function whatsNew(r) {
+  if (home.hidden || stack.length !== 1 || game) return setTimeout(whatsNew, 600, r)
+  briefing(r, L(`وش الجديد في ${r.v}`, `What's new in ${r.v}`), L("تم التحديث، وهذي كل التفاصيل", "Update complete, here is everything in it"), choice("info", L("تمام", "Got it"), () => pop()))
 }
 async function patch(r) {
   const el = $("#patch"), bar = h("i"), num = h("strong", null, "0%"), state = h("span"), say = h("p"), wait = ms => new Promise(f => setTimeout(f, ms))
@@ -954,7 +981,7 @@ async function patch(r) {
     line.setAttribute("aria-valuenow", Math.floor(v))
   }
   patching = true
-  el.replaceChildren(h("img", {src: "assets/c/iwan.webp", alt: ""}), h("h2", null, L(`تحديث إيوان إلى ${r.v}`, `Updating Iwan to ${r.v}`)), line, h("div", {className: "row"}, state, num), say)
+  el.replaceChildren(r.shots ? slides(r) : h("img", {src: "assets/c/iwan.webp", alt: ""}), h("h2", null, L(`تحديث إيوان إلى ${r.v}`, `Updating Iwan to ${r.v}`)), line, h("div", {className: "row"}, state, num), say)
   say.textContent = L("لا تسكّر التطبيق لين يخلص التحديث", "Keep the app open until the update finishes")
   if (top_()?.el !== el) push(el)
   show(0)
@@ -969,7 +996,7 @@ async function patch(r) {
     let done = 0
     const worker = async () => {
       while (left.length) {
-        await Promise.all([load(left.shift()).then(x => x.arrayBuffer()), wait(9000 / all)])
+        await Promise.all([load(left.shift()).then(x => x.arrayBuffer()), wait(Math.max(3000, (r.shots?.length || 0) * SHOTLONG) * 3 / all)])
         if (!patching) return
         state.textContent = L(`تنزيل الملفات، ${++done} من ${all}`, `Downloading files, ${done} of ${all}`)
         show(done / all * 100)
@@ -997,9 +1024,9 @@ async function news(ask) {
       ver = r.v
       const seen = store.get("ver")
       store.set("ver", r.v)
-      if (seen && seen !== r.v) toast(icon("loop"), L(`تحدّث إيوان إلى ${r.v}`, `Iwan updated to ${r.v}`), r[conf.lang === "ar" ? "ar" : "en"][0])
+      if (seen && seen !== r.v) whatsNew(r)
     } else if (r.v !== ver && (ask || !home.hidden && page.hidden)) upgrade(r)
-    else if (ask) toast(icon("info"), L("إيوان محدّث", "Iwan is up to date"), L(`الإصدار ${ver}`, `Version ${ver}`))
+    else if (ask) briefing(r, L("تحديث النظام", "System Update"), L(`إيوان محدّث، والإصدار ${ver}`, `Iwan is up to date, version ${ver}`), choice("info", L("تمام", "Got it"), () => pop()))
   } catch {}
 }
 if (location.protocol.startsWith("http")) {

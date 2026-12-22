@@ -84,6 +84,8 @@
 
 أصوات ألعاب الرعب CC0 من OpenGameArt: [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx-2) من rubberduck، و[Sound Effects Pack](https://opengameart.org/content/sound-effects-pack) من OwlishMedia، و[Various Sound Effects](https://opengameart.org/content/various-sound-effects) من laleksic، و[Creaky Door Hinge](https://opengameart.org/content/creaky-door-hinge-spooky) من wforster، و[Footsteps](https://opengameart.org/content/footsteps-0) من GboxMikeFozzy، و[Tape Recorder Opening and Closing](https://opengameart.org/content/tape-recorder-opening-and-closing-sound-effects) من Spring Spring، ودق الباب [Knock on door](https://commons.wikimedia.org/wiki/File:Knock_on_door.wav) من ويكيميديا برخصة CC0. وصوت محركات الآلي وجرس التلفون ورجفة الأرض تسجيلات حقيقية من نفس الحزم. وفي الممر خطوات تختلف حسب الأرض، بلاط وزولية وموية، والرشة والحنفية والسيفون وبكا نورة ونفَسها كلها من تسجيلات حقيقية من نفس الحزم.
 
+أصوات الأسلحة في خردة CC0 من The Free Firearm Sound Library وMedieval Sound Effects لـStill North Media، مجمّعة في [sidekick-sounds](https://github.com/blkpanfa/sidekick-sounds)، وأصوات القوائم CC0 من [uisfx](https://uisfx.com).
+
 همهمة رهف ونجم مقصوصة من قراءات بشرية في الملكية العامة من [LibriVox](https://librivox.org): رهف من Tuija Aalto في Helsinkiin، ونجم من Sergio Baldelli في [I Colloqui](https://archive.org/details/colloqui_1011).
 
 أجسام الشخصيات من [MakeHuman](http://www.makehumancommunity.org) برخصة CC0.
