@@ -1,22 +1,33 @@
 {
-  "v": "1.12",
+  "v": "1.13",
   "ar": [
+    "إصلاح خردة: حجم المتجر ثابت وما يصغر أو يكبر فجأة",
+    "إصلاح خردة: المتجر مضبوط على كل مقاسات الشاشات، ومنها العريضة",
     "إضافات خردة: ثلاث خرائط، وليل ونهار، وزعيم البطاطس العملاقة",
     "إضافات خردة: ندرة خرافي، و22 غرض جديد، وتطوير الأسلحة، ورهان قبل كل موجة",
     "إضافات خردة: أصوات أسلحة حقيقية، ودعم كامل ليد سوني وإكس بوكس",
-    "تعديلات خردة: موجات عالية أصعب وأطول، ومتجر كامل يبان بدون نزول",
-    "إصلاحات خردة: اللعب أخف في الموجات البعيدة، وصحة الزعماء مضبوطة",
     "بعد التحديث تطلع لك كل التفاصيل مع اللقطات"
   ],
   "en": [
+    "Fixed in Scrap: the shop keeps its size and no longer shrinks or grows suddenly",
+    "Fixed in Scrap: the shop fits every screen size, ultrawide included",
     "Added to Scrap: three maps, day and night, and the giant potato boss",
     "Added to Scrap: Mythic rarity, 22 new items, weapon upgrades and a bet before each wave",
     "Added to Scrap: real weapon sounds and full Sony and Xbox controller support",
-    "Changed in Scrap: later waves are harder and longer, and the whole shop fits on screen",
-    "Fixed in Scrap: smoother play in far waves, and boss health that makes sense",
     "Full details and screenshots appear after the update"
   ],
   "shots": [
+    {
+      "id": "shop",
+      "n": [
+        "متجر ثابت",
+        "A steady shop"
+      ],
+      "say": [
+        "حجمه واحد مهما اشتريت",
+        "It stays the same size whatever you buy"
+      ]
+    },
     {
       "id": "fair",
       "n": [
@@ -62,17 +73,6 @@
       ]
     },
     {
-      "id": "shop",
-      "n": [
-        "متجر مرتب",
-        "A tidier shop"
-      ],
-      "say": [
-        "كل شيء قدامك بدون نزول",
-        "Everything in view without scrolling"
-      ]
-    },
-    {
       "id": "card",
       "n": [
         "ندرة خرافي وتطوير الأسلحة",
@@ -109,8 +109,26 @@
   "log": [
     {
       "n": [
-        "إضافات خردة",
-        "Added to Scrap"
+        "إصلاحات 1.13",
+        "Fixed in 1.13"
+      ],
+      "ar": [
+        "تم إصلاح المتجر في خردة، وكان يصغر ويكبر فجأة مع الشراء وتغيير العروض",
+        "تم ضبط المتجر على كل مقاسات الشاشات، ومنها العريضة والمربعة",
+        "تم تصغير رقم العدد على الأغراض، وكان يغطي الرسمة إذا كثرت",
+        "تم توحيد حجم الخط بين المتجر وشاشة الترقية"
+      ],
+      "en": [
+        "The Scrap shop suddenly shrinking and growing as you bought or rerolled",
+        "Shop layout on every screen size, ultrawide and square included",
+        "Item counts covering the drawings when you own many items",
+        "Text size now matches between the shop and the level up screen"
+      ]
+    },
+    {
+      "n": [
+        "إضافات خردة في 1.12",
+        "Added to Scrap in 1.12"
       ],
       "ar": [
         "تمت إضافة ثلاث خرائط: مدينة الألعاب وسطح العمارة والشاطئ",
@@ -137,8 +155,8 @@
     },
     {
       "n": [
-        "تعديلات خردة",
-        "Changed in Scrap"
+        "تعديلات خردة في 1.12",
+        "Changed in Scrap in 1.12"
       ],
       "ar": [
         "تم تعديل الموجات العالية، وصارت أصعب وأطول وزعماؤها أكثر",
@@ -157,8 +175,8 @@
     },
     {
       "n": [
-        "إصلاحات خردة",
-        "Fixed in Scrap"
+        "إصلاحات خردة في 1.12",
+        "Fixed in Scrap in 1.12"
       ],
       "ar": [
         "تم إصلاح تقطيع اللعب في الموجات البعيدة",
@@ -171,8 +189,8 @@
     },
     {
       "n": [
-        "إيوان",
-        "Iwan"
+        "إيوان في 1.12",
+        "Iwan in 1.12"
       ],
       "ar": [
         "تم تعديل شاشة التحديث، وصارت تعرض اللقطات والتفاصيل"

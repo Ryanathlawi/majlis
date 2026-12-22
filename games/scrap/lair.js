@@ -80,26 +80,6 @@ SCRAP.lair = (run, api) => {
     d.style.top = (under ? r.bottom + gap : over ? r.top - gap - q : clamp(r.y + r.height / 2 - q / 2, 8, Math.max(8, innerHeight - q - 8))) + "px"
     d.style.setProperty("--x", clamp(mid - left, 24, w - 24) + "px")
   }
-  let snug = 1, kept = ""
-  const fit = () => {
-    const duo = $(".duo", el), key = [run.wave, innerWidth, innerHeight, $$(".arms > *", el).length].join()
-    if (!duo || el.className !== "shop") return
-    if (innerWidth <= 1000 || innerHeight <= 520) return duo.style.zoom = ""
-    if (key !== kept) snug = 1
-    kept = key
-    const parts = $$(".offers, .gear, .gear > section > :not(.bag), .flank > *", duo), out = () => Math.max(...parts.map(q => q.getBoundingClientRect().bottom)) > innerHeight - 10
-    duo.style.zoom = snug
-    while (out() && snug > .5) duo.style.zoom = snug = +(snug - .025).toFixed(3)
-    const bag = $(".bag", el)
-    for (let z = 1; bag && z > .3; z -= .04) {
-      bag.style.zoom = z
-      if (bag.scrollHeight <= bag.clientHeight + 1) break
-    }
-  }
-  const size = () => {
-    fit()
-    place()
-  }
   const fold = back => {
     const d = $(".deal", el), on = $(".slot.on", el)
     chosen = null
@@ -117,7 +97,7 @@ SCRAP.lair = (run, api) => {
     el.onpointerdown = null
     el.removeEventListener("focusin", leave)
     el.removeEventListener("scroll", place, true)
-    removeEventListener("resize", size)
+    removeEventListener("resize", place)
     if (top_()?.el === el) pop(true)
   }
   const paint = (focus, ...kids) => {
@@ -126,10 +106,9 @@ SCRAP.lair = (run, api) => {
     el.onpointerdown = leave
     el.addEventListener("focusin", leave)
     el.addEventListener("scroll", place, true)
-    addEventListener("resize", size)
+    addEventListener("resize", place)
     el.scrollTop = el.hidden ? 0 : el.scrollTop
     if (top_()?.el !== el) push(el)
-    fit()
     const all = focusable()
     ;(focus && $(focus, el) || all[Math.min(Math.max(0, at), all.length - 1)] || all[0])?.focus({preventScroll: true})
     place()
@@ -297,7 +276,7 @@ SCRAP.lair = (run, api) => {
         chosen = null
         done()
       }}, SCRAP.hands.chip("go"), last ? L(`ابدأ الموجة ${run.wave + 1}`, `Start wave ${run.wave + 1}`) : L("اللاعب التالي", "Next player"))),
-      h("div", {className: "duo"}, h("div", {className: "stall"}, h("div", {className: "offers"}, cards), h("div", {className: "gear"}, h("section", null, h("h3", null, L(`الأسلحة ${p.weapons.length} من ${s.slots}`, `Weapons ${p.weapons.length} of ${s.slots}`)), h("div", {className: "slots arms" + (arms.length > 8 ? " many" : "")}, arms), bets), h("section", null, h("h3", null, L("الأغراض", "Items")), bag.length ? h("div", {className: "slots bag"}, bag.map(([it, n]) => hint(h("button", {className: `slot own-${it.id} ${SCRAP.rank(it.tier)}${chosen === it.id ? " on" : ""}`, style: SCRAP.hues(it.tier), "aria-label": pick(it.n), onclick: () => {
+      h("div", {className: "duo"}, h("div", {className: "stall"}, h("div", {className: "offers"}, cards), h("div", {className: "gear"}, h("section", null, h("h3", null, L(`الأسلحة ${p.weapons.length} من ${s.slots}`, `Weapons ${p.weapons.length} of ${s.slots}`)), h("div", {className: "slots arms" + (arms.length > 20 ? " many pile" : arms.length > 7 ? " many" : "")}, arms), bets), h("section", null, h("h3", null, L("الأغراض", "Items")), bag.length ? h("div", {className: "slots bag", style: `--cell:${[[21, 4.1], [27, 3.4], [40, 2.8], [55, 2.4], [70, 2]].find(q => bag.length <= q[0])?.[1] || 1.7}rem`}, bag.map(([it, n]) => hint(h("button", {className: `slot own-${it.id} ${SCRAP.rank(it.tier)}${chosen === it.id ? " on" : ""}`, style: SCRAP.hues(it.tier), "aria-label": pick(it.n), onclick: () => {
         chosen = chosen === it.id ? null : it.id
         sfx.ok()
         again(chosen === it.id && inside() || ".own-" + it.id)
