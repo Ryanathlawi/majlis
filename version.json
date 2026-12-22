@@ -1,6 +1,7 @@
 {
-  "v": "1.13",
+  "v": "1.14",
   "ar": [
+    "تعديل خردة: سعر تغيير العروض خفيف، ويرجع لبدايته كل موجة",
     "إصلاح خردة: حجم المتجر ثابت وما يصغر أو يكبر فجأة",
     "إصلاح خردة: المتجر مضبوط على كل مقاسات الشاشات، ومنها العريضة",
     "إضافات خردة: ثلاث خرائط، وليل ونهار، وزعيم البطاطس العملاقة",
@@ -9,6 +10,7 @@
     "بعد التحديث تطلع لك كل التفاصيل مع اللقطات"
   ],
   "en": [
+    "Changed in Scrap: rerolls are cheap and the price starts over every wave",
     "Fixed in Scrap: the shop keeps its size and no longer shrinks or grows suddenly",
     "Fixed in Scrap: the shop fits every screen size, ultrawide included",
     "Added to Scrap: three maps, day and night, and the giant potato boss",
@@ -109,20 +111,32 @@
   "log": [
     {
       "n": [
+        "تعديلات 1.14",
+        "Changed in 1.14"
+      ],
+      "ar": [
+        "تم تخفيض سعر تغيير العروض في متجر خردة، خصوصًا في الموجات العالية",
+        "صار السعر يرجع خفيف في بداية كل متجر، وأول تغيير مجاني"
+      ],
+      "en": [
+        "Rerolls in the Scrap shop cost much less, above all in later waves",
+        "The price starts low again in every shop, and the first reroll is free"
+      ]
+    },
+    {
+      "n": [
         "إصلاحات 1.13",
         "Fixed in 1.13"
       ],
       "ar": [
         "تم إصلاح المتجر في خردة، وكان يصغر ويكبر فجأة مع الشراء وتغيير العروض",
         "تم ضبط المتجر على كل مقاسات الشاشات، ومنها العريضة والمربعة",
-        "تم تصغير رقم العدد على الأغراض، وكان يغطي الرسمة إذا كثرت",
-        "تم توحيد حجم الخط بين المتجر وشاشة الترقية"
+        "تم تصغير رقم العدد على الأغراض، وكان يغطي الرسمة إذا كثرت"
       ],
       "en": [
         "The Scrap shop suddenly shrinking and growing as you bought or rerolled",
         "Shop layout on every screen size, ultrawide and square included",
-        "Item counts covering the drawings when you own many items",
-        "Text size now matches between the shop and the level up screen"
+        "Item counts covering the drawings when you own many items"
       ]
     },
     {
@@ -185,18 +199,6 @@
       "en": [
         "Stuttering in far waves",
         "Boss health that grew until the bar stopped moving"
-      ]
-    },
-    {
-      "n": [
-        "إيوان في 1.12",
-        "Iwan in 1.12"
-      ],
-      "ar": [
-        "تم تعديل شاشة التحديث، وصارت تعرض اللقطات والتفاصيل"
-      ],
-      "en": [
-        "The update screen now shows screenshots and details"
       ]
     }
   ]

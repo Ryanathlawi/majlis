@@ -82,8 +82,7 @@ Object.assign(SCRAP, {
   },
   rollcost(run, p) {
     if (p.free > 0 || p.shop.every(o => o.sold)) return 0
-    const step = Math.max(1, Math.floor(run.wave * .4))
-    return Math.floor((Math.floor(run.wave * .75) + step * (p.rolls + 1)) * 1.085 ** Math.max(0, run.wave - 20))
+    return Math.floor(3 + run.wave * .4) + Math.floor(1 + run.wave * .2) * p.rolls
   },
   roll(run, p) {
     const n = SCRAP.rollcost(run, p)

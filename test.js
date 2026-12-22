@@ -159,6 +159,17 @@ assert(trash.toss(forge, smith, "jam") && !("jam" in smith.items) && !trash.toss
 smith.rolls = 9
 trash.open(forge, smith)
 assert.strictEqual(trash.rollcost(forge, smith), 0)
+for (const [wave, first, third] of [[10, 7, 13], [49, 22, 42]]) {
+  const r = {...forge, wave}
+  for (let shop = 0; shop < 2; shop++) {
+    trash.open(r, smith)
+    while (smith.free > 0) trash.roll(r, smith)
+    assert.strictEqual(trash.rollcost(r, smith), first)
+    trash.roll(r, smith)
+    trash.roll(r, smith)
+    assert.strictEqual(trash.rollcost(r, smith), third)
+  }
+}
 for (const [k, b] of Object.entries(trash.bets)) {
   const plain = trash.begin(trash.fresh([["naji", "pistol"]], 0)), run = trash.fresh([["naji", "pistol"]], 0)
   run.bet = k
